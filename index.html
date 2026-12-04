@@ -169,7 +169,7 @@ main[data-v=scan] #pScan,main[data-v=chart] #pChart,main[data-v=trade] #pTrade,m
 #pTrade{overflow-y:auto}#pTrade .ts{min-height:200px;flex:1 0 200px}
 .hk summary{cursor:pointer;color:var(--ink);font-weight:600;padding:2px 0}
 
-#pCode{width:100%;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:6px;padding:8px;tab-size:4;white-space:pre;overflow:auto;resize:vertical;box-sizing:border-box}
+#pCode{width:100%;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--pn2);color:var(--ink);border:1px solid var(--ln);border-radius:6px;padding:8px;tab-size:4;white-space:pre;overflow:auto;resize:vertical;box-sizing:border-box}
 .plist{display:flex;flex-direction:column;gap:4px;margin:6px 0;max-height:150px;overflow:auto}
 .plist div{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--ln);border-radius:6px;cursor:pointer}
 .plist div.sel{border-color:var(--ac)}
@@ -181,6 +181,31 @@ main[data-v=scan] #pScan,main[data-v=chart] #pChart,main[data-v=trade] #pTrade,m
 .cw.dropT{outline:2px dashed var(--ac);outline-offset:-2px}
 .autoB{position:absolute;right:6px;bottom:4px;font-size:11px;padding:2px 8px;z-index:2}
 #charts[data-n="1"] .grip{display:none}
+
+.cbar{align-items:center;overflow-x:auto;scrollbar-width:none}.cbar::-webkit-scrollbar{display:none}
+.cbar .tfs{font-size:12px;min-height:24px;padding:0 4px;width:auto;max-width:92px}
+.cbar .rng{margin-left:auto;flex-wrap:nowrap}
+.cbar .tabs{flex-wrap:nowrap}
+.lg .x,.pl .x{pointer-events:auto;border:0;background:none;color:var(--mu);font-size:13px;line-height:1;padding:0 3px;min-height:0;margin-left:2px;cursor:pointer;opacity:.55}
+.lg .x:hover,.pl .x:hover{opacity:1;color:var(--dn)}
+.pl{position:absolute;inset:0;pointer-events:none}
+.pl span{position:absolute;left:6px;font-size:11px;color:var(--mu);display:flex;align-items:center}
+.goB{position:absolute;right:70px;bottom:26px;font-size:15px;line-height:1;padding:3px 9px;z-index:2;border-radius:14px}
+.ilist{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:3px;margin:8px 0}
+.ilist p{margin:8px 0 2px;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.ilist button{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;text-align:left;gap:0 10px;padding:7px 10px;min-height:0}
+.ilist button b{font-weight:600}.ilist button small{grid-column:1;font-size:11.5px}
+.ilist button .ck{grid-column:2;grid-row:1/3;align-self:center;font-size:12px;color:var(--ac)}
+.ilist button.on{border-color:var(--ac)}
+#iQ{width:100%;box-sizing:border-box}
+.ctxm{position:fixed;z-index:60;min-width:200px;background:var(--pn);border:1px solid var(--ln);border-radius:8px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:4px;display:flex;flex-direction:column}
+.ctxm[hidden]{display:none}
+.ctxm button{border:0;background:none;text-align:left;padding:7px 10px;min-height:0;font-size:13px;border-radius:5px}
+.ctxm button:hover{background:var(--pn2)}
+.ctxm hr{border:0;border-top:1px solid var(--ln);margin:3px 0}
+.ilist button{flex:none;height:auto;background:none;color:var(--ink);border:1px solid var(--ln);border-radius:6px}
+.ilist button.on{background:var(--pn2);color:var(--ink);border-color:var(--ac)}
+.ilist button:hover{background:var(--pn2)}
 </style>
 </head>
 <body>
@@ -211,9 +236,9 @@ main[data-v=scan] #pScan,main[data-v=chart] #pChart,main[data-v=trade] #pTrade,m
     <div class="chd"><form id="symF" style="display:contents"><input id="symI" placeholder="Symbol" aria-label="Go to symbol" autocapitalize="characters" autocomplete="off" spellcheck="false"></form><span class="s" id="cSym">—</span><span class="p n" id="cPx">—</span><span class="n" id="cChg"></span><span class="mu n" id="cInfo"></span></div>
     <div class="ctl"><div class="pill" id="pillars" title="Five quick checks for a momentum stock"></div><span class="news" id="cNews"></span></div>
     <div class="ctl">
-      <div class="tabs" id="inds"><button data-i="vwap">VWAP</button><button data-i="e9">EMA 9</button><button data-i="e20">EMA 20</button><button data-i="e200">EMA 200</button><button data-i="bb">Bollinger</button><button data-i="vol">Volume</button><button data-i="macd">MACD</button><button data-i="rsi">RSI</button></div>
+      <button id="indBtn" title="Add or remove indicators">Indicators</button>
       <select id="ctype" aria-label="Chart type"><option value="candle">Candles</option><option value="ha">Heikin Ashi</option><option value="bar">OHLC bars</option><option value="line">Line</option></select>
-      <button id="scrBtn" title="Pine-style indicator scripts">Scripts</button>
+      <button id="scrBtn" title="Write your own indicators in a Pine Script style">Script editor</button>
       <div class="tabs hide-m" id="nCh" title="Number of charts"><button data-n="1">1 chart</button><button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button></div>
     </div>
     <div class="charts" id="charts" data-n="2"><div class="cw"></div><div class="cw"></div><div class="cw"></div><div class="cw"></div></div>
@@ -300,6 +325,13 @@ main[data-v=scan] #pScan,main[data-v=chart] #pChart,main[data-v=trade] #pTrade,m
   <p id="pMsg" role="alert"></p>
   <div class="row2"><button type="button" id="pApply" class="on">Save and show on chart</button><button type="button" id="pNew">New script</button><button type="button" id="pDel">Delete</button><button type="button" data-close>Close</button></div>
 </div></div>
+<div class="ov" id="iD" hidden><div class="dlg">
+  <h3>Indicators</h3>
+  <input id="iQ" type="search" placeholder="Search indicators" aria-label="Search indicators" autocomplete="off">
+  <div id="iList" class="ilist"></div>
+  <div class="row2"><button type="button" data-close class="on">Done</button></div>
+</div></div>
+<div id="ctxM" class="ctxm" hidden role="menu"></div>
 <div class="toast" id="toast"></div>
 <script>
 {
@@ -751,28 +783,39 @@ let scripts=store.get('scripts',null);
 if(!scripts)scripts=[{id:'s1',name:'EMA 9/20 cross',code:PINE_EX['EMA cross'],on:false}];
 const progCache=new Map();
 function progOf(sc){let c=progCache.get(sc.id);if(!c||c.code!==sc.code){try{c={code:sc.code,prog:pCompile(sc.code),err:null}}catch(e){c={code:sc.code,prog:null,err:e.message}}progCache.set(sc.id,c)}return c}
-function runScripts(bars){return scripts.filter(s=>s.on).map(sc=>{const c=progOf(sc);if(c.err)return{err:c.err,title:sc.name};try{return pRun(c.prog,bars)}catch(e){return{err:e.message,title:sc.name}}})}
+function runScripts(bars){return scripts.filter(s=>s.on).map(sc=>{const c=progOf(sc);if(c.err)return{err:c.err,title:sc.name,id:sc.id};try{const r=pRun(c.prog,bars);r.id=sc.id;if(!r.title||r.title==='Script')r.title=sc.name;return r}catch(e){return{err:e.message,title:sc.name,id:sc.id}}})}
 
 /* ---------- charts ---------- */
 let dpr=window.devicePixelRatio||1,ctype=store.get('ctype','candle');
 const TFS0=['1','5','D','15'];
-const TOOLS=[['cur','Cursor','M3 2l9 5-4 1 2 4-2 1-2-4-3 3z'],['trend','Trend line','M2 13L14 3'],['hline','Price line with alert','M1 8h14M4 5v6'],['rect','Box','M2 4h12v8H2z'],['fib','Fibonacci retracement','M2 3h12M2 6h12M2 9h12M2 13h12'],['measure','Measure','M3 13V3M13 13V3M3 8h10'],['erase','Eraser: click a drawing to remove it','M3 11l6-6 4 4-4 4H6zM2 14h12'],['clear','Remove all drawings on this stock','M3 4h10M6 4V2h4v2M4 4l1 10h6l1-10']];
+const TF_ALL=[['1','1 minute'],['2','2 minutes'],['3','3 minutes'],['5','5 minutes'],['10','10 minutes'],['15','15 minutes'],['30','30 minutes'],['60','1 hour'],['D','1 day']];
+const TF_FAV=['1','5','15','60','D'];
+const tfLabel=t=>t==='D'?'D':+t>=60?(+t/60)+'h':t+'m';
+let magnet=store.get('magnet',false);
+const TOOLS=[['cur','Cursor','M3 2l9 5-4 1 2 4-2 1-2-4-3 3z'],['trend','Trend line','M2 13L14 3'],['hline','Price line with alert','M1 8h14M4 5v6'],['rect','Box','M2 4h12v8H2z'],['fib','Fibonacci retracement','M2 3h12M2 6h12M2 9h12M2 13h12'],['measure','Measure','M3 13V3M13 13V3M3 8h10'],['mag','Magnet: snap drawing points to the candle open, high, low or close','M4 2v6a4 4 0 0 0 8 0V2M4 5h3M9 5h3'],['erase','Eraser: click a drawing to remove it (Ctrl+Z undoes the last drawing)','M3 11l6-6 4 4-4 4H6zM2 14h12'],['clear','Remove all drawings on this stock','M3 4h10M6 4V2h4v2M4 4l1 10h6l1-10']];
 let drawings={};
 const drKey=s=>s+(MODE==='sim'?':sim':'');
 function getDr(sym){const k=drKey(sym);if(!drawings[k])drawings[k]=store.get('dr_'+k,[]);return drawings[k]}
 function saveDr(sym){store.set('dr_'+drKey(sym),getDr(sym))}
 const charts=[];
 function mkChart(root,i,fixed){
-  root.innerHTML=(fixed?'':`<div class="cbar"><span class="grip" title="Drag onto another chart to swap them" aria-label="Drag to swap charts">⋮⋮</span><div class="tabs">${['1','5','15','D'].map(x=>`<button data-t="${x}">${x==='D'?'Daily':x+'m'}</button>`).join('')}</div></div>`)+`<div class="cin">${fixed?'':`<div class="tools">${TOOLS.map(x=>`<button data-tool="${x[0]}" title="${x[1]}" aria-label="${x[1]}"><svg width="16" height="16" viewBox="0 0 16 16"><path d="${x[2]}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></button>`).join('')}</div>`}<div class="fig"><canvas></canvas><div class="lg"></div><div class="halt"></div><button class="autoB" hidden title="Price scale is manual. Click to fit prices again">Auto</button></div></div>`;
+  root.innerHTML=(fixed?'':`<div class="cbar"><span class="grip" title="Drag onto another chart to swap them" aria-label="Drag to swap charts">⋮⋮</span><div class="tabs">${TF_FAV.map(x=>`<button data-t="${x}">${tfLabel(x)}</button>`).join('')}</div><select class="tfs" aria-label="Interval">${TF_ALL.map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('')}</select><div class="tabs rng" title="Fit a time range"><button data-r="0"></button><button data-r="1"></button><button data-r="2"></button></div></div>`)+`<div class="cin">${fixed?'':`<div class="tools">${TOOLS.map(x=>`<button data-tool="${x[0]}" title="${x[1]}" aria-label="${x[1]}"><svg width="16" height="16" viewBox="0 0 16 16"><path d="${x[2]}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></button>`).join('')}</div>`}<div class="fig"><canvas></canvas><div class="lg"></div><div class="halt"></div><div class="pl"></div><button class="goB" hidden title="Scroll to the latest bar" aria-label="Scroll to the latest bar">»</button><button class="autoB" hidden title="Price scale is manual. Click to fit prices again">Auto</button></div></div>`;
   const c={root,i,fixed,cv:root.querySelector('canvas'),lg:root.querySelector('.lg'),hb:root.querySelector('.halt'),tf:fixed?'1':store.get('tf'+i,TFS0[i]),view:{n:110,off:0,pr:null},hover:null,meta:null,src:null,marks:null,tool:'cur',draft:null};
   c.ctx=c.cv.getContext('2d');
   c.ab=root.querySelector('.autoB');c.ab.addEventListener('click',()=>{c.view.pr=null;c.dirty=true});
-  const sync=()=>{root.querySelectorAll('.cbar button').forEach(b=>b.classList.toggle('on',b.dataset.t===c.tf));root.querySelectorAll('.tools button').forEach(b=>b.classList.toggle('on',b.dataset.tool===c.tool))};sync();c.sync=sync;
-  root.querySelector('.cbar')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c.tf=b.dataset.t;store.set('tf'+i,c.tf);c.view={n:110,off:0,pr:null};sync();dirty.chart=true});
-  root.querySelector('.tools')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;const k=b.dataset.tool;if(k==='clear'){getDr(sel).length=0;saveDr(sel);toast('Drawings removed');dirty.chart=true;return}c.tool=c.tool===k?'cur':k;sync()});
+  c.gb=root.querySelector('.goB');c.gb.addEventListener('click',()=>{c.view.off=0;c.dirty=true});
+  c.pl=root.querySelector('.pl');
+  const offInd=e=>{const b=e.target.closest('[data-x]');if(!b)return;e.preventDefault();e.stopPropagation();removeInd(b.dataset.x)};
+  c.lg.addEventListener('pointerdown',offInd);c.pl.addEventListener('pointerdown',offInd);
+  const RNG={D:['1M','3M','All'],I:['1D','5D','All']};
+  const sync=()=>{root.querySelectorAll('.cbar button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===c.tf));const ts=root.querySelector('.tfs');if(ts)ts.value=c.tf;root.querySelectorAll('.rng button').forEach((b,j)=>b.textContent=RNG[c.tf==='D'?'D':'I'][j]);root.querySelectorAll('.tools button').forEach(b=>b.classList.toggle('on',b.dataset.tool===c.tool||(b.dataset.tool==='mag'&&magnet)))};c.sync=sync;
+  const setTf=t=>{c.tf=t;store.set('tf'+i,c.tf);const s=bySym(sel),N=s?agg(s,t).length:110;c.view={n:Math.max(20,Math.min(110,N+3)),off:0,pr:null};sync();dirty.chart=true};
+  root.querySelector('.cbar')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)setTf(b.dataset.t);if(b.dataset.r)fitRange(c,+b.dataset.r)});
+  root.querySelector('.tfs')?.addEventListener('change',e=>{setTf(e.target.value);e.target.blur()});
+  root.querySelector('.tools')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;const k=b.dataset.tool;if(k==='clear'){getDr(sel).length=0;saveDr(sel);toast('Drawings removed');dirty.chart=true;return}if(k==='mag'){magnet=!magnet;store.set('magnet',magnet);charts.forEach(x=>x.sync&&x.sync());toast(magnet?'Magnet on: drawings snap to candles':'Magnet off');return}c.tool=c.tool===k?'cur':k;sync()});
   c.size=()=>{dpr=window.devicePixelRatio||1;c.cv.width=Math.round(c.cv.clientWidth*dpr);c.cv.height=Math.round(c.cv.clientHeight*dpr);dirty.chart=true};
   c.ro=new ResizeObserver(c.size);c.ro.observe(root.querySelector('.fig'));
-  const gp=root.querySelector('.grip');if(gp)bindGrip(c,gp);
+  sync();const gp=root.querySelector('.grip');if(gp)bindGrip(c,gp);
   bindPointer(c);return c;
 }
 function bindGrip(c,gp){gp.addEventListener('pointerdown',e=>{e.preventDefault();gp.setPointerCapture(e.pointerId);let tgt=null;
@@ -781,6 +824,10 @@ function bindGrip(c,gp){gp.addEventListener('pointerdown',e=>{e.preventDefault()
   const up=()=>{gp.removeEventListener('pointermove',mv);gp.removeEventListener('pointerup',up);gp.removeEventListener('pointercancel',up);if(tgt){tgt.root.classList.remove('dropT');swapCharts(c,tgt)}};
   gp.addEventListener('pointermove',mv);gp.addEventListener('pointerup',up);gp.addEventListener('pointercancel',up)})}
 function swapCharts(a,b){[a.tf,b.tf]=[b.tf,a.tf];[a.view,b.view]=[b.view,a.view];store.set('tf'+a.i,a.tf);store.set('tf'+b.i,b.tf);a.sync();b.sync();dirty.chart=true;toast('Charts swapped')}
+function removeInd(k){if(k.startsWith('s:')){const sc=scripts.find(x=>x.id===k.slice(2));if(sc){sc.on=false;store.set('scripts',scripts)}}else{ind[k]=false;store.set('ind',ind)}dirty.chart=true;renderIndList()}
+function fitRange(c,r){const s=bySym(sel);if(!s)return;const raw=agg(s,c.tf),N=raw.length;let n=N;
+  if(c.tf==='D')n=r===0?22:r===1?66:N;else if(r===0)n=raw.filter(b=>b.t>=0).length;else if(r===1)n=raw.filter(b=>b.t>=-4*86400).length;
+  c.view={n:Math.max(20,Math.min(2500,n+2)),off:0,pr:null};c.dirty=true}
 function agg(s,tf){
   if(tf==='D'){const d=s.daily.slice();if(s.dailyLive){const l=d[d.length-1];if(l&&s.px){d[d.length-1]={...l,c:s.px,h:Math.max(l.h,s.px),l:Math.min(l.l,s.px)}}return d}const tb=s.bars.find(b=>b.t>=0);if(tb)d.push({t:d.length,o:tb.o,h:s.hi,l:s.lo,c:s.px,v:s.vol,today:true});return d}
   const m=+tf;if(m===1)return s.bars;const out=[];
@@ -824,7 +871,8 @@ function drawChart(c){if(c.ab)c.ab.hidden=!c.view.pr;
   const Y=p=>top+(hi-p)/(hi-lo)*pH, P=y=>hi-(y-top)/pH*(hi-lo);
   const idxOf=tt=>{if(daily)return tt;let a=0,z=N-1;if(tt<raw[0].t)return -1;while(a<z){const m=(a+z+1)>>1;if(raw[m].t<=tt)a=m;else z=m-1}return a+((tt-raw[a].t)/tfs)};
   const XT=tt=>X(idxOf(tt)-st), TX=x=>{const fi=x/cw-0.5-lead+st,i=Math.max(0,Math.min(N-1,Math.round(fi)));return daily?Math.round(fi):raw[i].t+(fi>N-1?Math.round(fi-(N-1))*tfs:0)};
-  c.meta={top,pH,hi,lo,cw,axW,P,Y,XT,TX,daily,W};
+  const barAt=x=>{const i=Math.round(x/cw-0.5-lead+st);return i>=0&&i<N?raw[i]:null};
+  c.meta={top,pH,hi,lo,cw,axW,axH,P,Y,XT,TX,daily,W,H,st,lead,N,barAt};if(c.gb)c.gb.hidden=c.view.off<=2;
   ctx.font='12px "Inter Tight",system-ui,sans-serif';ctx.textBaseline='middle';
   if(!daily&&!D||D){ctx.fillStyle=C.pn2;if(!daily)vis.forEach((b,i)=>{const z=tod(b.t);if(z<OPEN||z>=CLOSE)ctx.fillRect((i+lead)*cw,top,cw+0.5,inner)})}
   if(!daily){ctx.strokeStyle=C.mu;ctx.fillStyle=C.mu;ctx.textAlign='left';vis.forEach((b,i)=>{const pb=bars[st+i-1];if(pb&&Math.floor(pb.t/86400)!==Math.floor(b.t/86400)){const x=Math.round((i+lead)*cw)+0.5;ctx.setLineDash([2,3]);ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,H-axH);ctx.stroke();ctx.setLineDash([]);ctx.fillText(dayLabel(Math.floor(b.t/86400)),x+4,top+pH-8)}})}
@@ -844,17 +892,17 @@ function drawChart(c){if(c.ab)c.ab.hidden=!c.view.pr;
     if(ov)r.shapes.forEach(sh=>{const cl=typeof sh.color==='string'?sh.color:C.ac;sh.d.slice(st,end).forEach((v,i)=>{if(!v||isNaN(v))return;const b=vis[i];if(!b)return;const below=/below/.test(sh.loc),up=/up/.test(sh.style)||(below&&!/down/.test(sh.style)),y=below?F(b.l)+10:F(b.h)-10,x=X(i);ctx.fillStyle=cl;ctx.beginPath();
       if(/triangle|arrow|label/.test(sh.style)){if(up){ctx.moveTo(x,y-5);ctx.lineTo(x-5,y+4);ctx.lineTo(x+5,y+4)}else{ctx.moveTo(x,y+5);ctx.lineTo(x-5,y-4);ctx.lineTo(x+5,y-4)}ctx.fill()}else{ctx.arc(x,y,3.5,0,7);ctx.fill()}
       if(sh.text){ctx.font='600 11px "Inter Tight",system-ui';ctx.textAlign='center';ctx.fillText(String(sh.text),x,below?y+13:y-13);ctx.font='12px "Inter Tight",system-ui,sans-serif'}})})}
-  let py=top+pH+6;
-  if(volH){const vm=Math.max(...vis.map(b=>b.v))||1;vis.forEach((b,i)=>{const h=b.v/vm*(volH-4);ctx.fillStyle=b.c>=b.o?C.up:C.dn;ctx.globalAlpha=0.45;ctx.fillRect(X(i)-cw*0.35,py+volH-h,Math.max(1,cw*0.7),h)});ctx.globalAlpha=1;py+=volH}
+  let py=top+pH+6;const panes=[];
+  if(volH){panes.push(['vol','Volume',py]);const vm=Math.max(...vis.map(b=>b.v))||1;vis.forEach((b,i)=>{const h=b.v/vm*(volH-4);ctx.fillStyle=b.c>=b.o?C.up:C.dn;ctx.globalAlpha=0.45;ctx.fillRect(X(i)-cw*0.35,py+volH-h,Math.max(1,cw*0.7),h)});ctx.globalAlpha=1;py+=volH}
   if(mH){const ms=macd.slice(st,end),ss=sig.slice(st,end),my=py;const mx=Math.max(...ms.map(Math.abs),...ss.map(Math.abs))||1;const MY=v=>my+mH/2-v/mx*(mH/2-4);
     ctx.strokeStyle=C.ln;ctx.beginPath();ctx.moveTo(0,my+0.5);ctx.lineTo(W-axW,my+0.5);ctx.stroke();
     ms.forEach((v,i)=>{const hv=v-ss[i];ctx.fillStyle=hv>=0?C.up:C.dn;ctx.globalAlpha=0.5;const y0=MY(0),y1=MY(hv);ctx.fillRect(X(i)-cw*0.3,Math.min(y0,y1),Math.max(1,cw*0.6),Math.abs(y1-y0))});ctx.globalAlpha=1;
-    line(ms,MY,C.e9,1.2);line(ss,MY,C.vw,1.2);ctx.fillStyle=C.mu;ctx.textAlign='left';ctx.fillText('MACD 12 26 9',4,my+9);py+=mH}
+    line(ms,MY,C.e9,1.2);line(ss,MY,C.vw,1.2);panes.push(['macd','MACD 12 26 9',my]);py+=mH}
   if(rH){const ry=py,RY=v=>ry+4+(100-v)/100*(rH-8),rs=RS.slice(st,end);ctx.strokeStyle=C.ln;ctx.beginPath();ctx.moveTo(0,ry+0.5);ctx.lineTo(W-axW,ry+0.5);ctx.stroke();
     ctx.setLineDash([3,3]);[30,70].forEach(v=>{ctx.beginPath();ctx.moveTo(0,RY(v));ctx.lineTo(W-axW,RY(v));ctx.stroke()});ctx.setLineDash([]);
-    line(rs,RY,C.e20,1.3);ctx.fillStyle=C.mu;ctx.textAlign='left';const lv=rs[rs.length-1];ctx.fillText('RSI 14 '+(lv==null?'':lv.toFixed(0)),4,ry+9);py+=rH}
+    line(rs,RY,C.e20,1.3);const lv=rs[rs.length-1];panes.push(['rsi','RSI 14 '+(lv==null?'':lv.toFixed(0)),ry]);py+=rH}
   SP.forEach(r=>{const sy=py;let a=1e9,b=-1e9;r.plots.forEach(pl=>pl.d.slice(st,end).forEach(v=>{if(!isNaN(v)){a=Math.min(a,v);b=Math.max(b,v)}}));r.hlines.forEach(h=>{a=Math.min(a,h.p);b=Math.max(b,h.p)});if(a>b){a=0;b=1}if(a===b){a-=1;b+=1}
-    const SY=v=>sy+4+(b-v)/(b-a)*(sH-8);ctx.strokeStyle=C.ln;ctx.beginPath();ctx.moveTo(0,sy+0.5);ctx.lineTo(W-axW,sy+0.5);ctx.stroke();drawScript(r,SY,false);ctx.fillStyle=C.mu;ctx.textAlign='left';ctx.fillText(r.title,4,sy+9);py+=sH});
+    const SY=v=>sy+4+(b-v)/(b-a)*(sH-8);ctx.strokeStyle=C.ln;ctx.beginPath();ctx.moveTo(0,sy+0.5);ctx.lineTo(W-axW,sy+0.5);ctx.stroke();drawScript(r,SY,false);panes.push(['s:'+r.id,r.title,sy]);py+=sH});
   ctx.save();ctx.beginPath();ctx.rect(0,top,W-axW,pH);ctx.clip();
   SR.filter(r=>!r.err&&r.overlay&&r.bg).forEach(r=>{r.bg.slice(st,end).forEach((cl,i)=>{if(typeof cl==='string'){ctx.fillStyle=cl;ctx.fillRect((i+lead)*cw,top,cw+0.5,pH)}})});
   if(BM){const bm=BM.slice(st,end),bs=BS.slice(st,end);line(bm,Y,C.bb,1,[4,3]);line(bm.map((v,i)=>v==null?null:v+2*bs[i]),Y,C.bb,1);line(bm.map((v,i)=>v==null?null:v-2*bs[i]),Y,C.bb,1)}
@@ -891,15 +939,19 @@ function drawChart(c){if(c.ab)c.ab.hidden=!c.view.pr;
   let hb=raw[N-1],hj=N-1;const hv=c.hover;
   if(hv&&hv.x<W-axW&&vis.length){const i=Math.max(0,Math.min(vis.length-1,Math.floor(hv.x/cw)-lead));hb=raw[st+i];hj=st+i;
     ctx.strokeStyle=C.mu;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(X(i),top);ctx.lineTo(X(i),H-axH);ctx.moveTo(0,hv.y);ctx.lineTo(W-axW,hv.y);ctx.stroke();ctx.setLineDash([]);
-    if(hv.y>top&&hv.y<top+pH){ctx.fillStyle=C.ink;ctx.fillRect(W-axW,hv.y-9,axW,18);ctx.fillStyle=C.pn;ctx.textAlign='left';ctx.fillText(fp(P(hv.y)),W-axW+6,hv.y)}}
+    if(hv.y>top&&hv.y<top+pH){ctx.fillStyle=C.ink;ctx.fillRect(W-axW,hv.y-9,axW,18);ctx.fillStyle=C.pn;ctx.textAlign='left';ctx.fillText(fp(P(hv.y)),W-axW+6,hv.y)}
+    const tl=daily?(hj===N-1?'Today':(N-1-hj)+' days ago'):(D?'':(Math.floor(hb.t/86400)!==0?dayLabel(Math.floor(hb.t/86400))+'  ':'')+ft(hb.t).slice(0,-3));
+    if(tl){ctx.font='600 11px "Inter Tight",system-ui';const tw=ctx.measureText(tl).width+12,tx=Math.max(0,Math.min(W-axW-tw,X(i)-tw/2));ctx.fillStyle=C.ink;ctx.fillRect(tx,H-axH,tw,axH);ctx.fillStyle=C.pn;ctx.textAlign='left';ctx.fillText(tl,tx+6,H-axH/2);ctx.font='12px "Inter Tight",system-ui,sans-serif'}}
   const L=[[daily?(hj===N-1?'Today':'−'+(N-1-hj)+'d'):(D?'':ft(hb.t).slice(0,-3)),''],['O '+fp(hb.o),''],['H '+fp(hb.h),''],['L '+fp(hb.l),''],['C '+fp(hb.c),hb.c>=hb.o?'up':'dn'],['V '+fv(hb.v),'']];
   if(D)L[0][0]=ft(hb.t).slice(0,-3);
   if(!daily&&ind.vwap&&hb.vw)L.push(['VWAP '+fp(hb.vw),'',C.vw]);
-  if(ind.e9)L.push(['EMA9 '+fp(E9[hj]),'',C.e9]);if(ind.e20)L.push(['EMA20 '+fp(E20[hj]),'',C.e20]);if(ind.e200)L.push(['EMA200 '+fp(E200[hj]),'',C.e200]);
-  if(BM&&BM[hj]!=null)L.push(['BB '+fp(BM[hj]-2*BS[hj])+'–'+fp(BM[hj]+2*BS[hj]),'',C.bb]);
-  SR.forEach(r=>{if(r.err)L.push(['⚠ '+r.title+': script error','dn']);else if(r.overlay)r.plots.forEach(pl=>{const v=pl.d[hj];if(!isNaN(v))L.push([pl.title+' '+fp(v),'',typeof pl.color==='string'?pl.color:null])})});
+  if(L.length>6&&L[6][0].startsWith('VWAP'))L[6][3]='vwap';
+  if(ind.e9)L.push(['EMA9 '+fp(E9[hj]),'',C.e9,'e9']);if(ind.e20)L.push(['EMA20 '+fp(E20[hj]),'',C.e20,'e20']);if(ind.e200)L.push(['EMA200 '+fp(E200[hj]),'',C.e200,'e200']);
+  if(BM)L.push(['BB '+(BM[hj]!=null?fp(BM[hj]-2*BS[hj])+'–'+fp(BM[hj]+2*BS[hj]):''),'',C.bb,'bb']);
+  SR.forEach(r=>{if(r.err)L.push(['⚠ '+r.title+': script error','dn',null,'s:'+r.id]);else if(r.overlay){let first=true;r.plots.forEach(pl=>{const v=pl.d[hj];L.push([pl.title+' '+(isNaN(v)?'':fp(v)),'',typeof pl.color==='string'?pl.color:null,first?'s:'+r.id:null]);first=false});if(first)L.push([r.title,'',null,'s:'+r.id])}});
   if(!D&&!c.fixed&&c.i===0&&hj===N-1)SR.forEach(r=>{if(r.err)return;r.alerts.forEach(a=>{const k=s.sym+'|'+r.title+'|'+a.title;if(a.d[N-1]&&!isNaN(a.d[N-1])&&raw[N-1].t!==scriptAlertSeen[k]){scriptAlertSeen[k]=raw[N-1].t;addAlert(s,a.title,'price')}})});
-  c.lg.innerHTML=(c.fixed?'':`<b class="lgt">${daily?'Daily':c.tf+'m'}</b>`)+L.map(a=>`<span class="n ${a[1]}" ${a[2]?`style="color:${a[2]}"`:''}>${a[0]}</span>`).join('');
+  c.lg.innerHTML=(c.fixed?'':`<b class="lgt">${s.sym} · ${daily?'1D':tfLabel(c.tf)}</b>`)+L.map(a=>`<span class="n ${a[1]}" ${a[2]?`style="color:${a[2]}"`:''}>${esc(a[0])}${a[3]&&!c.fixed?`<button class="x" data-x="${a[3]}" title="Remove" aria-label="Remove ${esc(a[0])}">×</button>`:''}</span>`).join('');
+  c.pl.innerHTML=panes.map(p=>`<span style="top:${p[2]+2}px">${esc(p[1])}${c.fixed?'':`<button class="x" data-x="${p[0]}" title="Remove" aria-label="Remove ${esc(p[1])}">×</button>`}</span>`).join('');
 }
 const scriptAlertSeen={};
 function dayLabel(k){if(k===0)return 'Today';const base=MODE==='live'?et(Date.now()).d:MODE==='replay'?replayDate:localDate();const dt=new Date(Date.parse(base+'T12:00:00Z')+k*864e5);return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}
@@ -908,29 +960,58 @@ function hitDrawing(c,x,y){const m=c.meta,list=getDr(sel);for(let i=list.length-
   const x1=m.XT(d.a.t),y1=m.Y(d.a.p),x2=m.XT(d.b.t),y2=m.Y(d.b.p);
   if(d.k==='trend'||d.k==='measure'){const L2=(x2-x1)**2+(y2-y1)**2,u=L2?Math.max(0,Math.min(1,((x-x1)*(x2-x1)+(y-y1)*(y2-y1))/L2)):0;if(Math.hypot(x-(x1+u*(x2-x1)),y-(y1+u*(y2-y1)))<7)return i}
   else if(x>=Math.min(x1,x2)-5&&x<=(d.k==='fib'?1e9:Math.max(x1,x2)+5)&&y>=Math.min(y1,y2)-5&&y<=Math.max(y1,y2)+5)return i}return -1}
+function ptOf(c,x,y){const m=c.meta;let p=m.P(y);if(magnet){const b=m.barAt(x);if(b){const cands=[b.o,b.h,b.l,b.c];p=cands.reduce((a,v)=>Math.abs(m.Y(v)-y)<Math.abs(m.Y(a)-y)?v:a)}}return{t:m.TX(x),p:rt(p)}}
 function bindPointer(c){
   const cv=c.cv,ptrs=new Map();let drag=null,pinch=null;
+  if(!c.fixed)cv.addEventListener('contextmenu',e=>{e.preventDefault();const m=c.meta;if(!m||!sel)return;openCtx(c,e.clientX,e.clientY,e.offsetY>m.top&&e.offsetY<m.top+m.pH?rt(m.P(e.offsetY)):null)});
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});const m=c.meta;if(!m)return;
     if(e.shiftKey&&!c.fixed){if(e.offsetY>m.top&&e.offsetY<m.top+m.pH){const pv=rt(m.P(e.offsetY));$('#tPx').value=fp(pv);pxEdited=true;toast('Price set to '+fp(pv))}return}
-    if(c.tool!=='cur'&&!c.fixed&&sel){const pt={t:m.TX(e.offsetX),p:rt(m.P(e.offsetY))};
+    if(e.button===2)return;
+    if(c.tool!=='cur'&&!c.fixed&&sel){const pt=ptOf(c,e.offsetX,e.offsetY);
       if(c.tool==='erase'){const i=hitDrawing(c,e.offsetX,e.offsetY);if(i>=0){getDr(sel).splice(i,1);saveDr(sel);dirty.chart=true}else toast('Click on a drawing to remove it');return}
       if(c.tool==='hline'){getDr(sel).push({k:'hline',a:pt,d:m.daily,last:bySym(sel).px});saveDr(sel);c.tool='cur';c.sync();toast('Alert line at '+fp(pt.p));dirty.chart=true;return}
       c.draft={k:c.tool,a:pt,b:pt,d:m.daily};return}
-    if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),n:c.view.n};drag=null}else{drag={x:e.offsetX,y:e.offsetY,off:c.view.off,hi:m.hi,lo:m.lo,axis:e.offsetX>m.W-m.axW,price:!!c.view.pr};cv.style.cursor=drag.axis?'ns-resize':'grabbing'}});
+    if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),n:c.view.n};drag=null}else{drag={x:e.offsetX,y:e.offsetY,off:c.view.off,n:c.view.n,hi:m.hi,lo:m.lo,axis:e.offsetX>m.W-m.axW,taxis:e.offsetY>m.H-m.axH&&e.offsetX<m.W-m.axW,price:!!c.view.pr};cv.style.cursor=drag.axis?'ns-resize':drag.taxis?'ew-resize':'grabbing'}});
   cv.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});const m=c.meta;
-    if(c.draft&&m){c.draft.b={t:m.TX(e.offsetX),p:rt(m.P(e.offsetY))}}
-    else if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);c.view.n=Math.round(Math.max(20,Math.min(400,pinch.n*pinch.d/Math.max(10,d))))}
+    if(c.draft&&m){c.draft.b=ptOf(c,e.offsetX,e.offsetY)}
+    else if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);c.view.n=Math.round(Math.max(20,Math.min(2500,pinch.n*pinch.d/Math.max(10,d))))}
     else if(drag&&m){const dx=e.offsetX-drag.x,dy=e.offsetY-drag.y;
-      if(drag.axis){const f=Math.exp(dy/160),mid=(drag.hi+drag.lo)/2,h=(drag.hi-drag.lo)/2*f;c.view.pr={hi:mid+h,lo:mid-h}}
+      if(drag.taxis){c.view.n=Math.round(Math.max(20,Math.min(2500,drag.n*Math.exp(-dx/180))))}
+      else if(drag.axis){const f=Math.exp(dy/160),mid=(drag.hi+drag.lo)/2,h=(drag.hi-drag.lo)/2*f;c.view.pr={hi:mid+h,lo:mid-h}}
       else{c.view.off=drag.off+Math.round(dx/m.cw);if(drag.price||Math.abs(dy)>6){drag.price=true;const dp=dy/m.pH*(drag.hi-drag.lo);c.view.pr={hi:drag.hi+dp,lo:drag.lo+dp}}}}
     c.hover={x:e.offsetX,y:e.offsetY};c.dirty=true});
   const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){drag=null;cv.style.cursor=''}
     if(c.draft){const d=c.draft;c.draft=null;if(d.a.t!==d.b.t||d.a.p!==d.b.p){getDr(sel).push(d);saveDr(sel)}c.tool='cur';c.sync();dirty.chart=true}};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){c.hover=null;c.dirty=true}});
-  cv.addEventListener('wheel',e=>{e.preventDefault();c.view.n=Math.round(Math.max(20,Math.min(400,c.view.n*(e.deltaY>0?1.12:0.89))));c.dirty=true},{passive:false});
+  cv.addEventListener('pointermove',e=>{const m=c.meta;if(drag||!m||e.buttons)return;cv.style.cursor=c.tool!=='cur'?'crosshair':e.offsetX>m.W-m.axW?'ns-resize':e.offsetY>m.H-m.axH?'ew-resize':'crosshair'});
+  cv.addEventListener('wheel',e=>{e.preventDefault();const m=c.meta;if(!m)return;
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY)||(e.shiftKey&&!e.ctrlKey)){const d=e.shiftKey?e.deltaY:e.deltaX;if(!d)return;c.view.off-=Math.sign(d)*Math.max(1,Math.round(Math.abs(d)/m.cw/2));c.dirty=true;return}
+    if(!e.deltaY)return;const n0=c.view.n,n1=Math.round(Math.max(20,Math.min(2500,n0*(e.deltaY>0?1.12:0.89))));if(n1===n0)return;
+    const x=(e.offsetX>m.W-m.axW||c.view.off<=0)?m.W-m.axW:e.offsetX,fi=x/m.cw-0.5-m.lead+m.st,cw1=(m.W-m.axW)/n1;
+    c.view.n=n1;c.view.off=Math.round(x/cw1-0.5-fi+m.N-n1);c.dirty=true},{passive:false});
   cv.addEventListener('dblclick',()=>{c.view={n:110,off:0,pr:null};c.dirty=true});
 }
+function openCtx(c,cx,cy,p){const M=$('#ctxM'),s=bySym(sel),q=num('#tQty',100);const it=[];
+  if(p!=null){it.push(['buy','Buy limit '+q+' @ '+fp(p)],['sell','Sell limit '+q+' @ '+fp(p)],['alert','Add alert line at '+fp(p)]);it.push(['-'])}
+  it.push(['fit','Reset chart view'],['latest','Scroll to latest bar'],['ind','Indicators…']);if(getDr(sel).length)it.push(['undo','Undo last drawing'],['clear','Remove all drawings on '+s.sym]);
+  M.innerHTML=it.map(x=>x[0]==='-'?'<hr>':`<button data-c="${x[0]}">${x[1]}</button>`).join('');M.hidden=false;
+  const r=M.getBoundingClientRect();M.style.left=Math.min(cx,innerWidth-r.width-6)+'px';M.style.top=Math.min(cy,innerHeight-r.height-6)+'px';
+  M.onclick=e=>{const b=e.target.closest('button');if(!b)return;M.hidden=true;const k=b.dataset.c;
+    if(k==='buy')entry('B','LMT',p);if(k==='sell')entry('S','LMT',p);
+    if(k==='alert'){getDr(sel).push({k:'hline',a:{t:0,p},d:c.meta.daily,last:s.px});saveDr(sel);toast('Alert line at '+fp(p));dirty.chart=true}
+    if(k==='fit'){c.view={n:110,off:0,pr:null};c.dirty=true}if(k==='latest'){c.view.off=0;c.dirty=true}
+    if(k==='ind')openInd();if(k==='undo')undoDrawing();if(k==='clear'){getDr(sel).length=0;saveDr(sel);toast('Drawings removed');dirty.chart=true}}}
+function undoDrawing(){if(!sel)return;const l=getDr(sel);if(!l.length){toast('No drawings to undo');return}l.pop();saveDr(sel);dirty.chart=true;toast('Drawing removed')}
+document.addEventListener('pointerdown',e=>{const M=$('#ctxM');if(M&&!M.hidden&&!e.target.closest('#ctxM'))M.hidden=true},true);
+const IND_DEF=[['vwap','VWAP','Volume weighted average price, resets each day'],['e9','EMA 9','Fast exponential moving average'],['e20','EMA 20','Exponential moving average'],['e200','EMA 200','Long term trend average'],['bb','Bollinger Bands','20 period average with 2 standard deviation bands'],['vol','Volume','Volume bars under the chart'],['macd','MACD','12, 26, 9 momentum in its own pane'],['rsi','RSI','14 period relative strength in its own pane']];
+function renderIndList(){const box=$('#iList');if(!box||$('#iD').hidden)return;const f=$('#iQ').value.trim().toLowerCase(),ok=t=>!f||t.toLowerCase().includes(f);
+  const row=(k,name,desc,on,tag)=>`<button data-k="${k}" class="${on?'on':''}" aria-pressed="${on}"><b>${esc(name)}</b><small class="mu">${esc(desc)}</small><span class="ck">${on?'On':tag||'Add'}</span></button>`;
+  let h='';const b=IND_DEF.filter(d=>ok(d[1]+' '+d[2]));if(b.length)h+='<p class="mu">Built-in</p>'+b.map(d=>row(d[0],d[1],d[2],!!ind[d[0]])).join('');
+  const my=scripts.filter(s=>ok(s.name));if(my.length)h+='<p class="mu">Your scripts</p>'+my.map(s=>row('s:'+s.id,s.name,progOf(s).err?'Has an error. Open Scripts to fix it':'Pine-style script',s.on)).join('');
+  const ex=Object.keys(PINE_EX).filter(ok);if(ex.length)h+='<p class="mu">Example scripts</p>'+ex.map(k=>row('x:'+k,k,'Adds a copy you can edit in Scripts',false,'Add copy')).join('');
+  box.innerHTML=h||'<p class="mu">Nothing matches.</p>'}
+function openInd(){showDlg('iD',true);$('#iQ').value='';renderIndList();setTimeout(()=>$('#iQ').focus(),30)}
 function checkAlertLines(){S.forEach(s=>{const k=drKey(s.sym);const list=drawings[k];if(!list)return;let ch=false;list.forEach(d=>{if(d.k!=='hline')return;if(d.last!=null&&(d.last<d.a.p)!==(s.px<d.a.p)&&s.px!==d.a.p){addAlert(s,'crossed your line at '+fp(d.a.p),'price');d.hit=(d.hit||0)+1;ch=true}d.last=s.px});if(ch)saveDr(s.sym)})}
 
 function renderHead(){
@@ -1279,8 +1360,13 @@ function pick(e){const x=e.target.closest('[data-x]');if(x){const o=acct.orders.
   const r=e.target.closest('[data-s]');if(r&&r.dataset.s&&bySym(r.dataset.s)){select(r.dataset.s);if(innerWidth<=1000)setView('chart')}}
 $('#alerts').addEventListener('click',pick);$('#acct').addEventListener('click',pick);
 ind=Object.assign({vwap:true,e9:true,e20:true,e200:false,bb:false,vol:true,macd:true,rsi:false},store.get('ind',{}));
-$$('#inds button').forEach(b=>b.classList.toggle('on',!!ind[b.dataset.i]));
-$('#inds').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.i;ind[k]=!ind[k];b.classList.toggle('on',ind[k]);store.set('ind',ind);dirty.chart=true});
+
+$('#indBtn').addEventListener('click',openInd);
+$('#iQ').addEventListener('input',renderIndList);$('#iQ').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')showDlg('iD',false)});
+$('#iList').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k.startsWith('s:')){const sc=scripts.find(x=>x.id===k.slice(2));sc.on=!sc.on;store.set('scripts',scripts)}
+  else if(k.startsWith('x:')){const nm=k.slice(2);scripts.push({id:'s'+Date.now().toString(36),name:nm,code:PINE_EX[nm],on:true});store.set('scripts',scripts);toast(nm+' added')}
+  else{ind[k]=!ind[k];store.set('ind',ind)}dirty.chart=true;renderIndList()});
 $('#ctype').value=ctype;$('#ctype').addEventListener('change',e=>{ctype=e.target.value;store.set('ctype',ctype);dirty.chart=true});
 $('#nCh').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setN(+b.dataset.n);store.set('lay',lay)});
 $('#laySel').addEventListener('change',e=>{const v=e.target.value;if(!v)return;const L=v==='__my'?store.get('myLay',null):LAY_PRE[v];if(L){lay=Object.assign({},L);if(L.tfs)charts.forEach((c,i)=>{if(L.tfs[i]){c.tf=L.tfs[i];store.set('tf'+i,c.tf);c.sync()}});applyLay();store.set('lay',lay)}e.target.value=''});
@@ -1307,7 +1393,10 @@ $('#symF').addEventListener('submit',async e=>{e.preventDefault();const v=$('#sy
   try{const r=await api('/v2/stocks/snapshots?feed='+live.feed+'&symbols='+v);const sn=(r.snapshots||r)[v];if(!sn){toast('No data for '+v);return}applySnap(liveStock(v),sn);const w=store.get('watch',[])||[];if(!w.includes(v)){w.unshift(v);store.set('watch',w.slice(0,20))}select(v);if(innerWidth<=1000)setView('chart')}catch(err){toast(liveErr(err,v))}});
 document.addEventListener('keydown',e=>{
   if(hkCap){e.preventDefault();const c=combo(e);if(!c)return;for(const k in hk)if(hk[k]===c&&k!==hkCap)hk[k]='';hk[hkCap]=c;store.set('hk',hk);hkCap=null;renderHk();return}
-  if(!$('#hkD').hidden||!$('#set').hidden||!$('#scD').hidden||!$('#jD').hidden){if(e.key==='Escape')$$('.ov').forEach(o=>o.hidden=true);return}
+  if($$('.ov').some(o=>!o.hidden)){if(e.key==='Escape')$$('.ov').forEach(o=>o.hidden=true);return}
+  {const ae=document.activeElement,ty=ae.tagName==='TEXTAREA'||(ae.tagName==='INPUT'&&!['checkbox','radio','button'].includes(ae.type));
+   if(!ty&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){e.preventDefault();undoDrawing();return}
+   if(!ty&&e.key==='Escape'){const M=$('#ctxM');if(M)M.hidden=true;let had=false;charts.forEach(c=>{if(c.tool!=='cur'||c.draft){c.tool='cur';c.draft=null;c.sync&&c.sync();had=true}});if(had){dirty.chart=true;return}}}
   const c=combo(e);if(!c||e.metaKey)return;
   const ae=document.activeElement,typing=ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'||(ae.tagName==='INPUT'&&!['checkbox','radio','button'].includes(ae.type));
   if(typing&&c!=='Escape')return;
