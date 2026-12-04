@@ -162,7 +162,7 @@ main[data-v=scan] #pScan,main[data-v=chart] #pChart,main[data-v=trade] #pTrade,m
     <div class="alerts" id="alerts" aria-live="polite"></div>
   </section>
   <section class="panel" id="pChart">
-    <div class="chd"><span class="s" id="cSym">—</span><span class="p n" id="cPx">—</span><span class="n" id="cChg"></span><span class="mu n" id="cInfo"></span></div>
+    <div class="chd"><form id="symF" style="display:contents"><input id="symI" placeholder="Symbol" aria-label="Go to symbol" autocapitalize="characters" autocomplete="off" spellcheck="false" style="width:96px;text-transform:uppercase"></form><span class="s" id="cSym">—</span><span class="p n" id="cPx">—</span><span class="n" id="cChg"></span><span class="mu n" id="cInfo"></span></div>
     <div class="ctl"><div class="pill" id="pillars" title="Five quick checks for a momentum stock"></div></div>
     <div class="news" id="cNews"></div>
     <div class="ctl">
@@ -203,6 +203,7 @@ main[data-v=scan] #pScan,main[data-v=chart] #pChart,main[data-v=trade] #pTrade,m
   <label for="sFeed">Feed</label><select id="sFeed"><option value="iex">IEX (free plan, real time)</option><option value="sip">SIP (paid plan, all exchanges)</option></select>
   <label class="ck"><input type="checkbox" id="sRem" checked> Remember keys on this device</label>
   <p class="mu">Make keys at alpaca.markets under your paper trading account. They stay in this browser only and go straight to Alpaca. Orders here are still paper trades.</p>
+  <p id="sMsg" class="dn" role="alert"></p>
   <div class="row2"><button type="submit" class="on">Save and connect</button><button type="button" id="sForget">Forget keys</button><button type="button" id="sClose">Close</button></div>
 </form></div>
 <div class="toast" id="toast"></div>
@@ -603,18 +604,25 @@ function applySnap(s,sn){
   if(s.px){s.hist.push([t,s.px]);if(s.hist.length>80)s.hist.shift()}
   s.seen=true;
 }
+const WATCH=['SPY','QQQ','TSLA','NVDA','AMD','AAPL','PLTR','SOFI','MARA','RIOT','RIVN','LCID','NIO','F','INTC','SNAP','HOOD','GME','AMC','SMCI'];
+function liveErr(e,where){const m=e instanceof TypeError?'Could not reach Alpaca (network blocked or offline)':e.message;if(live.lastErr!==m){live.lastErr=m;alerts.unshift({t,sym:'',msg:where+': '+m,kind:'halt'});dirty.alerts=true}return m}
 async function pollScan(){
+  const syms=new Set();let scanOk=false;
+  try{const mv=await api('/v1beta1/screener/stocks/movers?top=50');(mv.gainers||[]).forEach(x=>syms.add(x.symbol));(mv.losers||[]).slice(0,10).forEach(x=>syms.add(x.symbol));scanOk=true}catch(e){liveErr(e,'Top movers')}
+  try{const ma=await api('/v1beta1/screener/stocks/most-actives?by=volume&top=50');(ma.most_actives||[]).forEach(x=>syms.add(x.symbol));scanOk=true}catch(e){liveErr(e,'Most active')}
+  if(!scanOk)WATCH.forEach(x=>syms.add(x));
+  (store.get('watch',[])||[]).forEach(x=>syms.add(x));
+  if(sel)syms.add(sel);Object.keys(acct.pos).forEach(k=>syms.add(k));
+  const list=[...syms].filter(x=>/^[A-Z.]{1,6}$/.test(x));
   try{
-    const [mv,ma]=await Promise.all([api('/v1beta1/screener/stocks/movers?top=50'),api('/v1beta1/screener/stocks/most-actives?by=volume&top=50').catch(()=>({}))]);
-    const syms=new Set();(mv.gainers||[]).forEach(x=>syms.add(x.symbol));(mv.losers||[]).slice(0,10).forEach(x=>syms.add(x.symbol));(ma.most_actives||[]).forEach(x=>syms.add(x.symbol));
-    if(sel)syms.add(sel);Object.keys(acct.pos).forEach(k=>syms.add(k));
-    const list=[...syms].filter(x=>/^[A-Z.]{1,6}$/.test(x));
-    for(let i=0;i<list.length;i+=60){const sn=await api('/v2/stocks/snapshots?feed='+live.feed+'&symbols='+list.slice(i,i+60).join(','));for(const k in sn){if(sn[k])applySnap(liveStock(k),sn[k])}}
+    for(let i=0;i<list.length;i+=60){const r=await api('/v2/stocks/snapshots?feed='+live.feed+'&symbols='+list.slice(i,i+60).join(','));const sn=r.snapshots||r;for(const k in sn){if(sn[k]&&typeof sn[k]==='object')applySnap(liveStock(k),sn[k])}}
     if(booting)S.filter(x=>chg(x)>=0.1&&x.px>=2&&x.px<=20).sort((a,b)=>chg(b)-chg(a)).forEach(x=>hodRows.push({t,sym:x.sym,px:x.hi||x.px,vol:x.vol,fl:x.float,rv:rvol(x),ch:chg(x)}));
+    if(booting&&!hodRows.length&&scanK==='hod'){scanK='gain';$$('#scTabs button').forEach(x=>x.classList.toggle('on',x.dataset.k==='gain'))}
     booting=false;live.ok=true;
+    if(!live.authed)setStatus(scanOk?'Alpaca connected':'Alpaca connected · watchlist only',!scanOk);
     if(!sel){const best=S.filter(s=>s.px>=2&&s.px<=20&&s.prev).sort((a,b)=>chg(b)-chg(a))[0]||S[0];if(best)select(best.sym)}
     dirty.scan=true;
-  }catch(e){live.ok=false;setStatus(e instanceof TypeError?'Live data blocked here':e.message,true);if(e instanceof TypeError)toast('This viewer blocks outside data. Open the hosted copy of Gapscope to use Alpaca.')}
+  }catch(e){live.ok=false;setStatus(liveErr(e,'Quotes'),true)}
 }
 async function pollNews(){
   try{const syms=S.map(s=>s.sym).slice(0,100).join(',');if(!syms)return;
@@ -660,7 +668,7 @@ function wsConnect(){
   ws.onmessage=ev=>{let a;try{a=JSON.parse(ev.data)}catch(x){return}
     for(const m of a){
       if(m.T==='success'&&m.msg==='authenticated'){live.authed=true;setStatus('Alpaca live · '+live.feed.toUpperCase());resub()}
-      else if(m.T==='error')setStatus('Alpaca '+m.code+': '+m.msg,true);
+      else if(m.T==='error'){setStatus(m.code==406?'Stream open on another device':'Stream error '+m.code,true);liveErr(new Error(m.code==406?'Alpaca allows one live stream per account. Close Gapscope on your other device, then reload.':m.code+' '+m.msg),'Live stream')}
       else if(m.T==='t')onTrade(m);else if(m.T==='q')onQuote(m);else if(m.T==='b'||m.T==='u')onBar(m);
     }};
   ws.onclose=()=>{live.authed=false;if(ws!==live.ws)return;if(MODE==='live'&&!live.stop){setStatus('Reconnecting…',true);setTimeout(()=>{if(ws===live.ws)wsConnect()},4000)}};
@@ -684,11 +692,16 @@ function startLive(){
 function stopLive(){$('#fnote').textContent='Simulated market: tickers, companies and news are made up, and no real money is used.';live.stop=true;live.timers.forEach(clearInterval);live.timers=[];try{live.ws&&live.ws.close()}catch(e){}live.ws=null;document.body.classList.remove('live')}
 function openSettings(){$('#set').hidden=false;$('#sMode').value=MODE;$('#sKey').value=live.key;$('#sSec').value=live.secret;$('#sFeed').value=live.feed;$('#sKey').focus()}
 $('#dsrc').addEventListener('click',openSettings);
+$('#symF').addEventListener('submit',async e=>{e.preventDefault();const v=$('#symI').value.trim().toUpperCase();$('#symI').value='';$('#symI').blur();if(!v)return;
+  if(MODE!=='live'){if(bySym(v))select(v);else toast(v+' is not in the simulated market. Connect live data to look up real stocks.');return}
+  if(!/^[A-Z.]{1,6}$/.test(v)){toast('Enter a ticker like TSLA');return}
+  try{const r=await api('/v2/stocks/snapshots?feed='+live.feed+'&symbols='+v);const sn=(r.snapshots||r)[v];if(!sn){toast('No data for '+v);return}applySnap(liveStock(v),sn);const w=store.get('watch',[])||[];if(!w.includes(v)){w.unshift(v);store.set("watch",w.slice(0,20))}select(v);if(window.innerWidth<=1000)setView('chart')}catch(err){toast(liveErr(err,v))}});
 $('#sClose').addEventListener('click',()=>$('#set').hidden=true);
 $('#sForm').addEventListener('submit',e=>{e.preventDefault();
   const mode=$('#sMode').value;live.key=$('#sKey').value.trim();live.secret=$('#sSec').value.trim();live.feed=$('#sFeed').value;
   if(mode==='live'&&(!live.key||!live.secret)){toast('Enter your Alpaca key ID and secret');return}
   const rem=$('#sRem').checked;store.set('akey',rem?live.key:'');store.set('asec',rem?live.secret:'');store.set('afeed',live.feed);
+  if(mode==='live'){$('#sMsg').textContent='Checking your keys…';api('/v2/stocks/snapshots?feed='+live.feed+'&symbols=SPY').then(()=>{$('#sMsg').textContent='';MODE='live';store.set('mode',MODE);$('#set').hidden=true;startLive()}).catch(err=>{$('#sMsg').textContent=err instanceof TypeError?'Could not reach Alpaca. Check your internet connection, or open the hosted site instead of the copy inside Claude.':/401|403/.test(err.message)?'Alpaca rejected these keys ('+err.message+'). Copy both keys again from your paper account, and check the feed: SIP needs a paid plan.':err.message});return}
   MODE=mode;store.set('mode',MODE);$('#set').hidden=true;
   if(MODE==='live')startLive();else{stopLive();newDay();setStatus('Connect live data')}});
 $('#sForget').addEventListener('click',()=>{store.set('akey','');store.set('asec','');live.key=live.secret='';$('#sKey').value=$('#sSec').value='';toast('Keys removed from this device')});
