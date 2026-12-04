@@ -10,6 +10,8 @@ A day trading scanner, charting and paper trading simulator that runs in the bro
 **Features**
 - Scanners: HOD momentum, top gainers, running up, gappers, halts, news. Split view, custom columns and filters, per-scanner sounds.
 - Charts: up to 4 linked charts (1m, 5m, 15m, daily), candles, Heikin Ashi, OHLC bars or line; VWAP, EMA 9/20/200, Bollinger Bands, volume, MACD, RSI.
+- Chart navigation: drag to scroll back through several days of history and move prices up or down, drag the price axis to stretch it, scroll or pinch to zoom, double-click to reset, drag a chart's handle onto another chart to swap them.
+- Indicator scripts: write your own indicators in a Pine Script v5 style (ta.*, math.*, input.*, plot, plotshape, hline, bgcolor, alertcondition), with examples. if/for blocks and strategies are not supported yet.
 - Drawing tools: trend lines, alert price lines, boxes, Fibonacci retracement, measure, eraser.
 - Trading: Level 2, time & sales, limit/market/stop orders, automatic stop-loss and profit-target brackets, risk-based share sizing, breakeven stop, custom hotkeys.
 - Journal: every closed trade is saved with its chart for review, plus notes and stats.
