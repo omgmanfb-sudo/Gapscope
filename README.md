@@ -8,8 +8,12 @@ A day trading scanner, charting and paper trading simulator that runs in the bro
 - **Replay a past day**: plays real 1-minute bars from Alpaca for tickers you choose, second by second.
 
 **Features**
-- Scanners: HOD momentum, top gainers, running up, gappers, halts, news. Split view, custom columns and filters, per-scanner sounds.
-- Charts: up to 4 linked charts (1m, 5m, 15m, daily), candles, Heikin Ashi, OHLC bars or line; VWAP, EMA 9/20/200, Bollinger Bands, volume, MACD, RSI.
+- Scanners: HOD momentum, top gainers, low float gainers, running up, running down, gappers, 5 pillars scan, 5 pillar alerts, halts, news. Up to 4 scanners at once, an alert-type column, colored cells, custom columns and filters, per-scanner sounds.
+- Stock quote panel: today's stats, range, five pillars, headlines, company profile (with an optional free Finnhub or Alpha Vantage key) and SEC filings link.
+- Momentum desk layout with 4 charts (10s, 1m, 5m, daily), 3 scanners and the quote panel. Any panel can pop out into its own window for a second monitor.
+- Type anywhere to pick a symbol. Trading hotkeys use Shift (Shift+B buy, Shift+S sell) and can be changed.
+- Chart settings: candle colors, hollow candles, log or percent scale, grid, crosshair, countdown to bar close, watermark, session shading, smooth zoom, momentum scrolling and more.
+- Charts: up to 4 linked charts (10s to 1h, and daily), candles, Heikin Ashi, OHLC bars or line; VWAP, EMA 9/20/200, Bollinger Bands, volume, MACD, RSI.
 - Chart navigation: drag to scroll back through several days of history and move prices up or down, drag the price axis to stretch it, scroll or pinch to zoom, double-click to reset, drag a chart's handle onto another chart to swap them.
 - Charting-platform workflow: searchable Indicators list, remove an indicator from the chart legend, right-click menu (buy or sell limit at a price, add an alert, reset view), intervals from 1 minute to 1 hour plus daily, 1D/5D/All range buttons, mouse-wheel zoom, drag the time axis to stretch bars, crosshair price and time labels, magnet snapping for drawings, Ctrl+Z to undo a drawing.
 - Indicator scripts: write your own indicators in a Pine Script v5 style (ta.*, math.*, input.*, plot, plotshape, hline, bgcolor, alertcondition), with examples. if/for blocks and strategies are not supported yet.
