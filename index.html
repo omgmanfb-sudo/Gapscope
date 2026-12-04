@@ -560,6 +560,8 @@ function frame(now){
   let k=0;if(MODE==='live'){t=et(Date.now()).s;acc=0}else{while(acc>=1&&k<200){simSecond();acc--;k++}if(k>=200)acc=0}
   $('#clock').textContent=ft(t)+(MODE==='live'?' ET':'')+(t<OPEN?' pre-market':t>=CLOSE?(MODE==='live'?' after hours':' closed'):'');
   const has=sel&&bySym(sel);
+  if(!has&&!frame.blank){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);$('#cSym').textContent='—';$('#cPx').textContent='';$('#cChg').textContent='';$('#cInfo').textContent=MODE==='live'?'Waiting for Alpaca data…':'';$('#pillars').innerHTML='';$('#cNews').textContent='';$('#lg').innerHTML='';$('#haltB').style.display='none';$('#l2b').innerHTML=$('#l2a').innerHTML=$('#ts').innerHTML='';frame.blank=true}
+  if(has)frame.blank=false;
   if(has&&dirty.chart){draw();renderHead();dirty.chart=false}
   if(has&&(now-lastTape>220||dirty.tape)){renderTape();lastTape=now;dirty.tape=false}
   if(now-lastScan>700||dirty.scan){renderScan();renderAcct();lastScan=now;dirty.scan=false;dirty.acct=false}
