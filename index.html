@@ -110,6 +110,7 @@ tr.sel{background:color-mix(in srgb,var(--ac) 16%,transparent)!important}
 .dlg{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:18px;width:min(440px,100%);display:grid;gap:6px;max-height:100%;overflow:auto}
 .dlg h3{margin:0 0 6px;font-size:20px}.dlg label{font-size:13px;color:var(--mu)}.dlg .ck{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:6px}.dlg .ck input{min-height:0;width:18px;height:18px}
 .dlg p{font-size:13px;margin:4px 0}.row2{display:flex;gap:6px;flex-wrap:wrap}.row2 button{min-height:40px}
+body:not(.live) #dsrc{border-color:var(--ac);color:var(--ac);font-weight:600}
 #dsrc.bad{border-color:var(--dn);color:var(--dn)}body.live #spd,body.live #newday{display:none}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--ink);color:var(--pn);padding:8px 14px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
@@ -137,7 +138,7 @@ main[data-v=scan] #pScan,main[data-v=chart] #pChart,main[data-v=trade] #pTrade,m
   <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="9" width="5" height="9" rx="1" fill="var(--dn)"/><path d="M5.5 6v3M5.5 18v2" stroke="var(--dn)" stroke-width="1.5"/><rect x="13" y="3" width="5" height="10" rx="1" fill="var(--up)"/><path d="M15.5 1v2M15.5 13v4" stroke="var(--up)" stroke-width="1.5"/><path d="M8.5 9.5 12.5 6" stroke="var(--ac)" stroke-width="1.6" stroke-dasharray="2 1.6"/></svg>Gapscope</div>
   <span class="clock n" id="clock">9:42:00</span>
   <div class="spd" id="spd"><button data-s="0">Pause</button><button data-s="1">1x</button><button data-s="5" class="on">5x</button><button data-s="20">20x</button><button data-s="60" class="hide-s">60x</button></div>
-  <button id="dsrc" title="Choose simulated or live Alpaca data">Simulated market</button>
+  <button id="dsrc" title="Choose simulated or live Alpaca data">Connect live data</button>
   <button id="snd" title="Play a chime on new scanner alerts">Sound off</button>
   <button id="newday" class="hide-s">New day</button>
   <div class="stats">
@@ -689,7 +690,7 @@ $('#sForm').addEventListener('submit',e=>{e.preventDefault();
   if(mode==='live'&&(!live.key||!live.secret)){toast('Enter your Alpaca key ID and secret');return}
   const rem=$('#sRem').checked;store.set('akey',rem?live.key:'');store.set('asec',rem?live.secret:'');store.set('afeed',live.feed);
   MODE=mode;store.set('mode',MODE);$('#set').hidden=true;
-  if(MODE==='live')startLive();else{stopLive();newDay();setStatus('Simulated market')}});
+  if(MODE==='live')startLive();else{stopLive();newDay();setStatus('Connect live data')}});
 $('#sForget').addEventListener('click',()=>{store.set('akey','');store.set('asec','');live.key=live.secret='';$('#sKey').value=$('#sSec').value='';toast('Keys removed from this device')});
 
 /* ---------- events ---------- */
