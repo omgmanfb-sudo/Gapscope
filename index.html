@@ -331,6 +331,19 @@ td.cr-y,.crs.cr-y{background:color-mix(in srgb,#eab308 40%,transparent)!importan
 .ubconds{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.ubc{display:grid;grid-template-columns:minmax(0,2fr) 110px 100px minmax(0,1fr) 30px;gap:6px;align-items:center}.ubc select,.ubc input{min-height:32px}.ubc small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ubprev{background:var(--pn2);border-radius:8px;padding:8px 10px;font-size:13px;margin:10px 0}
 @media(max-width:600px){.ubg{grid-template-columns:1fr}.ubc{grid-template-columns:1fr 1fr;}.ubc small{display:none}.sbox .sdesc{display:none}}
+
+.uxbody{max-height:62vh;overflow:auto;padding-right:4px}.uxbody h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}.uxbody h4:first-child{margin-top:0}
+.ordr{align-items:flex-start}.ordr>div{display:flex;flex-direction:column;gap:3px;min-width:240px}.ordr>div>div{display:flex;align-items:center;gap:6px;border:1px solid var(--ln);border-radius:6px;padding:3px 6px;font-size:13px}.ordr>div>div span{flex:1}
+.tgear{min-height:0;padding:3px 0;border:0;background:none;color:var(--mu);font-size:12.5px;box-shadow:none;text-align:left}.tgear:hover{color:var(--ac)}#pTrade .tk{position:relative}
+#pTrade.nomm .l2mm{display:none}.l2 .l2big{font-weight:800}.ts .tsbig{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.sbox .body,#l2,#ts,#acct,#alerts{zoom:var(--lz,1)}
+body.ffmono .n,body.ffmono td,body.ffmono .l2,body.ffmono .ts{font-family:ui-monospace,Menlo,Consolas,monospace!important}
+#info{display:flex;flex-direction:column}#info>*{flex:none}#info>.ihd{order:0}#info>.iq{order:50}#info>*:not(.ihd):not(.iq){order:90}
+#info>.iq-ring{order:var(--o-ring,1)}#info>.iq-ev{order:var(--o-ev,2)}#info>.iq-news{order:var(--o-news,3)}#info>.iq-tech{order:var(--o-tech,4)}#info>.iq-stats{order:var(--o-stats,5)}#info>.iq-about{order:var(--o-about,6)}
+#info.qno-ring .iq-ring,#info.qno-ev .iq-ev,#info.qno-news .iq-news,#info.qno-tech .iq-tech,#info.qno-stats .iq-stats,#info.qno-about .iq-about{display:none}
+#info.qnoimg .inw img,#info.qnoimg .ith{display:none}
+
+.slnk[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -339,7 +352,7 @@ td.cr-y,.crs.cr-y{background:color-mix(in srgb,#eab308 40%,transparent)!importan
   <span class="clock n" id="clock">9:42:00</span>
   <div class="spd" id="spd"><button data-s="0">Pause</button><button data-s="1">1x</button><button data-s="5" class="on">5x</button><button data-s="20">20x</button><button data-s="60" class="hide-s">60x</button></div>
   <button id="dsrc" title="Choose simulated, live or replay data">Connect live data</button>
-  <button id="snd" title="Master switch for alert sounds">Sound off</button><button id="alBtn" title="Alert sounds, volume and custom alerts">Alerts</button>
+  <button id="snd" title="Master switch for alert sounds">Sound off</button><button id="alBtn" title="Alert sounds, volume and custom alerts">Alerts</button><button id="setBtn" title="Settings for every part of the app">Settings</button>
   <button id="newday" class="hide-s">New day</button>
   <div class="lay hide-m"><select id="laySel" aria-label="Layout"></select><button id="laySave" title="Save panel sizes and charts as My layout">Save layout</button><button id="hkBtn">Hotkeys</button></div>
   <div class="stats">
@@ -380,17 +393,17 @@ td.cr-y,.crs.cr-y{background:color-mix(in srgb,#eab308 40%,transparent)!importan
       <div class="row"><label for="tQty">Shares</label><input id="tQty" type="number" step="100" min="1" value="500"></div>
       <div class="chips" id="chips"><button>100</button><button>250</button><button>500</button><button>1000</button><button>2500</button></div>
       <div class="row"><label for="tType">Type</label><select id="tType"><option value="LMT">Limit</option><option value="MKT">Market</option><option value="STP">Stop</option></select><input id="tPx" type="number" step="0.01" aria-label="Order price"></div>
-      <div class="row"><label for="tStop">Stop</label><select id="tStop"><option value="off">No stop</option><option value="candle">Below 1m candle low</option><option value="cents">Fixed cents</option></select><input id="tStopC" type="number" step="0.01" value="0.10" aria-label="Stop distance in dollars" class="sm"></div>
-      <div class="row"><label for="tTgt">Target</label><select id="tTgt"><option value="0">No target</option><option value="1">1R (1x the risk)</option><option value="2">2R (2x the risk)</option><option value="3">3R (3x the risk)</option></select></div>
-      <div class="row"><label for="tRisk">Risk $</label><input id="tRisk" type="number" step="10" value="100" class="sm"><label class="ck2"><input type="checkbox" id="tSize"> Size shares by risk</label></div>
+      <div class="row" id="rStop"><label for="tStop">Stop</label><select id="tStop"><option value="off">No stop</option><option value="candle">Below 1m candle low</option><option value="cents">Fixed cents</option></select><input id="tStopC" type="number" step="0.01" value="0.10" aria-label="Stop distance in dollars" class="sm"></div>
+      <div class="row" id="rTgt"><label for="tTgt">Target</label><select id="tTgt"><option value="0">No target</option><option value="1">1R (1x the risk)</option><option value="2">2R (2x the risk)</option><option value="3">3R (3x the risk)</option></select></div>
+      <div class="row" id="rRisk"><label for="tRisk">Risk $</label><input id="tRisk" type="number" step="10" value="100" class="sm"><label class="ck2"><input type="checkbox" id="tSize"> Size shares by risk</label></div>
       <div class="plan n" id="tPlan"></div>
       <div class="g2"><button class="btnB" data-a="buyT">Buy</button><button class="btnS" data-a="sellT">Sell / Short</button><button data-a="half">Sell half</button><button data-a="flat">Flatten</button><button data-a="be">Stop to breakeven</button><button data-a="cancel">Cancel all</button></div>
-      <div class="row"><label for="tOff">Hotkey offset</label><input id="tOff" type="number" step="0.01" value="0.05"></div>
-      <details class="hk"><summary>Hotkeys</summary><div id="hkL"></div></details>
+      <div class="row" id="rOff"><label for="tOff">Hotkey offset</label><input id="tOff" type="number" step="0.01" value="0.05"></div>
+      <button type="button" class="tgear" id="tGear">⚙ Trading, Level 2 and tape settings</button><details class="hk"><summary>Hotkeys</summary><div id="hkL"></div></details>
     </div>
-    <div class="sub"><span>Level 2</span><span class="n" id="l2s"></span></div>
+    <div class="sub" id="l2h"><span>Level 2</span><span class="n" id="l2s"></span></div>
     <div class="l2" id="l2"><div id="l2b"></div><div id="l2a"></div></div>
-    <div class="sub"><span>Time &amp; sales</span><span class="n" id="tsv"></span></div>
+    <div class="sub" id="tsh"><span>Time &amp; sales</span><span class="n" id="tsv"></span></div>
     <div class="ts" id="ts"></div>
   </section>
   <div class="gut hz" id="h1" title="Drag to resize"></div>
@@ -492,6 +505,12 @@ td.cr-y,.crs.cr-y{background:color-mix(in srgb,#eab308 40%,transparent)!importan
   <label class="ck"><input type="checkbox" id="ubUseF" checked> Also apply the scanner's price and float filters</label>
   <p id="ubPrev" class="ubprev"></p>
   <div class="row2"><button type="button" id="ubDel">Delete scanner</button><span style="flex:1"></span><button type="button" data-close>Cancel</button><button type="button" id="ubSave" class="on">Save</button></div>
+</div></div>
+<div class="ov" id="uxD" hidden><div class="dlg wide csd">
+  <h3>Settings</h3>
+  <div class="cswrap"><nav class="cstabs" id="uxTabs"></nav><div class="csbody uxbody" id="uxBody"></div></div>
+  <input type="file" id="uxFile" accept="application/json,.json" hidden>
+  <div class="row2"><span class="mu sm" style="flex:1">Changes apply right away. Charts, indicators, scanners and alerts have their own gear buttons too.</span><button type="button" data-close class="on">Done</button></div>
 </div></div>
 <div class="ov" id="sqD" hidden><div class="dlg sqd">
   <input id="sqI" aria-label="Symbol" placeholder="Type a symbol or company" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -658,7 +677,7 @@ function hodHit(s){
 }
 function addAlert(s,msg,kind){
   if(booting)return;
-  alerts.unshift({t,sym:s?s.sym:'',msg,kind});if(alerts.length>60)alerts.length=60;
+  alerts.unshift({t,sym:s?s.sym:'',msg,kind});if(alerts.length>Math.max(60,+ux.alMax||0))alerts.length=Math.max(60,+ux.alMax||0);
   if(['news','halt','price','p5','script','custom','fill','scan'].includes(kind)&&kind!=='scan')chime(kind,s,msg);
   dirty.alerts=true;
 }
@@ -698,20 +717,33 @@ function checkCustom(){if(!customAl.length)return;customAl.forEach(r=>{if(!r.on)
   if(hit&&was===false){const lab=CF.find(x=>x[0]===r.f)[1].toLowerCase();addAlert(s,lab+(r.op==='>'?' above ':' below ')+(r.f==='vol'?fv(r.v):r.v),'custom');if(r.once){r.on=false;store.set('customAl',customAl);renderAlD()}}})})}
 
 /* ---------- account, orders, brackets, journal ---------- */
-function newAcct(){return{start:25000,pos:{},orders:[],fills:[],realized:0,oid:1,open:{},trades:[]}}
+const UX0={chips:'100,250,500,1000,2500',qStep:100,defQty:500,defType:'LMT',halfPct:50,confirmOver:0,flatType:'LMT',
+  bHalf:true,bFlat:true,bBe:true,bCancel:true,tBr:true,tPlan:true,tOff:true,tHk:true,qbar:true,
+  startEq:25000,lev:4,fee:0,maxLoss:0,maxTrades:0,maxPos:0,maxOrder:0,
+  l2:true,l2Rows:12,l2MM:true,l2Lots:true,l2Heat:30,l2Big:0,ts:true,tsRows:70,tsMin:0,tsBig:10000,tsSec:true,tsColor:'tick',
+  qOrder:'ring,ev,news,tech,stats,about',qRing:true,qEv:true,qNews:true,qTech:true,qStats:true,qAbout:true,qNewsN:4,qStatsOpen:false,qImg:true,
+  theme:'auto',accent:'',upCol:'',dnCol:'',ff:'inter',listZoom:100,hStats:true,hPill:true,hNews:true,hClock:true,alPanel:true,alMax:50,alKinds:'all',toastSec:3};
+let ux=Object.assign({},UX0,store.get('ux',{}));
+function newAcct(){return{start:+ux.startEq||25000,pos:{},orders:[],fills:[],realized:0,oid:1,open:{},trades:[]}}
 const pos=sym=>acct.pos[sym]||(acct.pos[sym]={q:0,avg:0,real:0});
 const pxOf=(k,p)=>{const s=bySym(k);return s&&s.px?s.px:p.avg};
 function unreal(){let u=0;for(const k in acct.pos){const p=acct.pos[k];if(p.q)u+=(pxOf(k,p)-p.avg)*p.q}return u}
 const equity=()=>acct.start+acct.realized+unreal();
 function gross(){let g=0;for(const k in acct.pos){const p=acct.pos[k];if(p.q)g+=Math.abs(p.q)*pxOf(k,p)}return g}
-const bp=()=>Math.max(0,equity()*4-gross());
+const bp=()=>Math.max(0,equity()*(+ux.lev||1)-gross());
 function place(sym,side,qty,type,px,br,quiet){
   qty=Math.floor(qty);if(!(qty>0)){toast('Enter a share amount');return}
   const s=bySym(sym);if(!s)return;
   if(s.halt){toast(sym+' is halted');return}
   if(MODE!=='live'&&t>=CLOSE){toast('Market is closed');return}
-  const p=pos(sym),dq=side==='B'?qty:-qty,after=Math.abs(p.q+dq);
+  const p=pos(sym),dq=side==='B'?qty:-qty,after=Math.abs(p.q+dq),adds=after>Math.abs(p.q);
   if(Math.max(0,after-Math.abs(p.q))*s.px>bp()+1){toast('Not enough buying power');return}
+  if(adds&&!quiet){const dl=equity()-acct.start;
+    if(+ux.maxLoss>0&&dl<=-ux.maxLoss){toast('Daily loss limit of '+fm(+ux.maxLoss)+' reached. New entries are blocked for today (change it in Settings).');return}
+    if(+ux.maxTrades>0&&acct.trades.length>=+ux.maxTrades&&p.q===0){toast('Daily trade limit of '+ux.maxTrades+' reached.');return}
+    if(+ux.maxPos>0&&after>+ux.maxPos){toast('That would make a position of '+after+' shares. Your limit is '+ux.maxPos+'.');return}
+    if(+ux.maxOrder>0&&qty*s.px>+ux.maxOrder){toast('Order is worth '+fm(qty*s.px)+'. Your limit per order is '+fm(+ux.maxOrder)+'.');return}
+    if(+ux.confirmOver>0&&qty>=+ux.confirmOver){const k=sym+side+qty;if(!place._c||place._c.k!==k||Date.now()-place._c.at>3000){place._c={k,at:Date.now()};toast('Large order: '+(side==='B'?'buy ':'sell ')+qty+' '+sym+'. Press again within 3 seconds to send it.');return}place._c=null}}
   const o={id:acct.oid++,sym,side,qty,type,px:type==='MKT'?null:rt(px),t,st:'open',br:br||null};
   if(type!=='MKT'&&!(o.px>0)){toast('Enter a price');return}
   acct.orders.unshift(o);tryFill(o,s);
@@ -732,7 +764,8 @@ function tryFill(o,s){
   const q0=p.q,dq=o.side==='B'?o.qty:-o.qty;let pnl=0;
   if(p.q===0||Math.sign(p.q)===Math.sign(dq)){p.avg=(p.avg*Math.abs(p.q)+px*o.qty)/(Math.abs(p.q)+o.qty);p.q+=dq}
   else{const cq=Math.min(o.qty,Math.abs(p.q));pnl=(px-p.avg)*cq*Math.sign(p.q);p.real+=pnl;acct.realized+=pnl;const nq=p.q+dq;if(Math.sign(nq)!==Math.sign(p.q)&&nq!==0)p.avg=px;p.q=nq;if(p.q===0)p.avg=0}
-  const f={t,sym:o.sym,side:o.side,qty:o.qty,px,pnl};acct.fills.unshift(f);if(!booting)chime('fill',s,(o.side==='B'?'bought ':'sold ')+o.qty+' at '+fp(px));
+  const fee=(+ux.fee||0)*o.qty;if(fee){acct.realized-=fee;p.real-=fee}
+  const f={t,sym:o.sym,side:o.side,qty:o.qty,px,pnl,fee};acct.fills.unshift(f);if(!booting)chime('fill',s,(o.side==='B'?'bought ':'sold ')+o.qty+' at '+fp(px));
   journalFill(o.sym,q0,p.q,f,s);
   if(o.br&&p.q!==0&&Math.sign(p.q)===Math.sign(dq)){
     const g=acct.oid++,x=o.side==='B'?'S':'B';
@@ -746,7 +779,7 @@ function tryFill(o,s){
   dirty.acct=dirty.chart=true;
 }
 function cancelAll(sym){let n=0;acct.orders.forEach(o=>{if(o.st==='open'&&(!sym||o.sym===sym)){o.st='cancelled';n++}});toast(n?'Cancelled '+n+' order'+(n>1?'s':''):'No open orders');dirty.acct=dirty.chart=true}
-function flatten(sym){const p=pos(sym);acct.orders.forEach(o=>{if(o.st==='open'&&o.sym===sym)o.st='cancelled'});if(!p.q){toast('No position in '+sym);return}const s=bySym(sym),q=quote(s),off=num('#tOff',0.05);place(sym,p.q>0?'S':'B',Math.abs(p.q),'LMT',p.q>0?q.bid-off:q.ask+off)}
+function flatten(sym){const p=pos(sym);acct.orders.forEach(o=>{if(o.st==='open'&&o.sym===sym)o.st='cancelled'});if(!p.q){toast('No position in '+sym);return}const s=bySym(sym),q=quote(s),off=num('#tOff',0.05);place(sym,p.q>0?'S':'B',Math.abs(p.q),ux.flatType==='MKT'?'MKT':'LMT',p.q>0?q.bid-off:q.ask+off,null,true)}
 function toBE(sym){const p=pos(sym);if(!p.q){toast('No position in '+sym);return}let n=0;acct.orders.forEach(o=>{if(o.st==='open'&&o.sym===sym&&o.role==='stop'){o.px=rt(p.avg);n++}});
   if(!n){place(sym,p.q>0?'S':'B',Math.abs(p.q),'STP',p.avg,null,true);const o=acct.orders[0];if(o&&o.st==='open'){o.oco=acct.oid++;o.role='stop'}}
   toast('Stop moved to breakeven '+fp(p.avg));dirty.acct=dirty.chart=true}
@@ -773,7 +806,7 @@ function closeTrade(tr,s){
 
 /* ---------- UI helpers ---------- */
 const num=(id,d)=>{const v=parseFloat($(id).value);return isNaN(v)?d:v};
-let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),1800)}
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),Math.max(1000,(+ux.toastSec||3)*1000))}
 const dirty={chart:true,scan:true,acct:true,alerts:true,tape:true};
 let pxEdited=false;
 function select(sym){sel=sym;if(MODE==='live'){const ls=liveStock(sym);if(!ls.bars.length)loadLive(sym);if(charts.some(c=>!c.root.hidden&&isSecTf(c.tf)))seedSec(sym);resub()}if(MODE!=='sim'){fetchProfile(sym).then(()=>fetchFloat(sym));fetchNews(sym)}infoAt=0;store.set('sym',sym);pxEdited=false;charts.forEach(c=>c.view.off=0);dirty.chart=dirty.scan=dirty.tape=dirty.acct=true;const s=bySym(sym);if(s&&s.px)$('#tPx').value=fp(quote(s).ask)}
@@ -1022,7 +1055,7 @@ $('#ubSave').addEventListener('click',()=>{const nm=$('#ubName').value.trim();if
   if(ubBox){ubBox.k='u:'+ub.id;ubBox.primed=null;ubBox.seen=null;store.set('sk'+ubBox.i,ubBox.k)}fillSk();showDlg('ubD',false);if(!$('#sxD').hidden&&sxB)renderSX();dirty.scan=true;renderScan();toast('Scanner saved: '+nm)});
 $('#ubDel').addEventListener('click',()=>{if(!ub.id)return;myScans=myScans.filter(u=>u.id!==ub.id);store.set('myScans',myScans);boxes.forEach(b=>{if(b.k==='u:'+ub.id){b.k='gain';store.set('sk'+b.i,'gain')}});fillSk();showDlg('ubD',false);if(!$('#sxD').hidden&&sxB)renderSX();dirty.scan=true;renderScan();toast('Scanner deleted')});
 $('#ubD').addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
-function renderAlerts(){$('#alerts').innerHTML=alerts.length?alerts.map(a=>`<div data-s="${esc(a.sym)}"><span class="mu n">${ft(a.t)}</span> <b>${esc(a.sym)}</b> <span class="${a.kind==='halt'?'dn':a.kind==='news'||a.kind==='price'?'':'up'}">${esc(a.msg)}</span></div>`).join(''):'<div class="mu">Alerts for new highs, news, halts and your price lines appear here.</div>'}
+const MINE=['price','custom','script','fill'];function renderAlerts(){const AL=alerts.filter(x=>ux.alKinds==='all'||(ux.alKinds==='mine')===MINE.includes(x.kind)).slice(0,+ux.alMax||50);$('#alerts').innerHTML=AL.length?AL.map(a=>`<div data-s="${esc(a.sym)}"><span class="mu n">${ft(a.t)}</span> <b>${esc(a.sym)}</b> <span class="${a.kind==='halt'?'dn':a.kind==='news'||a.kind==='price'?'':'up'}">${esc(a.msg)}</span></div>`).join(''):'<div class="mu">Alerts for new highs, news, halts and your price lines appear here.</div>'}
 
 /* ---------- Pine-style scripts: a vectorized interpreter for a subset of Pine Script v5 ---------- */
 const PCOL={red:'#f23645',green:'#089981',blue:'#2962ff',orange:'#ff9800',yellow:'#ffeb3b',purple:'#9c27b0',white:'#ffffff',black:'#000000',gray:'#787b86',teal:'#00897b',aqua:'#00bcd4',lime:'#00e676',fuchsia:'#e040fb',maroon:'#880e4f',navy:'#311b92',olive:'#808000',silver:'#b2b5be'};
@@ -1542,6 +1575,54 @@ function renderCS(){$('#csTabs').innerHTML=CS_UI.map((g,i)=>`<button data-i="${i
     if(ty==='color')return`<label class="csr"><span>${lab}</span><span class="csc"><input type="color" data-k="${k}" value="${v||toHex(colors[o])}"><button type="button" data-reset="${k}" class="mini" ${v?'':'disabled'}>Theme</button></span></label>`}).join('')}
 function openCS(){renderCS();showDlg('csD',true)}
 function setCS(k,v){if(k==='tz'){cs.tz=v;store.set('cs',cs);applyTz();return}if(k==='ctype'){ctype=v;store.set('ctype',v);$('#ctype').value=v}else if(k==='magnet'){magnet=v;store.set('magnet',v);charts.forEach(c=>c.sync&&c.sync())}else{cs[k]=v;store.set('cs',cs)}charts.forEach(c=>{c.ah=null;c.dirty=true});if(review.c)review.c.dirty=true;dirty.chart=true}
+/* ---------- app settings ---------- */
+const QSEC={ring:'Price ring and today\'s stats',ev:'Events',news:'Headlines',tech:'Technical reading',stats:'More stats',about:'About the company'};
+const UX_UI=[
+ ['Trading',[['h','Order ticket'],['defQty','Starting share amount','num',[1,1e6,1]],['chips','Quick share buttons (comma separated, K allowed)','text'],['qStep','Arrow key share step','num',[1,1e5,1]],['defType','Starting order type','sel',[['LMT','Limit'],['MKT','Market'],['STP','Stop']]],
+   ['halfPct','"Sell half" sells this % of the position','num',[1,99,1]],['flatType','Flatten uses','sel',[['LMT','Limit at bid/ask ± offset'],['MKT','Market order']]],['confirmOver','Ask to confirm orders of at least (shares, 0 = never)','num',[0,1e6,100]],
+   ['h','Show in the trade panel'],['bHalf','Sell half button','chk'],['bFlat','Flatten button','chk'],['bBe','Stop to breakeven button','chk'],['bCancel','Cancel all button','chk'],['tBr','Stop, target and risk rows','chk'],['tPlan','Order plan line','chk'],['tOff','Hotkey offset row','chk'],['tHk','Hotkey list','chk'],['qbar','Quick buy/sell bar under the chart','chk'],
+   ['link','Hotkeys…','hk']]],
+ ['Risk and account',[['h','Practice account'],['startEq','Starting equity ($, applies now)','num',[100,1e8,100]],['lev','Buying power multiple','sel',[[1,'1x (cash)'],[2,'2x'],[4,'4x (day trading margin)'],[6,'6x']]],['fee','Commission per share ($)','num',[0,1,0.0005]],
+   ['h','Limits (0 = off)'],['maxLoss','Daily max loss: block new entries after losing ($)','num',[0,1e7,10]],['maxTrades','Max trades per day','num',[0,1000,1]],['maxPos','Max position size (shares)','num',[0,1e7,100]],['maxOrder','Max order value ($)','num',[0,1e8,100]]]],
+ ['Level 2 and tape',[['h','Level 2'],['l2','Show Level 2','chk'],['l2Rows','Price levels per side','num',[3,30,1]],['l2MM','Show market maker names','chk'],['l2Lots','Show size in lots of 100 (off = shares)','chk'],['l2Heat','Color intensity (0 = none)','num',[0,60,5]],['l2Big','Bold sizes of at least (lots, 0 = off)','num',[0,1e5,10]],
+   ['h','Time and sales'],['ts','Show time and sales','chk'],['tsRows','Prints shown','num',[10,300,10]],['tsMin','Hide prints smaller than (shares)','num',[0,1e6,100]],['tsBig','Highlight prints of at least (shares, 0 = off)','num',[0,1e7,1000]],['tsSec','Show seconds','chk'],['tsColor','Color prints by','sel',[['tick','Up or down tick'],['side','At bid or ask'],['none','No color']]]]],
+ ['Quote panel',[['h','Sections'],['qOrder','Order (use the arrows)','order',QSEC],['qRing','Price ring and today\'s stats','chk'],['qEv','Events','chk'],['qNews','Headlines','chk'],['qImg','Headline pictures','chk'],['qNewsN','Headlines shown before "Show more"','num',[1,20,1]],['qTech','Technical reading','chk'],['qStats','More stats','chk'],['qStatsOpen','Open More stats by default','chk'],['qAbout','About the company','chk']]],
+ ['Look',[['h','Theme'],['theme','Theme','sel',[['auto','Match this device'],['light','Light'],['dark','Dark']]],['accent','Accent color','color','ac'],['upCol','Up color (app)','color','up'],['dnCol','Down color (app)','color','dn'],
+   ['ff','Font','sel',[['inter','Inter Tight'],['system','System font'],['mono','Monospace numbers everywhere']]],['listZoom','Text size in lists (scanners, Level 2, tape, account) %','sel',[[85,'85%'],[100,'100%'],[115,'115%'],[130,'130%']]],
+   ['h','Top bar and header'],['hClock','Clock','chk'],['hStats','Equity and P&L','chk'],['hPill','Five pillars checks','chk'],['hNews','News line','chk'],
+   ['h','Alerts list'],['alPanel','Show the alerts list under the scanners','chk'],['alKinds','Show','sel',[['all','Every alert'],['mine','Only my alerts (price lines, custom, scripts, fills)'],['market','Only market alerts (highs, scanners, halts, news)']]],['alMax','Alerts kept','num',[10,500,10]],['toastSec','Pop-up message time (seconds)','num',[1,15,1]],
+   ['link','Chart settings…','cs'],['link','Alert sounds…','al']]],
+ ['Backup',[['h','Back up or move your settings'],['link','Download settings file','exp'],['link','Load settings file…','imp'],['note','The file holds every setting, layout, scanner, script, drawing and journal entry. API keys are left out on purpose: enter them again on the new device.'],['h','Reset'],['link','Reset these app settings to defaults','rst']]]];
+let uxTab=0;
+function renderUX(){$('#uxTabs').innerHTML=UX_UI.map((g,i)=>`<button type="button" data-i="${i}" class="${i===uxTab?'on':''}">${g[0]}</button>`).join('');
+  $('#uxBody').innerHTML=UX_UI[uxTab][1].map(f=>{const [k,lab,ty,o]=f,v=ux[k];
+    if(k==='h')return`<h4>${lab}</h4>`;if(k==='note')return`<p class="mu sm">${lab}</p>`;if(k==='link')return`<div class="csr"><button type="button" data-go="${ty}">${lab}</button></div>`;
+    if(ty==='chk')return`<label class="csr"><span>${lab}</span><input type="checkbox" data-u="${k}" ${v?'checked':''}></label>`;
+    if(ty==='sel')return`<label class="csr"><span>${lab}</span><select data-u="${k}">${o.map(x=>`<option value="${x[0]}" ${String(x[0])===String(v)?'selected':''}>${x[1]}</option>`).join('')}</select></label>`;
+    if(ty==='num')return`<label class="csr"><span>${lab}</span><input type="number" data-u="${k}" min="${o[0]}" max="${o[1]}" step="${o[2]}" value="${v}"></label>`;
+    if(ty==='text')return`<label class="csr"><span>${lab}</span><input data-u="${k}" value="${esc(v)}" style="max-width:220px"></label>`;
+    if(ty==='color')return`<label class="csr"><span>${lab}</span><span class="csc"><input type="color" data-u="${k}" value="${v||toHex(colors[o])}"><button type="button" data-ureset="${k}" class="mini" ${v?'':'disabled'}>Theme</button></span></label>`;
+    if(ty==='order'){const ks=String(v).split(',').filter(x=>o[x]);Object.keys(o).forEach(x=>{if(!ks.includes(x))ks.push(x)});return`<div class="csr ordr"><span>${lab}</span><div>${ks.map((x,i)=>`<div><span>${o[x]}</span><button type="button" class="mini" data-om="${k}|${x}|-1" ${i?'':'disabled'} aria-label="Move ${o[x]} up">↑</button><button type="button" class="mini" data-om="${k}|${x}|1" ${i<ks.length-1?'':'disabled'} aria-label="Move ${o[x]} down">↓</button></div>`).join('')}</div></div>`}}).join('')}
+function openUX(tab){if(tab!=null)uxTab=tab;renderUX();showDlg('uxD',true)}
+function setUX(k,v){ux[k]=v;store.set('ux',ux);if(k==='startEq')acct.start=+v||25000;applyUX();dirty.chart=dirty.scan=dirty.tape=dirty.acct=dirty.alerts=true;infoKey=''}
+function applyUX(boot){const de=document.documentElement,root=de.style;
+  if(ux.theme==='auto')de.removeAttribute('data-theme');else de.setAttribute('data-theme',ux.theme);
+  [['--ac',ux.accent],['--up',ux.upCol],['--dn',ux.dnCol]].forEach(([n,v])=>{if(v)root.setProperty(n,v);else root.removeProperty(n)});
+  document.body.style.fontFamily=ux.ff==='system'?'system-ui,-apple-system,"Segoe UI",sans-serif':'';document.body.classList.toggle('ffmono',ux.ff==='mono');
+  root.setProperty('--lz',(+ux.listZoom||100)/100);
+  const show=(sel_,on)=>$$(sel_).forEach(e=>e.style.display=on?'':'none');
+  show('[data-a=half]',ux.bHalf);show('[data-a=flat]',ux.bFlat);show('[data-a=be]',ux.bBe);show('[data-a=cancel]',ux.bCancel);
+  show('#rStop,#rTgt,#rRisk',ux.tBr);show('#tPlan',ux.tPlan);show('#rOff',ux.tOff);show('#pTrade details.hk',ux.tHk);show('.qb',ux.qbar);
+  show('#l2h,#l2',ux.l2);show('#tsh,#ts',ux.ts);$('#pTrade').classList.toggle('nomm',!ux.l2MM);
+  show('.top .stats',ux.hStats);show('#pillars',ux.hPill);show('#cNews',ux.hNews);show('#clock',ux.hClock);show('#alerts',ux.alPanel);
+  const ib=$('#info');if(ib){Object.keys(QSEC).forEach(k=>ib.classList.toggle('qno-'+k,!ux['q'+k[0].toUpperCase()+k.slice(1)]));ib.classList.toggle('qnoimg',!ux.qImg);String(ux.qOrder).split(',').forEach((k,i)=>ib.style.setProperty('--o-'+k,i+1))}
+  const ch=String(ux.chips).split(/[,\s]+/).map(pnum).filter(v=>v>0).slice(0,8);$('#chips').innerHTML=(ch.length?ch:[100,250,500,1000,2500]).map(v=>`<button>${v>=1000&&v%1000===0?v/1000+'K':v}</button>`).join('');
+  $('#tQty').step=$('#qQty').step=ux.qStep;
+  if(boot){if(store.get('qty',null)==null)$('#tQty').value=$('#qQty').value=ux.defQty;$('#tType').value=ux.defType}
+  readColors();charts.forEach&&charts.forEach(c=>{c.ah=null;c.dirty=true})}
+function exportAll(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('gs_'))continue;if(/key|secret|tok/i.test(k))continue;o[k]=localStorage.getItem(k)}
+  const blob=new Blob([JSON.stringify({app:'Gapscope',v:1,at:new Date().toISOString(),data:o},null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download='gapscope-settings-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Settings file downloaded')}
+function importAll(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||j.app!=='Gapscope'||!j.data)throw 0;let n=0;Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('gs_')&&!/key|secret|tok/i.test(k)&&typeof v==='string'){localStorage.setItem(k,v);n++}});toast('Loaded '+n+' settings. Reloading…');setTimeout(()=>location.reload(),900)}catch(e){toast('That file is not a Gapscope settings file')}};r.readAsText(file)}
 function undoDrawing(){if(!sel)return;const l=getDr(sel);if(!l.length){toast('No drawings to undo');return}l.pop();saveDr(sel);dirty.chart=true;toast('Drawing removed')}
 document.addEventListener('pointerdown',e=>{const M=$('#ctxM');if(M&&!M.hidden&&!e.target.closest('#ctxM'))M.hidden=true},true);
 const IND_DEF=[['vwap','VWAP','Volume weighted average price, resets each day'],['e9','EMA 9','Fast exponential moving average'],['e20','EMA 20','Exponential moving average'],['e200','EMA 200','Long term trend average'],['bb','Bollinger Bands','20 period average with 2 standard deviation bands'],['vol','Volume','Volume bars under the chart'],['macd','MACD','12, 26, 9 momentum in its own pane'],['rsi','RSI','14 period relative strength in its own pane']];
@@ -1597,14 +1678,15 @@ function renderTape(){
     const tk=tick(s.px),mms=['NSDQ','ARCA','EDGX','BATS','MEMX','IEX','CDRG','NITE'];
     const old=s.book||{b:{},a:{}},nb={b:{},a:{}};
     const mk=(side,p,i)=>{const k=p.toFixed(4),o=old[side][k];if(o&&rnd()>0.25)return o;const big=rnd()<0.06;return[Math.round((rnd()*25+(i<2?3:1))*(big?12:1))*100*((s.act||1)>3?2:1),mms[Math.floor(rnd()*mms.length)]]};
-    const rows=innerWidth<600?8:12;let hb='',ha='',cb=0,ca=0;
-    const shade=(col,i)=>`background:color-mix(in srgb,${col} ${Math.max(4,30-i*2.4)}%,transparent)`;
+    const rows=Math.max(3,innerWidth<600?Math.min(8,+ux.l2Rows):+ux.l2Rows);let hb='',ha='',cb=0,ca=0;
+    const hz=+ux.l2Heat,shade=(col,i)=>hz?`background:color-mix(in srgb,${col} ${Math.max(hz*0.13,hz-i*hz*0.08).toFixed(1)}%,transparent)`:'',szF=v=>ux.l2Lots?v/100:fv(v),bigC=v=>+ux.l2Big>0&&v/100>=+ux.l2Big?' class="l2big"':'';
     for(let i=0;i<rows;i++){const bp_=rt(q.bid-i*tk),ap=rt(q.ask+i*tk);const B=nb.b[bp_.toFixed(4)]=mk('b',bp_,i),A=nb.a[ap.toFixed(4)]=mk('a',ap,i);cb+=B[0];ca+=A[0];
-      hb+=`<div style="${shade('var(--up)',i)}"><span class="mu">${B[1]}</span><span>${fp(bp_)}</span><span>${B[0]/100}</span></div>`;
-      ha+=`<div style="${shade('var(--dn)',i)}"><span>${A[0]/100}</span><span>${fp(ap)}</span><span class="mu">${A[1]}</span></div>`}
+      hb+=`<div style="${shade('var(--up)',i)}"${bigC(B[0])}><span class="mu l2mm">${B[1]}</span><span>${fp(bp_)}</span><span>${szF(B[0])}</span></div>`;
+      ha+=`<div style="${shade('var(--dn)',i)}"${bigC(A[0])}><span>${szF(A[0])}</span><span>${fp(ap)}</span><span class="mu l2mm">${A[1]}</span></div>`}
     s.book=nb;$('#l2b').innerHTML=hb;$('#l2a').innerHTML=ha;$('#l2s').textContent=`Spread ${fp(q.ask-q.bid)} · bids ${fv(cb)} / asks ${fv(ca)}`}
-  const pr=s.prints.slice(-70).reverse();
-  $('#ts').innerHTML=pr.map(p=>`<div class="${p[3]>0?'up':p[3]<0?'dn':'mu'}"><span>${ft(p[0])}</span><span style="text-align:right">${fp(p[1])}</span><span style="text-align:right;min-width:4em">${p[2]>=10000?'<b>'+fv(p[2])+'</b>':p[2]}</span></div>`).join('');
+  const mnS=+ux.tsMin||0,bgS=+ux.tsBig||0,pr=(mnS?s.prints.filter(p=>p[2]>=mnS):s.prints).slice(-(+ux.tsRows||70)).reverse(),q2=quote(s);
+  const tcl=p=>ux.tsColor==='none'?'':ux.tsColor==='side'?(p[1]>=q2.ask?'up':p[1]<=q2.bid?'dn':'mu'):(p[3]>0?'up':p[3]<0?'dn':'mu');
+  $('#ts').innerHTML=pr.map(p=>`<div class="${tcl(p)}${bgS&&p[2]>=bgS?' tsbig':''}"><span>${ux.tsSec?ft(p[0]):ft(p[0]).slice(0,-3)}</span><span style="text-align:right">${fp(p[1])}</span><span style="text-align:right;min-width:4em">${bgS&&p[2]>=bgS?'<b>'+fv(p[2])+'</b>':p[2]}</span></div>`).join('');
   $('#tsv').textContent=s.sym+' · '+(s.halt?'halted':s.live?(live.subs.has(s.sym)?'streaming':'connecting'):MODE==='replay'?'replay':'live');
 }
 function renderAcct(){
@@ -1640,11 +1722,11 @@ function entry(side,type,px){const s=bySym(sel);if(!s)return;const q=quote(s),p=
   const pl=plan(side,ref);place(sel,side,pl.q,type,px,pl.stop?{stop:pl.stop,tgt:pl.tgt}:null)}
 function hotBuy(){const s=bySym(sel);if(!s)return;entry('B','LMT',quote(s).ask+num('#tOff',0))}
 function hotSell(){const s=bySym(sel);if(!s)return;entry('S','LMT',Math.max(tick(s.px),quote(s).bid-num('#tOff',0)))}
-function halfOut(){const p=pos(sel);if(!p.q){toast('No position in '+sel);return}const s=bySym(sel),q=quote(s),h=Math.max(1,Math.floor(Math.abs(p.q)/2)),off=num('#tOff',0);place(sel,p.q>0?'S':'B',h,'LMT',p.q>0?q.bid-off:q.ask+off)}
+function halfOut(){const p=pos(sel);if(!p.q){toast('No position in '+sel);return}const s=bySym(sel),q=quote(s),h=Math.max(1,Math.floor(Math.abs(p.q)*(+ux.halfPct||50)/100)),off=num('#tOff',0);place(sel,p.q>0?'S':'B',h,'LMT',p.q>0?q.bid-off:q.ask+off)}
 function setQty(v){v=Math.max(1,Math.round(v));$('#tQty').value=$('#qQty').value=v;store.set('qty',v)}
 function moveSel(d){const rows=$$('.sbox tr[data-s]').map(r=>r.dataset.s).filter((v,i,a)=>a.indexOf(v)===i);if(!rows.length)return;let i=rows.indexOf(sel);i=i<0?0:(i+d+rows.length)%rows.length;select(rows[i])}
 function pauseToggle(){if(MODE==='live')return;const b=$$('#spd button').find(x=>x.dataset.s===(speed?'0':'5'));b.click()}
-const ACTS=[['buy','Buy at ask + offset',hotBuy],['sell','Sell or short at bid − offset',hotSell],['half','Sell half',halfOut],['flat','Flatten',()=>flatten(sel)],['cancel','Cancel all orders',()=>cancelAll(sel)],['be','Move stop to breakeven',()=>toBE(sel)],['qup','Shares +100',()=>setQty(qty()+100)],['qdn','Shares −100',()=>setQty(Math.max(100,qty()-100))],['next','Next stock in scanner',()=>moveSel(1)],['prev','Previous stock',()=>moveSel(-1)],['pause','Pause or resume',pauseToggle]];
+const ACTS=[['buy','Buy at ask + offset',hotBuy],['sell','Sell or short at bid − offset',hotSell],['half','Sell half',halfOut],['flat','Flatten',()=>flatten(sel)],['cancel','Cancel all orders',()=>cancelAll(sel)],['be','Move stop to breakeven',()=>toBE(sel)],['qup','Shares up one step',()=>setQty(qty()+(+ux.qStep||100))],['qdn','Shares down one step',()=>setQty(Math.max(+ux.qStep||100,qty()-(+ux.qStep||100)))],['next','Next stock in scanner',()=>moveSel(1)],['prev','Previous stock',()=>moveSel(-1)],['pause','Pause or resume',pauseToggle]];
 const HK_DEF={buy:'Shift+b',sell:'Shift+s',half:'Shift+h',flat:'Shift+f',cancel:'Escape',be:'Shift+e',qup:'ArrowUp',qdn:'ArrowDown',next:'Shift+j',prev:'Shift+k',pause:'Space'};
 if(!store.get('hkv2',false)){const o=store.get('hk',null);if(o){for(const k in o)if(/^[a-z]$/.test(o[k]))o[k]='Shift+'+o[k];store.set('hk',o)}store.set('hkv2',true)}
 let hk=Object.assign({},HK_DEF,store.get('hk',{})),hkCap=null;
@@ -1775,18 +1857,18 @@ function renderInfo(){const box=$('#info');if(!box||!sel)return;const s=bySym(se
   if(MODE==='replay'&&s.head&&!news.length)news.push({h:s.head,src:'',t:s.newsT});
   const ev=[];if(p.earn&&p.earn.date){const dd=Math.round((Date.parse(p.earn.date+'T12:00:00Z')-Date.now())/864e5);ev.push({k:'Earnings',d:new Date(p.earn.date+'T12:00:00Z').toLocaleDateString('en-US',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'})+(p.earn.hour==='bmo'?', before open':p.earn.hour==='amc'?', after close':''),x:p.earn.eps!=null?'EPS forecast '+p.earn.eps:'',tag:dd<=0?'today':'in '+dd+'d'})}
   alerts.filter(x=>x.sym===s.sym&&(x.kind==='halt'||x.kind==='news'||/halted|resumed/.test(x.msg))).slice(0,6).forEach(x=>ev.push({k:/resumed/.test(x.msg)?'Trading resumed':/halt/.test(x.msg)?'Trading halt':'News',d:'Today, '+ft(x.t).slice(0,-3),x:'',tag:'today'}));
-  const key=[sel,MODE,news.length,news[0]&&news[0].h,infoMore,p.at||0,ev.length,TZD].join('|');
+  const key=[sel,MODE,news.length,news[0]&&news[0].h,infoMore,p.at||0,ev.length,TZD,ux.qNewsN,ux.qStatsOpen].join('|');
   if(key!==infoKey){infoKey=key;
-    const nl=infoMore?news.slice(0,20):news.slice(0,4);
+    const NN=Math.max(1,+ux.qNewsN||4),nl=infoMore?news.slice(0,Math.max(20,NN)):news.slice(0,NN);
     box.innerHTML=`<div class="ihd">${p.logo?`<img src="${esc(p.logo)}" alt="" width="34" height="34">`:`<span class="iav">${esc(s.sym[0])}</span>`}<div><b class="iname">${esc(p.name||s.name||s.sym)}</b><div class="mu sm">${esc(s.sym)}${p.exchange?' · '+esc(p.exchange):''}${p.sector?' · '+esc(p.sector):''}</div></div></div>
-    <div class="itop"><div id="iRing"></div><div class="iside"><div class="ipx n" id="iPx"></div><div class="n sm" id="iChg"></div><div class="irows" id="iRows"></div></div></div>
-    <div class="ileg sm mu"><span><i style="background:var(--up)"></i>Open to now, on today's range</span><span><i style="background:var(--ac)"></i><b id="iSess"></b></span></div>
-    <h4>Events</h4>${ev.length?`<div class="iev">${ev.map(e=>`<div><b>${esc(e.k)}</b><span class="mu sm">${esc(e.d)}</span>${e.x?`<span class="mu sm">${esc(e.x)}</span>`:''}<em>${esc(e.tag)}</em></div>`).join('')}</div>`:`<p class="mu sm">${MODE==='sim'?'No halts or news for this stock yet today.':store.get('fhkey','')?'No upcoming earnings or events today.':'Add a free Finnhub key in Connect live data to see earnings dates.'}</p>`}
-    <h4>Headlines <span class="mu">${news.length||''}</span></h4><div class="inews">${nl.length?nl.map((n,i)=>`<div class="inw" data-i="${i}">${n.img?`<img src="${esc(n.img)}" alt="" loading="lazy">`:'<span class="ith" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 4h9v10H4a1 1 0 0 1-1-1zM12 7h3v6a1 1 0 0 1-1 1h-2M5 7h5M5 10h5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>'}<div><div class="mu sm"><span>${esc(n.src||'')}</span> <span>${n.at?new Date(n.at).toLocaleDateString('en-US',{day:'numeric',month:'short'}):n.t!=null?ft(n.t).slice(0,-3):''}</span><b class="isince n" data-ns="${newsSecs(n)??''}"></b></div>${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.h)}</a>`:`<span>${esc(n.h)}</span>`}</div></div>`).join(''):`<p class="mu sm">${MODE==='sim'?'No headlines for this stock today.':'Loading headlines…'}</p>`}</div>
-    ${news.length>4?`<button type="button" class="imore" id="iMore">${infoMore?'Show less':'Show '+(Math.min(20,news.length)-4)+' more'}</button>`:''}
-    <h4>Technical reading · 1m <b class="isum" id="iSum"></b></h4><div class="itech" id="iTech"></div>
-    <details class="istats"><summary>More stats</summary><div class="igrid" id="iGrid"></div><div class="ipill">${pillarsHtml(s)}</div></details>
-    ${p.desc?`<h4>About</h4><p class="sm idesc">${esc(p.desc)}</p>`:''}
+    <div class="iq iq-ring"><div class="itop"><div id="iRing"></div><div class="iside"><div class="ipx n" id="iPx"></div><div class="n sm" id="iChg"></div><div class="irows" id="iRows"></div></div></div>
+    <div class="ileg sm mu"><span><i style="background:var(--up)"></i>Open to now, on today's range</span><span><i style="background:var(--ac)"></i><b id="iSess"></b></span></div></div>
+    <div class="iq iq-ev"><h4>Events</h4>${ev.length?`<div class="iev">${ev.map(e=>`<div><b>${esc(e.k)}</b><span class="mu sm">${esc(e.d)}</span>${e.x?`<span class="mu sm">${esc(e.x)}</span>`:''}<em>${esc(e.tag)}</em></div>`).join('')}</div>`:`<p class="mu sm">${MODE==='sim'?'No halts or news for this stock yet today.':store.get('fhkey','')?'No upcoming earnings or events today.':'Add a free Finnhub key in Connect live data to see earnings dates.'}</p>`}</div>
+    <div class="iq iq-news"><h4>Headlines <span class="mu">${news.length||''}</span></h4><div class="inews">${nl.length?nl.map((n,i)=>`<div class="inw" data-i="${i}">${n.img?`<img src="${esc(n.img)}" alt="" loading="lazy">`:'<span class="ith" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 4h9v10H4a1 1 0 0 1-1-1zM12 7h3v6a1 1 0 0 1-1 1h-2M5 7h5M5 10h5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></span>'}<div><div class="mu sm"><span>${esc(n.src||'')}</span> <span>${n.at?new Date(n.at).toLocaleDateString('en-US',{day:'numeric',month:'short'}):n.t!=null?ft(n.t).slice(0,-3):''}</span><b class="isince n" data-ns="${newsSecs(n)??''}"></b></div>${n.url?`<a href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${esc(n.h)}</a>`:`<span>${esc(n.h)}</span>`}</div></div>`).join(''):`<p class="mu sm">${MODE==='sim'?'No headlines for this stock today.':'Loading headlines…'}</p>`}</div>
+    ${news.length>NN?`<button type="button" class="imore" id="iMore">${infoMore?'Show less':'Show '+(Math.min(Math.max(20,NN),news.length)-NN)+' more'}</button>`:''}</div>
+    <div class="iq iq-tech"><h4>Technical reading · 1m <b class="isum" id="iSum"></b></h4><div class="itech" id="iTech"></div></div>
+    <details class="istats iq iq-stats" ${ux.qStatsOpen?'open':''}><summary>More stats</summary><div class="igrid" id="iGrid"></div><div class="ipill">${pillarsHtml(s)}</div></details>
+    ${p.desc?`<div class="iq iq-about"><h4>About</h4><p class="sm idesc">${esc(p.desc)}</p></div>`:''}
     ${MODE!=='sim'?`<p class="sm"><a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${encodeURIComponent(s.sym)}&type=&dateb=&owner=include&count=40" target="_blank" rel="noopener noreferrer">SEC filings</a>${p.web?` · <a href="${esc(p.web)}" target="_blank" rel="noopener noreferrer">Company website</a>`:''}</p>`:''}
     ${MODE!=='sim'&&!store.get('fhkey','')&&!store.get('avkey','')?'<p class="mu sm">Add a free Finnhub or Alpha Vantage key in Connect live data to see company details here.</p>':''}`;
     const mb=$('#iMore');if(mb)mb.onclick=()=>{infoMore=!infoMore;renderInfo()}}
@@ -2061,6 +2143,19 @@ $('#isBody').addEventListener('change',e=>{const el=e.target;if(el.type==='numbe
 $('#isBody').addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;setIS(b.dataset.reset,'');renderIS()});
 $('#isReset').addEventListener('click',()=>{isx[isK]=Object.assign({},IDEF[isK]);if(isK==='vol'){cs.volAlpha=45;store.set('cs',cs)}setIS('_r',0);delete isx[isK]._r;store.set('isx',isx);renderIS()});
 $('#isBody').addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
+$('#uxTabs').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;uxTab=+b.dataset.i;renderUX()});
+$('#uxBody').addEventListener('change',e=>{const el=e.target,k=el.dataset.u;if(!k)return;const f=UX_UI.flatMap(g=>g[1]).find(x=>x[0]===k);let v=el.type==='checkbox'?el.checked:el.value;
+  if(f[2]==='num'){if(el.value===''||isNaN(+el.value)){el.value=ux[k];return}v=Math.max(f[3][0],Math.min(f[3][1],+v));el.value=v}setUX(k,v);if(f[2]==='color'){const r=el.parentNode.querySelector('[data-ureset]');if(r)r.disabled=false}});
+$('#uxBody').addEventListener('input',e=>{const el=e.target;if(el.type==='color'&&el.dataset.u)setUX(el.dataset.u,el.value)});
+$('#uxBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ureset){setUX(b.dataset.ureset,'');renderUX();return}
+  if(b.dataset.om){const [k,x,dd]=b.dataset.om.split('|'),o=UX_UI.flatMap(g=>g[1]).find(f=>f[0]===k)[3],ks=String(ux[k]).split(',').filter(z=>o[z]);Object.keys(o).forEach(z=>{if(!ks.includes(z))ks.push(z)});const i=ks.indexOf(x),j=i+(+dd);if(j<0||j>=ks.length)return;[ks[i],ks[j]]=[ks[j],ks[i]];setUX(k,ks.join(','));renderUX();return}
+  const g=b.dataset.go;if(!g)return;
+  if(g==='hk'){showDlg('uxD',false);$('#hkBtn').click()}if(g==='cs'){showDlg('uxD',false);openCS()}if(g==='al'){showDlg('uxD',false);openAlD()}
+  if(g==='exp')exportAll();if(g==='imp')$('#uxFile').click();if(g==='rst'){if(b.dataset.sure){ux=Object.assign({},UX0);store.set('ux',ux);acct.start=ux.startEq;applyUX();renderUX();toast('App settings reset');dirty.chart=dirty.scan=dirty.tape=dirty.acct=true;infoKey=''}else{b.dataset.sure='1';b.textContent='Click again to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Reset these app settings to defaults'}},3000)}}});
+$('#uxFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)importAll(f);e.target.value=''});
+$('#uxD').addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
+$('#setBtn').addEventListener('click',()=>openUX());$('#tGear').addEventListener('click',()=>openUX(0));
 $('#csBody').addEventListener('click',e=>{const b=e.target.closest('[data-reset]');if(!b)return;setCS(b.dataset.reset,'');renderCS()});
 $('#csReset').addEventListener('click',()=>{cs=Object.assign({},CS_DEF);store.set('cs',cs);setCS('ctype','candle');renderCS();toast('Chart settings reset')});
 $('#iQ').addEventListener('input',renderIndList);$('#iQ').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')showDlg('iD',false)});
@@ -2082,7 +2177,7 @@ $('#spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('#snd').addEventListener('click',()=>{sound=!sound;if(sound&&!actx){try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(actx&&actx.state==='suspended')actx.resume();$('#snd').textContent=sound?'Sound on':'Sound off';$('#snd').classList.toggle('on',sound);if(sound)chime('hod',null,'Sound on',true)});
 $('#newday').addEventListener('click',()=>{if(MODE==='replay'){openSettings();return}newDay();toast('New simulated day started')});
 $('#acTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;acK=b.dataset.k;$$('#acTabs button').forEach(x=>x.classList.toggle('on',x===b));dirty.acct=true});
-$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setQty(+b.textContent)});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setQty(pnum(b.textContent)||100)});
 $('#tQty').addEventListener('input',e=>{$('#qQty').value=e.target.value;store.set('qty',+e.target.value)});
 $('#qQty').addEventListener('input',e=>{$('#tQty').value=e.target.value;store.set('qty',+e.target.value)});
 $('#tOff').addEventListener('input',e=>store.set('off',+e.target.value));
@@ -2124,7 +2219,7 @@ const mq=matchMedia('(prefers-color-scheme: dark)');const reTheme=()=>{readColor
 new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
 $$('#charts .cw').forEach((el,i)=>charts.push(mkChart(el,i)));
-applyTz();setInterval(applyTz,36e5);readColors();applySplit();fillLaySel();applyLay();renderHk();
+applyUX(true);applyTz();setInterval(applyTz,36e5);readColors();applySplit();fillLaySel();applyLay();renderHk();
 if(store.get('mode','sim')==='live'&&live.key&&live.secret)startLive();else newDay();
 document.fonts&&document.fonts.ready.then(()=>dirty.chart=true);
 requestAnimationFrame(frame);
