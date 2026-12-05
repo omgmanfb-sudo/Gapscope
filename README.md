@@ -9,6 +9,7 @@ A day trading scanner, charting and paper trading simulator that runs in the bro
 
 **Features**
 - Scanners: HOD momentum, top gainers, low float gainers, running up, running down, gappers, 5 pillars scan, 5 pillar alerts, halts, news. Up to 4 scanners at once, an alert-type column, colored cells, custom columns and filters, per-scanner sounds.
+- Scanner customisation: build your own scanners from any conditions (with starter templates and a live match preview); each scanner has its own filters, rows, run time window, columns (choose and reorder from 23, including a trend sparkline, distance from VWAP, high-of-day age, pre-market high and volume, ATR), sort, text size, alert mode, cooldown and ringtone. Color rules, pin or hide stocks (right-click or press and hold), a scanner log of every stock caught today, and link groups so a scanner can drive only certain charts.
 - Alerts: per-alert on/off, 13 sounds including a voice that reads the alert, volume up to 200%, custom alerts (price, change, 5 min move, relative volume, volume, float), desktop pop-up notifications, and alerts keep working in a background tab.
 - Time zones: show times in any of 20 zones; world trading session bands (Asia, London, New York); option to hide pre-market and after hours.
 - Stock quote panel: today's stats, range, five pillars, headlines, company profile (with an optional free Finnhub or Alpha Vantage key) and SEC filings link.

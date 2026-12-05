@@ -305,6 +305,32 @@ main.pop-pAcct.pop-pInfo,main.pop-pAcct.noinfo{--rA:0px!important}
 .lg .x.g:hover,.pl .x.g:hover{color:var(--ac)}
 .ilist .ig{margin-left:auto;padding:2px 8px;border-radius:6px;color:var(--mu);font-size:15px;cursor:pointer}.ilist .ig:hover{background:var(--pn2);color:var(--ac)}
 @media(hover:hover){.lg .x,.pl .x{opacity:0;transition:opacity .15s}.fig:hover .lg .x,.fig:hover .pl .x{opacity:.55}.fig:hover .lg .x:hover,.fig:hover .pl .x:hover{opacity:1}}
+
+.sgear{padding:3px 6px;min-height:28px;color:var(--mu);flex:none}.sgear.act{color:var(--ac);background:none}
+.slnk{flex:none;width:18px;height:18px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.sbox .sdesc{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbox th[data-sort]{cursor:pointer;user-select:none}.sbox th[data-sort]:hover{color:var(--ink)}
+.sbox[data-dense=compact] td,.sbox[data-dense=compact] th{padding-top:1px;padding-bottom:1px;font-size:12px}
+.sbox[data-dense=large] td{font-size:15.5px;padding-top:5px;padding-bottom:5px}
+td.spk{padding-top:0;padding-bottom:0}td.spk svg{display:block;margin-left:auto}
+tr.pin td{box-shadow:inset 0 -1px 0 var(--ln)}.pinI{font-size:10px;margin-left:3px}
+td.cr-g,.crs.cr-g{background:color-mix(in srgb,var(--up) 38%,transparent)!important}td.cr-r,.crs.cr-r{background:color-mix(in srgb,var(--dn) 38%,transparent)!important}
+td.cr-y,.crs.cr-y{background:color-mix(in srgb,#eab308 40%,transparent)!important}td.cr-b,.crs.cr-b{background:color-mix(in srgb,var(--ac) 38%,transparent)!important}td.cr-bold,.crs.cr-bold{font-weight:800}
+.lnk{width:16px;height:16px;min-height:0;padding:0;border-radius:50%;border:1.5px dashed var(--mu);background:var(--lc,transparent);color:#fff;font-size:9.5px;font-weight:700;line-height:1;flex:none;margin:0 2px}.lnk.on{border:0}
+.sxd{width:min(720px,100%)}.sxbody{max-height:66vh;overflow:auto;padding-right:4px}
+.sxbody section{border-bottom:1px solid var(--ln);padding:8px 0 10px}.sxbody h4{margin:2px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mu)}
+.sxr{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sxr select,.sxr input{min-height:32px;width:auto}
+.sxf,.sxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:6px}.sxg{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.sxf label,.sxg label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mu)}.sxf input,.sxg select{min-height:32px}
+.sxcols{display:flex;flex-direction:column;max-height:260px;overflow:auto;margin-top:6px;border:1px solid var(--ln);border-radius:8px}
+.sxc{display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid var(--ln);font-size:13px}.sxc span{flex:1;min-width:0}.sxc input{width:18px;height:18px;min-height:0}.sxc small{font-size:11.5px}
+.crl{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}.crl div{display:flex;align-items:center;gap:8px}.crs{padding:2px 8px;border-radius:5px;font-size:13px;flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{min-height:28px;padding:2px 10px;border-radius:14px;font-size:12.5px}
+.ubd{width:min(640px,100%)}.ubg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ubg label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--mu)}
+.ubm{margin:10px 0 6px;font-size:13.5px}.ubm select{width:auto;min-height:30px;display:inline-block}
+.ubconds{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}.ubc{display:grid;grid-template-columns:minmax(0,2fr) 110px 100px minmax(0,1fr) 30px;gap:6px;align-items:center}.ubc select,.ubc input{min-height:32px}.ubc small{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ubprev{background:var(--pn2);border-radius:8px;padding:8px 10px;font-size:13px;margin:10px 0}
+@media(max-width:600px){.ubg{grid-template-columns:1fr}.ubc{grid-template-columns:1fr 1fr;}.ubc small{display:none}.sbox .sdesc{display:none}}
 </style>
 </head>
 <body>
@@ -451,6 +477,22 @@ main.pop-pAcct.pop-pInfo,main.pop-pAcct.noinfo{--rA:0px!important}
   <div class="csbody" id="isBody"></div>
   <div class="row2"><span class="mu sm" style="flex:1">Changes apply right away to every chart.</span><button type="button" id="isReset">Reset to defaults</button><button type="button" data-close class="on">Done</button></div>
 </div></div>
+<div class="ov" id="sxD" hidden><div class="dlg wide sxd">
+  <h3 id="sxT">Scanner settings</h3>
+  <div id="sxBody" class="sxbody"></div>
+  <div class="row2"><span class="mu sm" style="flex:1">Changes apply right away.</span><button type="button" data-close class="on">Done</button></div>
+</div></div>
+<div class="ov" id="ubD" hidden><div class="dlg ubd">
+  <h3 id="ubT">New scanner</h3>
+  <div class="ubg"><label>Name<input id="ubName" maxlength="40" placeholder="My scanner" autocomplete="off"></label><label>Start from<select id="ubTpl"></select></label></div>
+  <p class="ubm">Show stocks that match <select id="ubAny" aria-label="All or any"><option value="0">all</option><option value="1">any</option></select> of these conditions:</p>
+  <div id="ubConds" class="ubconds"></div>
+  <button type="button" id="ubAdd">+ Add condition</button>
+  <p class="ubm">Sort by <select id="ubSort" aria-label="Sort by"></select> <select id="ubDir" aria-label="Direction"><option value="-1">highest first</option><option value="1">lowest first</option></select></p>
+  <label class="ck"><input type="checkbox" id="ubUseF" checked> Also apply the scanner's price and float filters</label>
+  <p id="ubPrev" class="ubprev"></p>
+  <div class="row2"><button type="button" id="ubDel">Delete scanner</button><span style="flex:1"></span><button type="button" data-close>Cancel</button><button type="button" id="ubSave" class="on">Save</button></div>
+</div></div>
 <div class="ov" id="sqD" hidden><div class="dlg sqd">
   <input id="sqI" aria-label="Symbol" placeholder="Type a symbol or company" autocomplete="off" autocapitalize="characters" spellcheck="false">
   <div id="sqL" class="sql"></div>
@@ -589,7 +631,7 @@ function step(s){
   if(s.boostT>0){r+=Math.log(1+s.boost)/90;s.boostT--}
   if(s.px<0.5)r+=0.0004;
   const np=Math.max(tick(s.px),rt(s.px*Math.exp(r)));
-  if(t>=OPEN&&s.bars.length>5){const ref=ago(s,5);if(Math.abs(np/ref-1)>0.1){s.halt=t+300;s.px=np;s.wasHalted=true;addAlert(s,'halted (volatility pause)','halt');s.mu*=0.3;return}}
+  if(t>=OPEN&&s.bars.length>5){const ref=ago(s,5);if(Math.abs(np/ref-1)>0.1){s.halt=t+300;s.px=np;s.wasHalted=true;s.haltN=(s.haltN||0)+1;addAlert(s,'halted (volatility pause)','halt');s.mu*=0.3;return}}
   const base=s.avg*1e6/23400*(t<OPEN?0.3:1);
   const v=Math.round(base*s.act*(0.3+rnd()*1.4)*(1+Math.min(8,Math.abs(r)/s.sig*0.6))/100)*100;
   book(s,np,v,Math.sign(np-s.px));
@@ -646,9 +688,9 @@ function playRing(name,t0,text){
     case 'pop':tone(320,t0,0.12,'sine',0.9,90);return 0.15;
     case 'voice':try{if(window.speechSynthesis){const u=new SpeechSynthesisUtterance(text||'Alert');u.rate=1.05;u.volume=1;speechSynthesis.speak(u)}}catch(e){}return 1.2;
   }return 0.3}
-function chime(kind,s,msg,force){const k=kind==='hod'?'hod':AL_TYPES.some(x=>x[0]===kind)?kind:'scan';const T=alc.types[k];if(!T||(!T.on&&!force))return;
+function chime(kind,s,msg,force,tov){const k=kind==='hod'?'hod':AL_TYPES.some(x=>x[0]===kind)?kind:'scan';const T=alc.types[k];if(!T||(!T.on&&!force))return;
   const text=(s&&s.sym?s.sym.split('').join(' ')+', ':'')+(msg||AL_TYPES.find(x=>x[0]===k)[1]);
-  if(sound&&actx){try{if(actx.state==='suspended')actx.resume();audioOut();let t0=actx.currentTime+0.02;const reps=T.tone==='voice'?1:alc.rep;for(let r=0;r<reps;r++)t0+=playRing(T.tone,t0,text)+0.12}catch(e){}}
+  if(sound&&actx){try{if(actx.state==='suspended')actx.resume();audioOut();let t0=actx.currentTime+0.02;const tn=tov||T.tone,reps=tn==='voice'?1:alc.rep;for(let r=0;r<reps;r++)t0+=playRing(tn,t0,text)+0.12}catch(e){}}
   if(alc.notify&&T.notify&&document.hidden&&!force&&'Notification' in window&&Notification.permission==='granted'){try{const n=new Notification('Gapscope'+(s&&s.sym?' · '+s.sym:''),{body:msg||AL_TYPES.find(x=>x[0]===k)[1],tag:k+(s?s.sym:''),silent:true});n.onclick=()=>{window.focus();if(s&&s.sym&&bySym(s.sym))select(s.sym);n.close()}}catch(e){}}}
 const CF=[['price','Price'],['chg','Change %'],['m5','5 min change %'],['rvol','Relative volume'],['vol','Volume'],['float','Float (M)']];
 function cfVal(s,f){return f==='price'?s.px:f==='chg'?chg(s)*100:f==='m5'?(s.px/ago(s,5)-1)*100:f==='rvol'?rvol(s):f==='vol'?s.vol:f==='float'?s.float:null}
@@ -737,52 +779,115 @@ let pxEdited=false;
 function select(sym){sel=sym;if(MODE==='live'){const ls=liveStock(sym);if(!ls.bars.length)loadLive(sym);if(charts.some(c=>!c.root.hidden&&isSecTf(c.tf)))seedSec(sym);resub()}if(MODE!=='sim'){fetchProfile(sym).then(()=>fetchFloat(sym));fetchNews(sym)}infoAt=0;store.set('sym',sym);pxEdited=false;charts.forEach(c=>c.view.off=0);dirty.chart=dirty.scan=dirty.tape=dirty.acct=true;const s=bySym(sym);if(s&&s.px)$('#tPx').value=fp(quote(s).ask)}
 
 /* ---------- scanners ---------- */
-const SCANS=[['hod','HOD momentum','New highs of day on stocks up 10%+'],['gain','Top gainers',''],['lowf','Low float','Top gainers with float under 10M'],['run','Running up','Biggest 5 minute moves up'],['down','Running down','Biggest 5 minute drops'],['gap','Gappers','Gap from prior close'],['p5','5 pillars','Stocks meeting all five pillars now'],['p5a','5 pillar alerts','When a stock first met all five pillars'],['halt','Halts',''],['news','News','']];
-const COLS={price:'Price',chg:'Chg',gap:'Gap',m5:'5m',vol:'Volume',dvol:'$ Vol',rvol:'RVol',float:'Float',spread:'Spread',hod:'From HOD',why:'Alert'};
+const SCANS=[['hod','HOD momentum','New highs of day on stocks up 10%+'],['gain','Top gainers',''],['lowf','Low float','Top gainers with float under 10M'],['run','Running up','Biggest 5 minute moves up'],['down','Running down','Biggest 5 minute drops'],['gap','Gappers','Gap from prior close'],['p5','5 pillars','Stocks meeting all five pillars now'],['p5a','5 pillar alerts','When a stock first met all five pillars'],['halt','Halts',''],['news','News',''],['log','Scanner log','Every stock each scanner caught today']];
+const LNK={A:'#f59e0b',B:'#a855f7'};
+const cSym=c=>(c&&c.link&&c.sym&&bySym(c.sym))?c.sym:sel;
+const nv=x=>x==null||isNaN(x)?null:x;
+const pnum=v=>{if(v==null||v==='')return null;const m=String(v).trim().replace(/,/g,'').match(/^(-?[\d.]+)\s*([kmb])?$/i);if(!m)return null;return +m[1]*({k:1e3,m:1e6,b:1e9}[(m[2]||'').toLowerCase()]||1)};
+const MC={};
+function met(s){let m=MC[s.sym];if(m&&m.t===t&&m.n===s.bars.length&&m.px===s.px)return m;
+  const tb=[];for(let k=s.bars.length-1;k>=0;k--){const b=s.bars[k];if(b.t<0)break;tb.push(b)}tb.reverse();
+  let pmh=null,pmv=0;tb.forEach(b=>{if(b.t<OPEN){pmh=pmh==null?b.h:Math.max(pmh,b.h);pmv+=b.v}});
+  const L=tb.length;let v5=null,atr=null;if(L){v5=0;for(let k=Math.max(0,L-5);k<L;k++)v5+=tb[k].v}
+  if(L>=2){let q=0,n=0;for(let k=Math.max(1,L-14);k<L;k++){const b=tb[k],pc=tb[k-1].c;q+=Math.max(b.h-b.l,Math.abs(b.h-pc),Math.abs(b.l-pc));n++}atr=q/n}
+  m={t,n:s.bars.length,px:s.px,pmh,pmv:L?pmv:null,v1:L?tb[L-1].v:null,v5,atr,sp:tb.slice(-30).map(b=>b.c)};MC[s.sym]=m;return m}
+const ffl=x=>x==null?'—':x.toFixed(1)+'M';
+const fmin=v=>v<60?Math.max(0,Math.round(v))+'m':(v/60).toFixed(1)+'h';
+const fpp=v=>fpc(v/100);
+/* key: [label, header, value, format, unit hint] */
+const FLD={price:['Price','Price',s=>s.px,fp,'$'],chg:['Change today %','Chg',s=>s.prev?chg(s)*100:null,fpp,'%'],gap:['Gap from prior close %','Gap',s=>s.prev?((s.open??s.px)/s.prev-1)*100:null,fpp,'%'],
+  m1:['1 minute change %','1m',s=>s.px?(s.px/ago(s,1)-1)*100:null,fpp,'%'],m5:['5 minute change %','5m',s=>s.px?(s.px/ago(s,5)-1)*100:null,fpp,'%'],
+  vol:['Volume today','Volume',s=>s.vol,fv,'shares, 500K or 2M'],v1:['Volume last minute','Vol 1m',s=>met(s).v1,fv,'shares'],v5:['Volume last 5 minutes','Vol 5m',s=>met(s).v5,fv,'shares'],
+  dvol:['Dollar volume','$ Vol',s=>s.pv||s.vol*s.px,v=>'$'+fv(v),'$, 10M'],rvol:['Relative volume','RVol',s=>s.avg?rvol(s):null,v=>v.toFixed(1)+'x','x'],
+  float:['Float (millions)','Float',s=>s.float,ffl,'M shares'],spread:['Bid/ask spread','Spread',s=>{const q=quote(s);return q.ask-q.bid},fp,'$'],
+  hod:['Distance from high of day %','From HOD',s=>s.hi?(s.px/s.hi-1)*100:null,fpp,'%, 0 = at the high'],vwapd:['Distance from VWAP %','From VWAP',s=>s.vol&&s.pv?(s.px/(s.pv/s.vol)-1)*100:null,fpp,'%'],
+  since:['Minutes since new high of day','HOD age',s=>s.hodAt>0&&t>=s.hodAt?(t-s.hodAt)/60:null,fmin,'minutes'],atr:['1 minute ATR (14)','ATR',s=>met(s).atr,fp,'$'],
+  pmh:['Pre-market high','PM high',s=>met(s).pmh,fp,'$'],pmv:['Pre-market volume','PM vol',s=>met(s).pmv,fv,'shares'],
+  news:['Minutes since news','News',s=>s.cat&&s.newsDone?Math.max(0,t-s.newsT)/60:null,fmin,'minutes'],halts:['Halts today','Halts',s=>s.haltN||0,v=>String(v),''],
+  pill:['Pillars met (0 to 5)','Pillars',s=>s.px?pillars(s).filter(Boolean).length:null,v=>v+'/5','']};
+const COLS=Object.assign(Object.fromEntries(Object.entries(FLD).map(([k,v])=>[k,v[1]])),{spark:'Trend',why:'Alert'});
+const COL_DESC=Object.assign(Object.fromEntries(Object.entries(FLD).map(([k,v])=>[k,v[0]])),{spark:'Small price chart of the last 30 minutes',why:'Why the stock is moving'});
 let p5Rows=[];const p5Seen=new Set();
 let cols=store.get('cols',['price','chg','vol','rvol','float']);
 let scN=store.get('scN',store.get('split',innerWidth>1000)?2:1);
+let myScans=store.get('myScans',[]);
+const OPS={'>':'above','<':'below','has':'has a value'};
+const condText=u=>(u.conds||[]).map(c=>FLD[c.f]?FLD[c.f][1]+' '+OPS[c.op]+(c.op==='has'?'':' '+c.v):'').filter(Boolean).join(u.any?' or ':', ');
+const allScans=()=>SCANS.concat(myScans.map(u=>['u:'+u.id,u.name,condText(u)]));
+const scInfo=k=>allScans().find(x=>x[0]===k)||SCANS[0];
+const WINS=[['all','All day'],['pre','Pre-market only'],['open30','First 30 minutes'],['first','First hour'],['reg','Regular hours only'],['after','After hours only']];
+const winR=w=>w==='pre'?[0,OPEN]:w==='open30'?[OPEN,OPEN+1800]:w==='first'?[OPEN,OPEN+3600]:w==='reg'?[OPEN,CLOSE]:w==='after'?[CLOSE,86400]:[0,86400];
+const SCFG0={useF:false,f:{min:'',max:'',fl:'',chg:'',rv:'',vol:''},rows:30,win:'all',link:'main',cols:null,sort:'',sd:-1,al:'new',cool:120,tone:'',dense:'normal'};
+let pins=new Set(store.get('pins',[])),hides=new Set(store.get('hides',[]));
+let crules=store.get('crules',[]);
+const CRS=[['g','Green'],['r','Red'],['y','Yellow'],['b','Blue'],['bold','Bold text']];
+let scanLog=[],caught=new Set(),lastLogT=null;
 const SK0=['hod','gain','run','lowf'];
-const boxes=[0,1,2,3].map(i=>({i,el:$('#sb'+i),k:store.get('sk'+i,SK0[i]),bell:store.get('bell'+i,i===0),seen:null,lastHod:null}));
+const boxes=[0,1,2,3].map(i=>({i,el:$('#sb'+i),k:store.get('sk'+i,SK0[i]),bell:store.get('bell'+i,i===0),seen:null,lastHod:null,lastAl:{},primed:null,cfg:Object.assign(JSON.parse(JSON.stringify(SCFG0)),store.get('scfg'+i,{}))}));
+const saveB=b=>store.set('scfg'+b.i,b.cfg);
 const bellSvg='<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2a4 4 0 0 0-4 4v3l-1.5 2h11L12 9V6a4 4 0 0 0-4-4zM6.5 13a1.5 1.5 0 0 0 3 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+const gearSvg='<svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+function skOptions(){const my=myScans.map(u=>`<option value="u:${u.id}">${esc(u.name)}</option>`).join('');return SCANS.map(x=>`<option value="${x[0]}" title="${esc(x[2])}">${x[1]}</option>`).join('')+(my?`<optgroup label="My scanners">${my}</optgroup>`:'')+'<option value="__new">+ New scanner…</option>'}
+function fillSk(){boxes.forEach(b=>{b.el.querySelector('.sksel').innerHTML=skOptions();if(!scInfo(b.k)||(b.k.startsWith('u:')&&!myScans.some(u=>'u:'+u.id===b.k)))b.k='gain';b.sync()})}
 boxes.forEach(b=>{
-  b.el.innerHTML=`<div class="ph"><select class="sksel" aria-label="Scanner">${SCANS.map(x=>`<option value="${x[0]}" title="${x[2]}">${x[1]}</option>`).join('')}</select><span class="sdesc mu"></span><button class="bell" title="Sound when a new stock appears in this scanner" aria-label="Scanner sound">${bellSvg}</button></div><div class="body"></div>`;
+  b.el.innerHTML=`<div class="ph"><select class="sksel" aria-label="Scanner">${skOptions()}</select><span class="slnk" hidden></span><span class="sdesc mu"></span><button class="sgear" title="Settings for this scanner" aria-label="Scanner settings">${gearSvg}</button><button class="bell" title="Sound when a new stock appears in this scanner" aria-label="Scanner sound">${bellSvg}</button></div><div class="body"></div>`;
   b.body=b.el.querySelector('.body');
-  const sync=()=>{const sc=SCANS.find(x=>x[0]===b.k)||SCANS[0];b.el.querySelector('.sksel').value=b.k;b.el.querySelector('.sdesc').textContent=sc[2];b.el.querySelector('.bell').classList.toggle('on',b.bell)};sync();b.sync=sync;
-  b.el.querySelector('.sksel').addEventListener('change',e=>{b.k=e.target.value;b.seen=null;store.set('sk'+b.i,b.k);sync();e.target.blur();dirty.scan=true});
+  const sync=()=>{const sc=scInfo(b.k);b.el.querySelector('.sksel').value=b.k;b.el.querySelector('.sdesc').textContent=sc[2];b.el.querySelector('.bell').classList.toggle('on',b.bell);b.el.dataset.dense=b.cfg.dense;
+    const l=b.el.querySelector('.slnk');l.hidden=b.cfg.link==='main';l.textContent=b.cfg.link;l.style.background=LNK[b.cfg.link]||'';l.title='Clicks open in charts linked to '+b.cfg.link;b.el.querySelector('.sgear').classList.toggle('act',b.cfg.useF||!!b.cfg.cols||b.cfg.win!=='all')};sync();b.sync=sync;
+  b.el.querySelector('.sksel').addEventListener('change',e=>{if(e.target.value==='__new'){e.target.value=b.k;e.target.blur();openUB(null,b);return}b.k=e.target.value;b.seen=null;b.primed=null;store.set('sk'+b.i,b.k);sync();e.target.blur();dirty.scan=true});
   b.el.querySelector('.bell').addEventListener('click',()=>{b.bell=!b.bell;store.set('bell'+b.i,b.bell);sync();if(b.bell&&!sound)toast('Turn on Sound in the top bar to hear scanner alerts')});
-  b.body.addEventListener('click',pick);
+  b.el.querySelector('.sgear').addEventListener('click',()=>openSX(b));
+  b.body.addEventListener('click',e=>{const th=e.target.closest('th[data-sort]');if(th){const k=th.dataset.sort;if(b.cfg.sort===k){if(b.cfg.sd===-1)b.cfg.sd=1;else{b.cfg.sort='';b.cfg.sd=-1}}else{b.cfg.sort=k;b.cfg.sd=k==='sym'?1:-1}saveB(b);dirty.scan=true;renderScanBox(b);return}
+    if(b.cfg.link!=='main'){const r=e.target.closest('[data-s]');if(r&&bySym(r.dataset.s)){linkPick(b.cfg.link,r.dataset.s);renderScanBox(b);return}}pick(e)});
+  {let lp=null,lpd=false;b.body.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const r=e.target.closest('[data-s]');if(!r)return;const x=e.clientX,y=e.clientY;lpd=false;clearTimeout(lp);lp=setTimeout(()=>{lpd=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(z){}rowMenu(r.dataset.s,x,y)},550)});
+    ['pointerup','pointercancel','pointermove'].forEach(ev=>b.body.addEventListener(ev,e=>{if(ev==='pointermove'&&lp&&e.pointerType!=='mouse'){}if(ev!=='pointermove')clearTimeout(lp)}));
+    b.body.addEventListener('scroll',()=>clearTimeout(lp),{passive:true});b.body.addEventListener('click',e=>{if(lpd){lpd=false;e.stopImmediatePropagation();e.preventDefault()}},true)}
+  b.body.addEventListener('contextmenu',e=>{const r=e.target.closest('[data-s]');if(!r||!bySym(r.dataset.s))return;e.preventDefault();rowMenu(r.dataset.s,e.clientX,e.clientY)});
 });
+function linkPick(g,sym){const cl=charts.filter(c=>!c.fixed&&c.link===g);if(!cl.length){toast('No chart is in link group '+g+'. Click the small dot at the top left of a chart to add it to group '+g+'.');return}
+  if(MODE==='live'){const ls=liveStock(sym);if(!ls.bars.length)loadLive(sym)}cl.forEach(c=>{c.sym=sym;store.set('lsym'+c.i,sym);c.view.off=0;c.ah=null;c.dirty=true});dirty.chart=true}
+function rowMenu(sym,cx,cy){const M=$('#ctxM'),it=[[pins.has(sym)?'unpin':'pin',pins.has(sym)?'Unpin '+sym:'Pin '+sym+' to the top of scanners'],['hide','Hide '+sym+' from all scanners'],['-'],['main','Open '+sym+' on the main charts']];
+  Object.keys(LNK).forEach(g=>{if(charts.some(c=>!c.fixed&&c.link===g))it.push(['l'+g,'Open '+sym+' in link group '+g+' charts'])});
+  M.innerHTML=it.map(x=>x[0]==='-'?'<hr>':`<button data-c="${x[0]}">${x[1]}</button>`).join('');M.hidden=false;const r=M.getBoundingClientRect();M.style.left=Math.min(cx,innerWidth-r.width-6)+'px';M.style.top=Math.min(cy,innerHeight-r.height-6)+'px';
+  M.onclick=e=>{const b=e.target.closest('button');if(!b)return;M.hidden=true;const k=b.dataset.c;
+    if(k==='pin'){pins.add(sym);store.set('pins',[...pins]);toast(sym+' pinned')}if(k==='unpin'){pins.delete(sym);store.set('pins',[...pins])}
+    if(k==='hide'){hides.add(sym);pins.delete(sym);store.set('hides',[...hides]);store.set('pins',[...pins]);toast(sym+' hidden. Unhide it in any scanner\'s settings.')}
+    if(k==='main')select(sym);if(k[0]==='l'&&LNK[k.slice(1)])linkPick(k.slice(1),sym);dirty.scan=true;renderScan()}}
 function applySplit(){boxes.forEach(b=>b.el.hidden=b.i>=scN);$('#scN').value=String(scN)}
 function passes(s){
   const mn=num('#fMin',0),mx=num('#fMax',1e9),fl=num('#fFl',1e9);
   return s.px>=mn&&s.px<=mx&&(s.float==null||s.float<=fl)&&chg(s)*100>=num('#fChg',-1e9)&&rvol(s)>=num('#fRv',0)&&s.vol>=num('#fVol',0)*1000;
 }
-const ffl=x=>x==null?'—':x.toFixed(1)+'M';
+function passF(b){if(!b.cfg.useF)return passes;const f=b.cfg.f,mn=pnum(f.min),mx=pnum(f.max),fl=pnum(f.fl),c=pnum(f.chg),rv=pnum(f.rv),vo=pnum(f.vol);
+  return s=>(mn==null||s.px>=mn)&&(mx==null||s.px<=mx)&&(fl==null||s.float==null||s.float<=fl)&&(c==null||chg(s)*100>=c)&&(rv==null||rvol(s)>=rv)&&(vo==null||s.vol>=vo)}
 function pillars(s){return[s.px>=2&&s.px<=20,chg(s)>=0.1,rvol(s)>=5,s.cat&&s.newsDone,s.float!=null&&s.float<10]}
 function rowCls(s){const n=pillars(s).filter(Boolean).length;return n===5?'p5':n===4?'p4':''}
 const prevPx={};
 function badges(s){return(s.cat&&s.newsDone?'<span class="badge bN" title="Has news">N</span>':'')+(s.halt?'<span class="badge bH">H</span>':'')}
+function crOf(k,v){if(v==null||isNaN(v))return '';for(const r of crules){if(r.f!==k)continue;const x=pnum(r.v);if(x==null)continue;if(r.op==='>'?v>x:v<x)return r.st}return ''}
+function spark(s){const p=met(s).sp;if(p.length<2)return '';const mn=Math.min(...p),mx=Math.max(...p),w=56,h=16,r=mx-mn||1;const pts=p.map((v,i)=>(i/(p.length-1)*w).toFixed(1)+','+(h-1-(v-mn)/r*(h-2)).toFixed(1)).join(' ');return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--${p[p.length-1]>=p[0]?'up':'dn'})" stroke-width="1.3"/></svg>`}
 function cell(k,s,r){
-  const g=(s.open??s.px)/(s.prev||s.px)-1,m5=s.px/ago(s,5)-1;
-  switch(k){
-    case 'price':{const p=prevPx[s.sym],f=p==null||p===s.px?'':s.px>p?'fu':'fd';return`<td class="${f}">${fp(r?r.px:s.px)}</td>`}
-    case 'chg':{const v=r?r.ch:chg(s);return`<td class="${v>=0?'up':'dn'} ${v>=0.1?'hCh':''}" style="--h:${Math.min(1,Math.max(0,v)/1.5).toFixed(2)}">${fpc(v)}</td>`}
-    case 'gap':return`<td class="${g>=0?'up':'dn'}">${fpc(g)}</td>`;
-    case 'm5':return`<td class="${m5>=0?'up':'dn'}">${fpc(m5)}</td>`;
-    case 'vol':return`<td>${fv(s.vol)}</td>`;
-    case 'dvol':return`<td>$${fv(s.pv||s.vol*s.px)}</td>`;
-    case 'rvol':{const v=rvol(s);return`<td class="${v>=5?'hRv':''}" style="--h:${Math.min(1,v/20).toFixed(2)}">${v.toFixed(1)}x</td>`}
-    case 'float':return`<td class="${s.float!=null&&s.float<10?'hFl':s.float!=null&&s.float<20?'hFl2':''}">${ffl(s.float)}</td>`;
-    case 'why':return`<td class="l why">${esc(r&&r.why||whyOf(s))}</td>`;
-    case 'spread':{const q=quote(s);return`<td>${fp(q.ask-q.bid)}</td>`}
-    case 'hod':return`<td>${s.hi?fpc(s.px/s.hi-1):'—'}</td>`;
-  }
+  if(k==='why')return`<td class="l why">${esc(r&&r.why||whyOf(s))}</td>`;
+  if(k==='spark')return`<td class="spk">${spark(s)}</td>`;
+  const F=FLD[k];if(!F)return '<td></td>';
+  const v=nv(r&&k==='price'&&r.px!=null?r.px:r&&k==='chg'&&r.ch!=null?r.ch*100:F[2](s));let cls='',sty='';
+  if(k==='price'){const p=prevPx[s.sym];cls=p==null||p===s.px||r?'':s.px>p?'fu':'fd'}
+  else if(k==='chg'&&v!=null){cls=(v>=0?'up':'dn')+(v>=10?' hCh':'');sty=`--h:${Math.min(1,Math.max(0,v/100)/1.5).toFixed(2)}`}
+  else if((k==='gap'||k==='m1'||k==='m5'||k==='vwapd')&&v!=null)cls=v>=0?'up':'dn';
+  else if(k==='rvol'&&v!=null){cls=v>=5?'hRv':'';sty=`--h:${Math.min(1,v/20).toFixed(2)}`}
+  else if(k==='float')cls=s.float!=null&&s.float<10?'hFl':s.float!=null&&s.float<20?'hFl2':'';
+  else if(k==='halts'&&v)cls='dn';
+  const cr=crOf(k,v);if(cr)cls+=' cr-'+cr;
+  return`<td class="${cls}"${sty?` style="${sty}"`:''}>${v==null?'—':F[3](v)}</td>`
 }
 function whyOf(s){const m5=s.px/ago(s,5)-1;if(s.halt)return 'Halted';if(m5>=0.1)return 'Squeeze: up 10% in 5 min';if(m5>=0.05)return 'Squeeze: up 5% in 5 min';if(m5<=-0.05)return 'Dropping: down 5% in 5 min';if(s.hi&&s.px>=s.hi)return 'At high of day';if(s.cat&&s.newsDone)return 'News today';return ''}
 function checkP5(){S.forEach(s=>{if(s.px&&pillars(s).every(Boolean)&&!p5Seen.has(s.sym)){p5Seen.add(s.sym);p5Rows.unshift({t,sym:s.sym,px:s.px,ch:chg(s),why:'All 5 pillars met'});if(!booting)addAlert(s,'meets all 5 pillars','p5')}})}
-function scanList(k){
-  let list=S.filter(passes);
+function condOk(c,s){const F=FLD[c.f];if(!F)return true;const v=nv(F[2](s));if(c.op==='has')return v!=null;if(v==null)return false;const x=pnum(c.v);if(x==null)return true;return c.op==='>'?v>x:v<x}
+function sortBy(list,k,d){const f=k==='sym'?(s=>s.sym):FLD[k]?FLD[k][2]:null;if(!f)return list;return list.map(s=>[s,f(s)]).sort((p,q)=>{const x=p[1],y=q[1];if(typeof x==='string')return d*x.localeCompare(y);const nx=nv(x),ny=nv(y);if(nx==null)return ny==null?0:1;if(ny==null)return -1;return d*(nx-ny)}).map(p=>p[0])}
+function userMatch(u,pf){return S.filter(s=>s.px>0&&(u.usef===false||pf(s))&&(!u.conds.length||(u.any?u.conds.some(c=>condOk(c,s)):u.conds.every(c=>condOk(c,s)))))}
+function scanList(k,pf){
+  pf=pf||passes;let list=S.filter(pf);
+  if(k.startsWith('u:')){const u=myScans.find(x=>'u:'+x.id===k);if(!u)return[];return sortBy(userMatch(u,pf),u.sort||'chg',+u.dir||-1)}
   if(k==='gain')list=list.filter(s=>chg(s)>0).sort((a,b)=>chg(b)-chg(a));
   if(k==='run')list=list.map(s=>(s._r=s.px/ago(s,5)-1,s)).filter(s=>s._r>0).sort((a,b)=>b._r-a._r);
   if(k==='down')list=S.filter(s=>s.px>0).map(s=>(s._r=s.px/ago(s,5)-1,s)).filter(s=>s._r<0).sort((a,b)=>a._r-b._r);
@@ -790,29 +895,133 @@ function scanList(k){
   if(k==='p5')list=S.filter(s=>s.px&&pillars(s).every(Boolean)).sort((a,b)=>chg(b)-chg(a));
   if(k==='gap')list=list.map(s=>(s._g=(s.open??s.px)/(s.prev||s.px)-1,s)).filter(s=>s._g>0.04).sort((a,b)=>b._g-a._g);
   if(k==='halt')list=MODE==='live'?[]:S.filter(s=>s.halt||s.wasHalted).sort((a,b)=>(b.halt?1:0)-(a.halt?1:0));
-  return list.slice(0,30);
+  return list;
 }
+function logCatch(k,s,nm){const id=k+'|'+s.sym;if(caught.has(id))return false;caught.add(id);scanLog.unshift({t,sym:s.sym,px:s.px,ch:chg(s),scan:nm});if(scanLog.length>600)scanLog.length=600;return true}
+function scanAlert(b,s,m){const la=b.lastAl[s.sym];if(la!=null&&t>=la&&t-la<b.cfg.cool)return;b.lastAl[s.sym]=t;chime('scan',s,m,false,b.cfg.tone);addAlert(s,m,'scan')}
+function boxSel(b){if(b.cfg.link==='main')return sel;const c=charts.find(c=>!c.fixed&&c.link===b.cfg.link);return c?cSym(c):sel}
 function renderScanBox(b){
   if(b.i>=scN)return;
-  const k=b.k,cc=cols.filter(c=>COLS[c]);let h='';
-  const head=(first)=>'<table><thead><tr>'+first+'<th class="l">Symbol</th>'+cc.map(c=>`<th>${COLS[c]}</th>`).join('')+'</tr></thead><tbody>';
+  const k=b.k,cfg=b.cfg,cc=(cfg.cols||cols).filter(c=>COLS[c]),pf=passF(b),nm=scInfo(k)[1],bs=boxSel(b),[w0,w1]=winR(cfg.win),inWin=t>=w0&&t<w1;let h='';
+  const th=(key,lab,cls)=>`<th${cls?` class="${cls}"`:''} data-sort="${key}" title="Sort by ${esc(COL_DESC[key]||lab)}">${lab}${cfg.sort===key?(cfg.sd<0?' ▾':' ▴'):''}</th>`;
+  const head=(first)=>'<table><thead><tr>'+first+th('sym','Symbol','l')+cc.map(c=>th(c,COLS[c])).join('')+'</tr></thead><tbody>';
   const n=cc.length+(k==='hod'||k==='p5a'?2:1);
+  const trs=(s,r,first)=>`<tr data-s="${s.sym}" class="${s.sym===bs?'sel':''} ${rowCls(s)} ${pins.has(s.sym)&&!r?'pin':''}">${first||''}<td class="l"><span class="sym">${s.sym}</span>${pins.has(s.sym)&&!r?'<span class="pinI" title="Pinned">📌</span>':''}${badges(s)}</td>${cc.map(c=>cell(c,s,r)).join('')}</tr>`;
+  const offMsg=`This scanner runs ${WINS.find(x=>x[0]===cfg.win)[1].toLowerCase()} (${ft(w0).slice(0,-3)} to ${ft(Math.min(w1,86399)).slice(0,-3)}). Change it in its settings.`;
   if(k==='hod'||k==='p5a'){
-    const rows=(k==='p5a'?p5Rows:hodRows).filter(r=>{const s=bySym(r.sym);return s&&(k==='p5a'||passes(s))});
-    if(b.bell&&b.lastHod&&rows[0]&&rows[0]!==b.lastHod){const r0=rows[0];chime(k==='p5a'?'p5':'hod',bySym(r0.sym),k==='p5a'?'meets all 5 pillars':'new high of day '+fp(r0.px))}b.lastHod=rows[0]||b.lastHod||null;
-    h=head('<th>Time</th>')+(rows.length?rows.slice(0,40).map(r=>{const s=bySym(r.sym);return`<tr data-s="${r.sym}" class="${r.sym===sel?'sel':''} ${rowCls(s)}"><td class="mu">${ft(r.t)}</td><td class="l"><span class="sym">${r.sym}</span>${badges(s)}</td>${cc.map(c=>cell(c,s,r)).join('')}</tr>`}).join(''):`<tr><td colspan="${n}" class="empty">${k==='p5a'?'No stock has met all five pillars yet':'Waiting for a stock up 10% or more to make a new high of day…'}</td></tr>`)+'</tbody></table>';
+    let rows=(k==='p5a'?p5Rows:hodRows).filter(r=>{const s=bySym(r.sym);return s&&!hides.has(r.sym)&&r.t>=w0&&r.t<w1&&(k==='p5a'||pf(s))});
+    rows.slice(0,cfg.rows).forEach(r=>logCatch(k,bySym(r.sym),nm));
+    if(b.primed!==k){b.primed=k;b.lastHod=rows[0]||null}
+    else if(b.bell&&rows[0]&&rows[0]!==b.lastHod){const r0=rows[0],s0=bySym(r0.sym);if(cfg.al!=='first'||!b.lastAl[r0.sym]){const la=b.lastAl[r0.sym];if(la==null||t<la||t-la>=cfg.cool){b.lastAl[r0.sym]=t;chime(k==='p5a'?'p5':'hod',s0,k==='p5a'?'meets all 5 pillars':'new high of day '+fp(r0.px),false,cfg.tone)}}}
+    b.lastHod=rows[0]||b.lastHod||null;
+    if(cfg.sort)rows=sortBy(rows.map(r=>Object.assign(Object.create(null),{s:bySym(r.sym),r})).map(o=>(o.s._row=o.r,o.s)),cfg.sort,cfg.sd).map(s=>s._row);
+    h=head(th('time','Time'))+(rows.length?rows.slice(0,cfg.rows).map(r=>trs(bySym(r.sym),r,`<td class="mu">${ft(r.t)}</td>`)).join(''):`<tr><td colspan="${n}" class="empty">${!inWin&&cfg.win!=='all'?offMsg:k==='p5a'?'No stock has met all five pillars yet':'Waiting for a stock up 10% or more to make a new high of day…'}</td></tr>`)+'</tbody></table>';
   }else if(k==='news'){
-    const ns=S.filter(s=>s.cat&&s.newsDone).sort((a,b)=>b.newsT-a.newsT);
-    h=ns.length?'<table><tbody>'+ns.map(s=>`<tr data-s="${s.sym}" class="${s.sym===sel?'sel':''}"><td class="l" style="white-space:normal"><span class="sym">${s.sym}</span> <span class="${chg(s)>=0?'up':'dn'} n">${fpc(chg(s))}</span> <span class="mu n">${s.newsT<PRE&&MODE==='sim'?'pre-market':ft(s.newsT)}</span><br>${esc(s.head)}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">No headlines yet</div>';
-  }else{
-    const list=scanList(k);
-    if(b.bell&&b.seen){const nw=list.slice(0,5).find(s=>!b.seen.has(s.sym));if(nw){const m='entered '+SCANS.find(x=>x[0]===k)[1].toLowerCase();chime('scan',nw,m);addAlert(nw,m,'scan')}}
-    b.seen=new Set(list.slice(0,5).map(s=>s.sym));
-    h=head('')+(list.length?list.map(s=>`<tr data-s="${s.sym}" class="${s.sym===sel?'sel':''} ${rowCls(s)}"><td class="l"><span class="sym">${s.sym}</span>${badges(s)}</td>${cc.map(c=>cell(c,s)).join('')}</tr>`).join(''):`<tr><td colspan="${n}" class="empty">${MODE==='live'&&k==='halt'?'Halt data is not in Alpaca\'s feed':MODE==='live'&&!live.ok?'Waiting for Alpaca data…':'Nothing matches these filters right now'}</td></tr>`)+'</tbody></table>';
+    const ns=S.filter(s=>s.cat&&s.newsDone&&!hides.has(s.sym)&&pf(s)).sort((a,b)=>b.newsT-a.newsT).slice(0,cfg.rows);
+    h=ns.length?'<table><tbody>'+ns.map(s=>`<tr data-s="${s.sym}" class="${s.sym===bs?'sel':''}"><td class="l" style="white-space:normal"><span class="sym">${s.sym}</span> <span class="${chg(s)>=0?'up':'dn'} n">${fpc(chg(s))}</span> <span class="mu n">${s.newsT<PRE&&MODE==='sim'?'pre-market':ft(s.newsT)}</span><br>${esc(s.head)}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">No headlines yet</div>';
+  }else if(k==='log'){
+    const L=scanLog.filter(x=>!hides.has(x.sym)&&bySym(x.sym)).slice(0,Math.max(cfg.rows,60));
+    h=L.length?'<table><thead><tr><th>Time</th><th class="l">Symbol</th><th class="l">Scanner</th><th>In at</th><th>Now</th><th>Since</th></tr></thead><tbody>'+L.map(x=>{const s=bySym(x.sym),dv=s.px/x.px-1;return`<tr data-s="${x.sym}" class="${x.sym===bs?'sel':''}"><td class="mu">${ft(x.t)}</td><td class="l"><span class="sym">${x.sym}</span>${badges(s)}</td><td class="l mu">${esc(x.scan)}</td><td>${fp(x.px)}</td><td>${fp(s.px)}</td><td class="${dv>=0?'up':'dn'}">${fpc(dv)}</td></tr>`}).join('')+'</tbody></table>':'<div class="empty">Stocks your scanners catch today are listed here, with the price they came in at.</div>';
+  }else if(!inWin){h=`<div class="empty">${offMsg}</div>`}
+  else{
+    let list=scanList(k,pf).filter(s=>!hides.has(s.sym));
+    if(cfg.sort)list=sortBy(list,cfg.sort,cfg.sd);
+    const shown=list.filter(s=>!pins.has(s.sym)).slice(0,cfg.rows),top5=shown.slice(0,5);
+    const newly=shown.filter(s=>logCatch(k,s,nm));
+    if(b.primed!==k){b.primed=k}
+    else if(b.bell&&b.seen&&cfg.al!=='off'){const nw=cfg.al==='first'?newly[0]:top5.find(s=>!b.seen.has(s.sym));if(nw)scanAlert(b,nw,'entered '+nm.toLowerCase())}
+    b.seen=new Set(top5.map(s=>s.sym));
+    const pinned=['halt'].includes(k)?[]:[...pins].map(bySym).filter(s=>s&&s.px>0&&!hides.has(s.sym));
+    const rows=pinned.concat(shown);
+    h=head('')+(rows.length?rows.map(s=>trs(s)).join(''):`<tr><td colspan="${n}" class="empty">${MODE==='live'&&k==='halt'?'Halt data is not in Alpaca\'s feed':MODE==='live'&&!live.ok?'Waiting for Alpaca data…':'Nothing matches these filters right now'}</td></tr>`)+'</tbody></table>';
   }
   const st=b.body.scrollTop;b.body.innerHTML=h;b.body.scrollTop=st;
 }
-function renderScan(){checkP5();boxes.forEach(renderScanBox);S.forEach(s=>prevPx[s.sym]=s.px)}
+function renderScan(){if(lastLogT!=null&&t<lastLogT-3600){caught.clear();scanLog=[];boxes.forEach(b=>{b.primed=null;b.lastAl={}})}lastLogT=t;checkP5();boxes.forEach(renderScanBox);S.forEach(s=>prevPx[s.sym]=s.px)}
+
+/* ---------- per-scanner settings ---------- */
+let sxB=null;
+function sxCols(){return sxB.cfg.cols||cols}
+function renderSX(){const b=sxB,c=b.cfg,k=b.k,isU=k.startsWith('u:');$('#sxT').textContent='Scanner '+(b.i+1)+' · '+scInfo(k)[1];
+  const fi=(key,lab,ph)=>`<label>${lab}<input data-f="${key}" value="${esc(c.f[key])}" placeholder="${ph}" inputmode="decimal" ${c.useF?'':'disabled'}></label>`;
+  const opt=(arr,v)=>arr.map(x=>`<option value="${x[0]}" ${String(x[0])===String(v)?'selected':''}>${x[1]}</option>`).join('');
+  const cl=sxCols(),order=cl.concat(Object.keys(COLS).filter(x=>!cl.includes(x)));
+  $('#sxBody').innerHTML=`
+  <section><h4>Scanner</h4><div class="sxr"><select data-x="k">${skOptions().replace('<option value="__new">+ New scanner…</option>','')}</select>${isU?'<button type="button" data-a="edit">Edit conditions</button><button type="button" data-a="dup">Copy</button>':'<button type="button" data-a="new">New scanner…</button>'}</div><p class="mu sm">${esc(scInfo(k)[2]||'')}</p></section>
+  <section><h4>Filters</h4><label class="ck"><input type="checkbox" data-x="useF" ${c.useF?'checked':''}> Use its own filters instead of the shared ones at the top</label>
+    <div class="sxf">${fi('min','Price from','any')}${fi('max','Price to','any')}${fi('fl','Float under (M)','any')}${fi('chg','Change at least %','any')}${fi('rv','RVol at least','any')}${fi('vol','Volume at least','e.g. 500K')}</div></section>
+  <section><h4>Display</h4><div class="sxg">
+    <label>Rows<select data-x="rows">${opt([[10,'10'],[20,'20'],[30,'30'],[50,'50'],[100,'100']],c.rows)}</select></label>
+    <label>Runs<select data-x="win">${opt(WINS,c.win)}</select></label>
+    <label>Clicking a stock<select data-x="link">${opt([['main','Opens it on the main charts'],['A','Opens it in link group A charts'],['B','Opens it in link group B charts']],c.link)}</select></label>
+    <label>Text size<select data-x="dense">${opt([['compact','Compact'],['normal','Normal'],['large','Large']],c.dense)}</select></label>
+    <label>Sort<select data-x="sort">${opt([['','Scanner default'],['sym','Symbol']].concat(Object.keys(FLD).map(x=>[x,FLD[x][0]])),c.sort)}</select></label>
+    <label>Direction<select data-x="sd">${opt([[-1,'Highest first'],[1,'Lowest first']],c.sd)}</select></label></div>
+    <p class="mu sm">Tip: click a column title in the scanner to sort by it. Click again to flip, a third time to go back.</p></section>
+  <section><h4>Columns</h4><label class="ck"><input type="checkbox" data-x="sharedCols" ${c.cols?'':'checked'}> Same columns as the other scanners</label>
+    <div class="sxcols">${order.map(x=>`<div class="sxc"><input type="checkbox" data-col="${x}" ${cl.includes(x)?'checked':''} aria-label="${COLS[x]}"><span><b>${COLS[x]}</b> <small class="mu">${esc(COL_DESC[x])}</small></span><button type="button" class="mini" data-mv="-1" data-c="${x}" aria-label="Move ${COLS[x]} up" ${cl.includes(x)?'':'disabled'}>↑</button><button type="button" class="mini" data-mv="1" data-c="${x}" aria-label="Move ${COLS[x]} down" ${cl.includes(x)?'':'disabled'}>↓</button></div>`).join('')}</div></section>
+  <section><h4>Alerts</h4><div class="sxg">
+    <label>Sound<select data-x="bell">${opt([[1,'On'],[0,'Off']],b.bell?1:0)}</select></label>
+    <label>Alert when<select data-x="al">${opt([['new','A stock enters the top 5'],['first','A stock appears for the first time today']],c.al)}</select></label>
+    <label>Same stock again after<select data-x="cool">${opt([[0,'No wait'],[60,'1 minute'],[120,'2 minutes'],[300,'5 minutes'],[900,'15 minutes'],[86400,'Never (once a day)']],c.cool)}</select></label>
+    <label>Ringtone<select data-x="tone">${opt([['','Same as Alerts settings']].concat(RING),c.tone)}</select></label></div>
+    <button type="button" data-a="test">▶ Test sound</button></section>
+  <section><h4>Color rules <small class="mu">shared by all scanners</small></h4>
+    <div class="crl">${crules.length?crules.map((r,ix)=>`<div><span class="crs cr-${r.st}">${esc(FLD[r.f]?FLD[r.f][1]:r.f)} ${OPS[r.op]} ${esc(r.v)}</span><button type="button" class="mini" data-crdel="${ix}">Remove</button></div>`).join(''):'<p class="mu sm">No color rules yet. Example: RVol above 10 in green.</p>'}</div>
+    <div class="sxr"><select id="crF" aria-label="Column">${Object.keys(FLD).map(x=>`<option value="${x}">${FLD[x][1]}</option>`).join('')}</select><select id="crOp" aria-label="Condition"><option value=">">above</option><option value="<">below</option></select><input id="crV" placeholder="Value" aria-label="Value" inputmode="decimal" style="max-width:90px"><select id="crSt" aria-label="Style">${opt(CRS,'g')}</select><button type="button" data-a="cradd">Add</button></div></section>
+  <section><h4>Pinned and hidden stocks <small class="mu">shared</small></h4>
+    <p class="mu sm">Right-click a stock in any scanner (or press and hold on a phone) to pin it to the top or hide it.</p>
+    <div class="chips">${[...pins].map(s=>`<button type="button" class="chip" data-unpin="${s}">📌 ${s} ✕</button>`).join('')}${[...hides].map(s=>`<button type="button" class="chip" data-unhide="${s}">Hidden: ${s} ✕</button>`).join('')||''}</div></section>`}
+function openSX(b){sxB=b;renderSX();showDlg('sxD',true)}
+function sxSet(fn){fn();saveB(sxB);sxB.sync();dirty.scan=true;renderScanBox(sxB)}
+$('#sxBody').addEventListener('change',e=>{const el=e.target,b=sxB;if(!b)return;const x=el.dataset.x;
+  if(el.dataset.col){sxSet(()=>{let cl=(b.cfg.cols||cols).slice();if(el.checked)cl.push(el.dataset.col);else cl=cl.filter(z=>z!==el.dataset.col);b.cfg.cols=cl});renderSX();return}
+  if(!x)return;
+  if(x==='k'){b.k=el.value;b.seen=null;b.primed=null;store.set('sk'+b.i,b.k);b.sync();dirty.scan=true;renderSX();return}
+  if(x==='useF'){sxSet(()=>b.cfg.useF=el.checked);renderSX();return}
+  if(x==='sharedCols'){sxSet(()=>b.cfg.cols=el.checked?null:cols.slice());renderSX();return}
+  if(x==='bell'){b.bell=el.value==='1';store.set('bell'+b.i,b.bell);b.sync();return}
+  sxSet(()=>{b.cfg[x]=['rows','sd','cool'].includes(x)?+el.value:el.value})});
+$('#sxBody').addEventListener('input',e=>{const el=e.target;if(!el.dataset.f||!sxB)return;sxSet(()=>sxB.cfg.f[el.dataset.f]=el.value.trim())});
+$('#sxBody').addEventListener('click',e=>{const b=sxB,el=e.target.closest('button');if(!el||!b)return;
+  if(el.dataset.mv){sxSet(()=>{const cl=(b.cfg.cols||cols).slice(),i=cl.indexOf(el.dataset.c),j=i+(+el.dataset.mv);if(i<0||j<0||j>=cl.length)return;[cl[i],cl[j]]=[cl[j],cl[i]];b.cfg.cols=cl});renderSX();return}
+  const a=el.dataset.a;
+  if(a==='edit'){openUB(myScans.find(u=>'u:'+u.id===b.k),b);return}
+  if(a==='new'){openUB(null,b);return}
+  if(a==='dup'){const u=myScans.find(u=>'u:'+u.id===b.k);if(u)openUB(Object.assign(JSON.parse(JSON.stringify(u)),{id:null,name:u.name+' copy'}),b);return}
+  if(a==='test'){ensureAudio();if(!sound){sound=true;$('#snd').textContent='Sound on';$('#snd').classList.add('on')}chime('scan',{sym:'GAP'},'entered '+scInfo(b.k)[1].toLowerCase(),true,b.cfg.tone);return}
+  if(a==='cradd'){const v=$('#crV').value.trim();if(pnum(v)==null){toast('Enter a number, like 10 or 500K');return}crules.push({f:$('#crF').value,op:$('#crOp').value,v,st:$('#crSt').value});store.set('crules',crules);dirty.scan=true;renderSX();renderScan();return}
+  if(el.dataset.crdel!=null){crules.splice(+el.dataset.crdel,1);store.set('crules',crules);dirty.scan=true;renderSX();renderScan();return}
+  if(el.dataset.unpin){pins.delete(el.dataset.unpin);store.set('pins',[...pins]);renderSX();renderScan();return}
+  if(el.dataset.unhide){hides.delete(el.dataset.unhide);store.set('hides',[...hides]);renderSX();renderScan();return}});
+$('#sxD').addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
+
+/* ---------- scanner builder ---------- */
+const UB_T={'':['Blank',[]],sq:['Squeeze: fast 5 minute move',[{f:'m5',op:'>',v:'5'},{f:'rvol',op:'>',v:'3'},{f:'price',op:'>',v:'1'}]],lf:['Low float runner',[{f:'float',op:'<',v:'10'},{f:'chg',op:'>',v:'20'},{f:'rvol',op:'>',v:'5'}]],
+  pm:['Pre-market gapper',[{f:'gap',op:'>',v:'10'},{f:'pmv',op:'>',v:'50K'}]],hod:['Fresh high of day',[{f:'hod',op:'>',v:'-1'},{f:'since',op:'<',v:'5'},{f:'chg',op:'>',v:'10'}]],
+  vw:['Holding above VWAP',[{f:'vwapd',op:'>',v:'0'},{f:'chg',op:'>',v:'10'},{f:'m5',op:'>',v:'0'}]],nw:['Fresh news',[{f:'news',op:'<',v:'30'},{f:'chg',op:'>',v:'5'}]],
+  vs:['Volume spike',[{f:'v1',op:'>',v:'50K'},{f:'m1',op:'>',v:'1'}]]};
+let ub=null,ubBox=null;
+function openUB(u,b){ubBox=b;ub=u?JSON.parse(JSON.stringify(u)):{id:null,name:'',conds:[{f:'chg',op:'>',v:'10'}],any:false,sort:'chg',dir:-1,usef:true};
+  $('#ubT').textContent=ub.id?'Edit scanner':'New scanner';$('#ubDel').hidden=!ub.id;$('#ubName').value=ub.name;$('#ubAny').value=ub.any?'1':'0';$('#ubDir').value=String(ub.dir);$('#ubUseF').checked=ub.usef!==false;
+  $('#ubTpl').innerHTML=Object.entries(UB_T).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('');$('#ubTpl').value='';
+  $('#ubSort').innerHTML=Object.keys(FLD).map(x=>`<option value="${x}">${FLD[x][0]}</option>`).join('');$('#ubSort').value=ub.sort;renderUB();showDlg('ubD',true);setTimeout(()=>$('#ubName').focus(),30)}
+function renderUB(){$('#ubConds').innerHTML=ub.conds.map((c,i)=>`<div class="ubc" data-i="${i}"><select data-c="f" aria-label="Value">${Object.keys(FLD).map(x=>`<option value="${x}" ${x===c.f?'selected':''}>${FLD[x][0]}</option>`).join('')}</select><select data-c="op" aria-label="Condition">${Object.entries(OPS).map(([k,v])=>`<option value="${k}" ${k===c.op?'selected':''}>${v}</option>`).join('')}</select><input data-c="v" value="${esc(c.v)}" placeholder="Value" aria-label="Value" ${c.op==='has'?'hidden':''}><small class="mu">${c.op==='has'?'':esc(FLD[c.f][4])}</small><button type="button" class="mini" data-c="rm" aria-label="Remove condition">✕</button></div>`).join('')||'<p class="mu sm">No conditions: every stock that passes the filters is listed.</p>';ubPrev()}
+function ubPrev(){const pf=ubBox?passF(ubBox):passes,l=userMatch(ub,pf);$('#ubPrev').textContent=l.length+' stock'+(l.length===1?'':'s')+' match right now'+(l.length?': '+sortBy(l,ub.sort,+ub.dir).slice(0,6).map(s=>s.sym).join(', ')+(l.length>6?'…':''):'')+'.'}
+$('#ubConds').addEventListener('input',e=>{const r=e.target.closest('[data-i]');if(!r)return;const c=ub.conds[+r.dataset.i],k=e.target.dataset.c;if(k==='v'){c.v=e.target.value;ubPrev()}});
+$('#ubConds').addEventListener('change',e=>{const r=e.target.closest('[data-i]');if(!r)return;const c=ub.conds[+r.dataset.i],k=e.target.dataset.c;if(k==='f'||k==='op'){c[k]=e.target.value;renderUB()}});
+$('#ubConds').addEventListener('click',e=>{const b=e.target.closest('[data-c=rm]');if(!b)return;ub.conds.splice(+b.closest('[data-i]').dataset.i,1);renderUB()});
+$('#ubAdd').addEventListener('click',()=>{ub.conds.push({f:'rvol',op:'>',v:'2'});renderUB()});
+$('#ubTpl').addEventListener('change',e=>{const T=UB_T[e.target.value];if(!T)return;ub.conds=JSON.parse(JSON.stringify(T[1]));if(e.target.value&&!$('#ubName').value.trim()){$('#ubName').value=T[0];ub.name=T[0]}renderUB()});
+$('#ubAny').addEventListener('change',e=>{ub.any=e.target.value==='1';ubPrev()});
+$('#ubSort').addEventListener('change',e=>{ub.sort=e.target.value;ubPrev()});$('#ubDir').addEventListener('change',e=>{ub.dir=+e.target.value;ubPrev()});
+$('#ubUseF').addEventListener('change',e=>{ub.usef=e.target.checked;ubPrev()});
+$('#ubName').addEventListener('input',e=>ub.name=e.target.value);
+$('#ubSave').addEventListener('click',()=>{const nm=$('#ubName').value.trim();if(!nm){toast('Give the scanner a name');$('#ubName').focus();return}ub.name=nm;ub.conds=ub.conds.filter(c=>c.op==='has'||pnum(c.v)!=null);
+  if(ub.id){const i=myScans.findIndex(u=>u.id===ub.id);myScans[i]=ub}else{ub.id=Date.now().toString(36);myScans.push(ub)}store.set('myScans',myScans);
+  if(ubBox){ubBox.k='u:'+ub.id;ubBox.primed=null;ubBox.seen=null;store.set('sk'+ubBox.i,ubBox.k)}fillSk();showDlg('ubD',false);if(!$('#sxD').hidden&&sxB)renderSX();dirty.scan=true;renderScan();toast('Scanner saved: '+nm)});
+$('#ubDel').addEventListener('click',()=>{if(!ub.id)return;myScans=myScans.filter(u=>u.id!==ub.id);store.set('myScans',myScans);boxes.forEach(b=>{if(b.k==='u:'+ub.id){b.k='gain';store.set('sk'+b.i,'gain')}});fillSk();showDlg('ubD',false);if(!$('#sxD').hidden&&sxB)renderSX();dirty.scan=true;renderScan();toast('Scanner deleted')});
+$('#ubD').addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
 function renderAlerts(){$('#alerts').innerHTML=alerts.length?alerts.map(a=>`<div data-s="${esc(a.sym)}"><span class="mu n">${ft(a.t)}</span> <b>${esc(a.sym)}</b> <span class="${a.kind==='halt'?'dn':a.kind==='news'||a.kind==='price'?'':'up'}">${esc(a.msg)}</span></div>`).join(''):'<div class="mu">Alerts for new highs, news, halts and your price lines appear here.</div>'}
 
 /* ---------- Pine-style scripts: a vectorized interpreter for a subset of Pine Script v5 ---------- */
@@ -1011,21 +1220,24 @@ function getDr(sym){const k=drKey(sym);if(!drawings[k])drawings[k]=store.get('dr
 function saveDr(sym){store.set('dr_'+drKey(sym),getDr(sym))}
 const charts=[];
 function mkChart(root,i,fixed){
-  root.innerHTML=(fixed?'':`<div class="cbar"><span class="grip" title="Drag onto another chart to swap them" aria-label="Drag to swap charts">⋮⋮</span><div class="tabs tfb"></div><select class="tfs" aria-label="Interval"></select><div class="tabs rng" title="Fit a time range"><button data-r="0"></button><button data-r="1"></button><button data-r="2"></button></div></div>`)+`<div class="cin">${fixed?'':`<div class="tools">${TOOLS.map(x=>`<button data-tool="${x[0]}" title="${x[1]}" aria-label="${x[1]}"><svg width="16" height="16" viewBox="0 0 16 16"><path d="${x[2]}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></button>`).join('')}</div>`}<div class="fig"><canvas></canvas><div class="lg"></div><div class="halt"></div><div class="pl"></div><div class="dbox" hidden></div><button class="goB" hidden title="Scroll to the latest bar" aria-label="Scroll to the latest bar">»</button><button class="autoB" hidden title="Price scale is manual. Click to fit prices again">Auto</button></div></div>`;
+  root.innerHTML=(fixed?'':`<div class="cbar"><span class="grip" title="Drag onto another chart to swap them" aria-label="Drag to swap charts">⋮⋮</span><button type="button" class="lnk" aria-label="Chart link group"></button><div class="tabs tfb"></div><select class="tfs" aria-label="Interval"></select><div class="tabs rng" title="Fit a time range"><button data-r="0"></button><button data-r="1"></button><button data-r="2"></button></div></div>`)+`<div class="cin">${fixed?'':`<div class="tools">${TOOLS.map(x=>`<button data-tool="${x[0]}" title="${x[1]}" aria-label="${x[1]}"><svg width="16" height="16" viewBox="0 0 16 16"><path d="${x[2]}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/></svg></button>`).join('')}</div>`}<div class="fig"><canvas></canvas><div class="lg"></div><div class="halt"></div><div class="pl"></div><div class="dbox" hidden></div><button class="goB" hidden title="Scroll to the latest bar" aria-label="Scroll to the latest bar">»</button><button class="autoB" hidden title="Price scale is manual. Click to fit prices again">Auto</button></div></div>`;
   const c={root,i,fixed,cv:root.querySelector('canvas'),lg:root.querySelector('.lg'),hb:root.querySelector('.halt'),tf:fixed?'1':store.get('tf'+i,TFS0[i]),view:{n:110,off:0,pr:null},hover:null,meta:null,src:null,marks:null,tool:'cur',draft:null};
   c.ctx=c.cv.getContext('2d');
   c.ab=root.querySelector('.autoB');c.ab.addEventListener('click',()=>{c.view.pr=null;c.dirty=true});
   c.gb=root.querySelector('.goB');c.gb.addEventListener('click',()=>{c.mom=0;setTv(c,c.view.n,0)});
   c.pl=root.querySelector('.pl');c.db=root.querySelector('.dbox');
+  c.link=fixed?'':store.get('lnk'+i,'');c.sym=store.get('lsym'+i,'');
+  {const lb=root.querySelector('.lnk');if(lb){const ls=()=>{lb.textContent=c.link;lb.classList.toggle('on',!!c.link);lb.style.setProperty('--lc',LNK[c.link]||'transparent');lb.title=c.link?'Link group '+c.link+': shows the stock you click in scanners set to group '+c.link+'. Click to change.':'Follows the main symbol. Click to put this chart in link group A or B, then set a scanner to open stocks there.'};ls();
+    lb.addEventListener('click',e=>{e.stopPropagation();c.link=c.link===''?'A':c.link==='A'?'B':'';store.set('lnk'+i,c.link);if(c.link&&!bySym(c.sym)){c.sym=sel;store.set('lsym'+i,sel)}ls();c.ah=null;c.dirty=true;dirty.chart=dirty.scan=true;boxes.forEach(b=>b.sync())})}}
   const offInd=e=>{const g=e.target.closest('[data-g]');if(g){e.preventDefault();e.stopPropagation();openIS(g.dataset.g);return}const b=e.target.closest('[data-x]');if(!b)return;e.preventDefault();e.stopPropagation();removeInd(b.dataset.x)};
   c.lg.addEventListener('pointerdown',offInd);c.pl.addEventListener('pointerdown',offInd);
   const RNG={D:['1M','3M','All'],I:['1D','5D','All']};
   c.buildTf=()=>{const tb=root.querySelector('.tfb');if(!tb)return;tb.innerHTML=tfFav.slice().sort(tfSort).map(x=>`<button data-t="${x}">${tfLabel(x)}</button>`).join('');const ts=root.querySelector('.tfs');const list=tfAll();if(!list.includes(c.tf))list.push(c.tf);ts.innerHTML=list.map(x=>`<option value="${x}">${tfLong(x)}</option>`).join('')+'<option value="__custom">Custom interval…</option>'};c.buildTf();
   const sync=()=>{root.querySelectorAll('.cbar button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===c.tf));const ts=root.querySelector('.tfs');if(ts)ts.value=c.tf;root.querySelectorAll('.rng button').forEach((b,j)=>b.textContent=RNG[c.tf==='D'?'D':'I'][j]);root.querySelectorAll('.tools button').forEach(b=>b.classList.toggle('on',b.dataset.tool===c.tool||(b.dataset.tool==='mag'&&magnet)))};c.sync=sync;
-  const setTf=t=>{c.tf=t;if(MODE==='live'&&isSecTf(t)&&sel)seedSec(sel);store.set('tf'+i,c.tf);const s=bySym(sel),N=s?agg(s,t).length:110;if(cs.keepPlace&&c.view.off>0&&c.meta){const tm=c.meta.TX(c.meta.W-c.meta.axW),nb=s?agg(s,t):[];const i=nb.findIndex(b=>b.t>=tm);c.view={n:c.view.n,off:i>=0?Math.max(0,nb.length-1-i):0,pr:null}}else c.view={n:Math.max(20,Math.min(110,N+3)),off:0,pr:null};sync();dirty.chart=true};
+  const setTf=t=>{c.tf=t;if(MODE==='live'&&isSecTf(t)&&sel)seedSec(cSym(c));store.set('tf'+i,c.tf);const s=bySym(cSym(c)),N=s?agg(s,t).length:110;if(cs.keepPlace&&c.view.off>0&&c.meta){const tm=c.meta.TX(c.meta.W-c.meta.axW),nb=s?agg(s,t):[];const i=nb.findIndex(b=>b.t>=tm);c.view={n:c.view.n,off:i>=0?Math.max(0,nb.length-1-i):0,pr:null}}else c.view={n:Math.max(20,Math.min(110,N+3)),off:0,pr:null};sync();dirty.chart=true};
   root.querySelector('.cbar')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)setTf(b.dataset.t);if(b.dataset.r)fitRange(c,+b.dataset.r)});
   root.querySelector('.tfs')?.addEventListener('change',e=>{const v=e.target.value;e.target.blur();if(v==='__custom'){e.target.value=c.tf;openTfD(c);return}setTf(v)});c.setTf=setTf;
-  root.querySelector('.tools')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;const k=b.dataset.tool;if(k==='clear'){getDr(sel).length=0;saveDr(sel);toast('Drawings removed');dirty.chart=true;return}if(k==='mag'){magnet=!magnet;store.set('magnet',magnet);charts.forEach(x=>x.sync&&x.sync());toast(magnet?'Magnet on: drawings snap to candles':'Magnet off');return}c.tool=c.tool===k?'cur':k;sync()});
+  root.querySelector('.tools')?.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sel)return;const k=b.dataset.tool;if(k==='clear'){getDr(cSym(c)).length=0;saveDr(cSym(c));toast('Drawings removed');dirty.chart=true;return}if(k==='mag'){magnet=!magnet;store.set('magnet',magnet);charts.forEach(x=>x.sync&&x.sync());toast(magnet?'Magnet on: drawings snap to candles':'Magnet off');return}c.tool=c.tool===k?'cur':k;sync()});
   c.size=()=>{dpr=window.devicePixelRatio||1;c.cv.width=Math.round(c.cv.clientWidth*dpr);c.cv.height=Math.round(c.cv.clientHeight*dpr);dirty.chart=true};
   c.ro=new ResizeObserver(c.size);c.ro.observe(root.querySelector('.fig'));
   sync();const gp=root.querySelector('.grip');if(gp)bindGrip(c,gp);
@@ -1042,7 +1254,7 @@ function openTfD(c){tfTarget=c;$('#tfIn').value='';$('#tfMsg').textContent='';re
 function renderTfD(){$('#tfList').innerHTML=tfAll().map(x=>`<div><button class="star ${tfFav.includes(x)?'on':''}" data-f="${x}" title="Show as a button on the charts" aria-label="Favorite ${tfLong(x)}">★</button><span>${tfLong(x)}</span>${tfCustom.includes(x)?`<button class="mini" data-del="${x}">Remove</button>`:''}${tfTarget?`<button class="mini" data-use="${x}">Use</button>`:''}</div>`).join('')}
 function saveTf(){store.set('tfCustom',tfCustom);store.set('tfFav',tfFav);charts.forEach(c=>{if(c.buildTf){c.buildTf();c.sync()}})}
 function removeInd(k){if(k.startsWith('s:')){const sc=scripts.find(x=>x.id===k.slice(2));if(sc){sc.on=false;store.set('scripts',scripts)}}else{ind[k]=false;store.set('ind',ind)}dirty.chart=true;renderIndList()}
-function fitRange(c,r){const s=bySym(sel);if(!s)return;const raw=agg(s,c.tf),N=raw.length;let n=N;
+function fitRange(c,r){const s=bySym(cSym(c));if(!s)return;const raw=agg(s,c.tf),N=raw.length;let n=N;
   if(c.tf==='D')n=r===0?22:r===1?66:N;else if(r===0)n=raw.filter(b=>b.t>=0).length;else if(r===1)n=raw.filter(b=>b.t>=-4*86400).length;
   c.view={n:Math.max(20,Math.min(2500,n+2)),off:0,pr:null};c.dirty=true}
 function agg(s,tf){
@@ -1083,7 +1295,7 @@ const FIB=[0,0.236,0.382,0.5,0.618,0.786,1];
 function drawChart(c){if(c.ab)c.ab.hidden=!c.view.pr;
   const ctx=c.ctx,W=c.cv.clientWidth,H=c.cv.clientHeight;if(!W||!H)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  const D=c.src?c.src():null,s=D?D.s:bySym(sel);if(!s)return;
+  const D=c.src?c.src():null,s=D?D.s:bySym(cSym(c));if(!s)return;
   const raw0=D?D.bars:agg(s,c.tf),raw=(!D&&c.tf!=='D'&&!cs.ext)?raw0.filter(b=>{const z=tod(b.t);return z>=OPEN&&z<CLOSE}):raw0,N=raw.length;c.hb.style.display=!D&&s.halt?'block':'none';if(!D&&s.halt)c.hb.textContent='Halted · resumes '+ft(s.halt);
   if(!N){c.lg.textContent=isSecTf(c.tf)?(s.live?(s.secLoading?'Loading recent trades…':'No trades yet for '+tfLabel(c.tf)+' bars. They fill in as trades print.'):'No trades yet'):(s.live?'Loading chart…':'');return}
   let bars=ctype==='ha'?heikin(raw):raw;
@@ -1257,7 +1469,7 @@ function drawChart(c){if(c.ab)c.ab.hidden=!c.view.pr;
 }
 const scriptAlertSeen={};
 function dayLabel(k){if(k===0)return 'Today';const base=MODE==='live'?et(Date.now()).d:MODE==='replay'?replayDate:localDate();const dt=new Date(Date.parse(base+'T12:00:00Z')+k*864e5);return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'})}
-function hitDrawing(c,x,y){const m=c.meta,list=getDr(sel);for(let i=list.length-1;i>=0;i--){const d=list[i];if(!!d.d!==m.daily)continue;
+function hitDrawing(c,x,y){const m=c.meta,list=getDr(cSym(c));for(let i=list.length-1;i>=0;i--){const d=list[i];if(!!d.d!==m.daily)continue;
   if(d.k==='hline'){if(Math.abs(m.Y(d.a.p)-y)<7)return i;continue}if(!d.b)continue;
   const x1=m.XT(d.a.t),y1=m.Y(d.a.p),x2=m.XT(d.b.t),y2=m.Y(d.b.p);
   if(d.k==='trend'||d.k==='measure'){const L2=(x2-x1)**2+(y2-y1)**2,u=L2?Math.max(0,Math.min(1,((x-x1)*(x2-x1)+(y-y1)*(y2-y1))/L2)):0;if(Math.hypot(x-(x1+u*(x2-x1)),y-(y1+u*(y2-y1)))<7)return i}
@@ -1275,8 +1487,8 @@ function bindPointer(c){
     if(e.shiftKey&&!c.fixed){if(e.offsetY>m.top&&e.offsetY<m.top+m.pH){const pv=rt(m.P(e.offsetY));$('#tPx').value=fp(pv);pxEdited=true;toast('Price set to '+fp(pv))}return}
     if(e.button===2)return;
     if(c.tool!=='cur'&&!c.fixed&&sel){const pt=ptOf(c,e.offsetX,e.offsetY);
-      if(c.tool==='erase'){const i=hitDrawing(c,e.offsetX,e.offsetY);if(i>=0){getDr(sel).splice(i,1);saveDr(sel);dirty.chart=true}else toast('Click on a drawing to remove it');return}
-      if(c.tool==='hline'){getDr(sel).push({k:'hline',a:pt,d:m.daily,last:bySym(sel).px});saveDr(sel);c.tool='cur';c.sync();toast('Alert line at '+fp(pt.p));dirty.chart=true;return}
+      if(c.tool==='erase'){const i=hitDrawing(c,e.offsetX,e.offsetY);if(i>=0){getDr(cSym(c)).splice(i,1);saveDr(cSym(c));dirty.chart=true}else toast('Click on a drawing to remove it');return}
+      if(c.tool==='hline'){getDr(cSym(c)).push({k:'hline',a:pt,d:m.daily,last:bySym(cSym(c)).px});saveDr(cSym(c));c.tool='cur';c.sync();toast('Alert line at '+fp(pt.p));dirty.chart=true;return}
       c.draft={k:c.tool,a:pt,b:pt,d:m.daily};return}
     if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),n:c.view.n};drag=null}else{c.mom=0;c.tv=null;clearTimeout(c.holdT);if(!c.fixed){const sx=e.offsetX,sy=e.offsetY,pid=e.pointerId;c.holdT=setTimeout(()=>{const pp=ptrs.get(pid);if(drag&&pp&&Math.hypot(pp.x-sx,pp.y-sy)<7&&ptrs.size===1){c.inspect=true;if(drag.price===false&&drag.off!=null){c.view.off=drag.off}drag=null;c.hover={x:pp.x,y:pp.y};cv.style.cursor='crosshair';c.dirty=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(x){}}},320)}drag={hist:[],x:e.offsetX,y:e.offsetY,off:c.view.off,n:c.view.n,hi:m.hi,lo:m.lo,axis:e.offsetX>m.W-m.axW,taxis:e.offsetY>m.H-m.axH&&e.offsetX<m.W-m.axW,price:!!c.view.pr};cv.style.cursor=drag.axis?'ns-resize':drag.taxis?'ew-resize':'grabbing'}});
   cv.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});const m=c.meta;
@@ -1290,7 +1502,7 @@ function bindPointer(c){
     c.hover={x:e.offsetX,y:e.offsetY};c.hoverMouse=e.pointerType==='mouse';c.dirty=true});
   const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;clearTimeout(c.holdT);if(c.inspect){c.inspect=false;if(e.pointerType!=='mouse')c.hover=null;c.dirty=true}
     if(!ptrs.size){if(drag&&cs.momentum&&drag.hist.length>1&&!drag.axis&&!drag.taxis){const h=drag.hist,a0=h[0],a1=h[h.length-1],dt=a1[0]-a0[0];if(dt>0&&performance.now()-a1[0]<60){const v=(a1[1]-a0[1])/dt;if(Math.abs(v)>0.004)c.mom=Math.max(-0.6,Math.min(0.6,v))}}drag=null;cv.style.cursor=''}
-    if(c.draft){const d=c.draft;c.draft=null;if(d.a.t!==d.b.t||d.a.p!==d.b.p){getDr(sel).push(d);saveDr(sel)}c.tool='cur';c.sync();dirty.chart=true}};
+    if(c.draft){const d=c.draft;c.draft=null;if(d.a.t!==d.b.t||d.a.p!==d.b.p){getDr(cSym(c)).push(d);saveDr(cSym(c))}c.tool='cur';c.sync();dirty.chart=true}};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){c.hover=null;c.dirty=true}});
   cv.addEventListener('pointermove',e=>{const m=c.meta;if(drag||!m||e.buttons)return;cv.style.cursor=c.tool!=='cur'?'crosshair':e.offsetX>m.W-m.axW?'ns-resize':e.offsetY>m.H-m.axH?'ew-resize':'crosshair'});
@@ -1301,17 +1513,17 @@ function bindPointer(c){
     setTv(c,n1,x/cw1-0.5-fi+m.N-n1+m.rp)},{passive:false});
   cv.addEventListener('dblclick',()=>{c.mom=0;c.view.pr=null;setTv(c,110,0)});
 }
-function openCtx(c,cx,cy,p){const M=$('#ctxM'),s=bySym(sel),q=num('#tQty',100);const it=[];
-  if(p!=null){it.push(['buy','Buy limit '+q+' @ '+fp(p)],['sell','Sell limit '+q+' @ '+fp(p)],['alert','Add alert line at '+fp(p)],['cu','Alert when '+s.sym+(p>=s.px?' goes above ':' goes below ')+fp(p)]);it.push(['-'])}
-  it.push(['fit','Reset chart view'],['latest','Scroll to latest bar'],['ind','Indicators…'],['set','Chart settings…']);if(getDr(sel).length)it.push(['undo','Undo last drawing'],['clear','Remove all drawings on '+s.sym]);
+function openCtx(c,cx,cy,p){const M=$('#ctxM'),s=bySym(cSym(c)),q=num('#tQty',100);const it=[];
+  if(p!=null){if(cSym(c)===sel)it.push(['buy','Buy limit '+q+' @ '+fp(p)],['sell','Sell limit '+q+' @ '+fp(p)]);it.push(['alert','Add alert line at '+fp(p)],['cu','Alert when '+s.sym+(p>=s.px?' goes above ':' goes below ')+fp(p)]);it.push(['-'])}
+  it.push(['fit','Reset chart view'],['latest','Scroll to latest bar'],['ind','Indicators…'],['set','Chart settings…']);if(getDr(cSym(c)).length)it.push(['undo','Undo last drawing'],['clear','Remove all drawings on '+s.sym]);
   M.innerHTML=it.map(x=>x[0]==='-'?'<hr>':`<button data-c="${x[0]}">${x[1]}</button>`).join('');M.hidden=false;
   const r=M.getBoundingClientRect();M.style.left=Math.min(cx,innerWidth-r.width-6)+'px';M.style.top=Math.min(cy,innerHeight-r.height-6)+'px';
   M.onclick=e=>{const b=e.target.closest('button');if(!b)return;M.hidden=true;const k=b.dataset.c;
     if(k==='buy')entry('B','LMT',p);if(k==='sell')entry('S','LMT',p);
-    if(k==='alert'){getDr(sel).push({k:'hline',a:{t:0,p},d:c.meta.daily,last:s.px});saveDr(sel);toast('Alert line at '+fp(p));dirty.chart=true}
+    if(k==='alert'){getDr(cSym(c)).push({k:'hline',a:{t:0,p},d:c.meta.daily,last:s.px});saveDr(cSym(c));toast('Alert line at '+fp(p));dirty.chart=true}
     if(k==='fit'){c.view={n:110,off:0,pr:null};c.dirty=true}if(k==='latest'){c.view.off=0;c.dirty=true}
     if(k==='cu'){customAl.push({id:'c'+Date.now().toString(36),sym:s.sym,f:'price',op:p>=s.px?'>':'<',v:+fp(p),once:true,on:true});store.set('customAl',customAl);toast('Alert set: '+s.sym+(p>=s.px?' above ':' below ')+fp(p))}
-    if(k==='ind')openInd();if(k==='set')openCS();if(k==='undo')undoDrawing();if(k==='clear'){getDr(sel).length=0;saveDr(sel);toast('Drawings removed');dirty.chart=true}}}
+    if(k==='ind')openInd();if(k==='set')openCS();if(k==='undo')undoDrawing();if(k==='clear'){getDr(cSym(c)).length=0;saveDr(cSym(c));toast('Drawings removed');dirty.chart=true}}}
 const CS_UI=[['Candles',[['ctype','Chart type','sel',[['candle','Candles'],['hollow','Hollow candles'],['ha','Heikin Ashi'],['bar','OHLC bars'],['line','Line']]],['upC','Up color','color','up'],['dnC','Down color','color','dn'],['wick','Show wicks','chk'],['volAlpha','Volume bar strength (%)','num',[10,100,5]]]],
  ['Status line',[['lgOHLC','Show open, high, low, close and volume','chk'],['lgInd','Show indicator values','chk']]],
  ['Scales and lines',[['scale','Price scale','sel',[['reg','Regular'],['log','Logarithmic'],['pct','Percent from first visible bar']]],['invert','Flip the price scale','chk'],['lastLine','Last price line','chk'],['lastLabel','Last price label','chk'],['countdown','Countdown to bar close','chk'],['indTags','Indicator values on the price scale','chk'],['indNames','Indicator names next to their values','chk'],['dbox','Data box with all values','sel',[['hold','When you press and hold'],['hover','Whenever the mouse is over the chart'],['off','Off']]],['xhair','Crosshair lines','sel',[['dash','Dashed'],['dot','Dotted'],['solid','Solid']]]]],
