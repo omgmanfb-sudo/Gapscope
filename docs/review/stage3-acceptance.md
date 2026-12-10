@@ -3,12 +3,12 @@
 Each Rev 10 criterion, plus the round 2 findings, mapped to the code that implements it and the tests that cover it. Every row was checked against the code and the test body, not only the test name.
 
 - Baseline: Stage 2, `a08d5c6`.
-- Code: `0eef244`, `611d0de` (on main), plus `2b43ddf`…`fa7ee9c` (this branch).
-- Tests: 88 passed, 0 failed (`review/stage3-r2/test-run.txt` in project files). All tests use a mock Alpaca, so nothing here is validated against the real service.
+- Code: `0eef244`, `611d0de` (on main), plus `2b43ddf`…`fa7ee9c` (round 2) and the final correction batch on this branch (round 3, after `c728ef0`).
+- Tests: 105 passed, 0 failed after round 3 (`review/stage3-r3/test-run.txt` in project files). All tests use a mock Alpaca (and, for news, a mock Finnhub), so nothing here is validated against the real services.
 
 **Status:** Met = implemented and the test checks it. Met (inspected) = implemented, but no test asserts this exact point. Partial = only part is done. Not met. Superseded = replaced by an owner decision.
 
-Test names are abbreviated; the file is in brackets. `run.js` = tests/run.js; `[x]` = tests/integrity-x.js.
+Test names are abbreviated; the file is in brackets (`[keys]`, `[empty]` and `[display]` are new in round 3). `run.js` = tests/run.js; `[x]` = tests/integrity-x.js.
 
 ## Field records and write path
 
@@ -29,12 +29,12 @@ Test names are abbreviated; the file is in brackets. `run.js` = tests/run.js; `[
 |---|---|---|---|---|
 | 9 | Mode badge separate from connection status | pages/mode-status.js:8 `renderConn` | "mode badge stays the same while the status changes" [modes] | Met. |
 | 10 | No failure changes the mode or brings Demo Data | app-state.js:19 `enterMode`; no failure path calls newDay | [modes] network down, 406, partial; [credentials] post-validation failures; [replay] restore errors | Met. |
-| 11 | Data source: missing or rejected keys keep the mode; switch only after keys pass | pages/data-source.js:10; alpaca-api.js:22 candidate creds | run.js "rejected keys show an error…" (unchanged); [credentials] 6 tests | Met. Rev 10 said "save the mode at once"; the owner chose "switch only after keys pass" (Superseded). |
+| 11 | Data source: missing or rejected keys keep the mode; switch only after keys pass | pages/data-source.js:18 (missing), :24–26 (check, then `useKeys`); alpaca-api.js candidate creds | run.js "rejected keys show an error…" (unchanged); [credentials] 6 tests; [keys] "rejected or missing Alpaca keys change no saved or in-use key…" | Met. Rev 10 said "save the mode at once"; the owner chose "switch only after keys pass" (Superseded). |
 | 12 | Live saved without keys: Live, waiting for keys | app/start.js:16; alpaca-live.js:136 `liveWaiting` | "Live saved without keys…" [modes] | Met. |
 | 13 | Replay restore with keys, without keys, bad keys or no bars | app/start.js:16; replay.js:19 `startReplay`, :60 `replayWaiting` | [replay] three restore tests; [credentials] "valid keys but no Replay bars" | Met. |
 | 14 | Mode start clears only temporary state | app-state.js:19 | "switching modes with a slow reply…", "switching modes keeps saved alert rules…" [replay] | Met. Clearing the news, metric and profile caches is inspected, not asserted. |
 | 15 | Partial failures: each part has its own state | alpaca-api.js `setPart`, PART_NAMES; parts movers, actives, quotes, stream, news, calendar, clock, bars | [modes] "only … fails", "snapshots, news and calendar failures…"; [clock] | Met. |
-| 16 | Empty state with reason and an "Open Data source" button in scanners, charts and quote panel | mode-status.js:18 `noDataMsg` (scanners); global `#connBar` with `#connOpen` (index.html) | [modes] "Live saved without keys" checks the bar and dialog | **Partial.** Scanners show the reason, and the global bar shows the button on error, waiting or loading. Charts and the quote panel have no empty state of their own: their render returns early (chart-draw.js:5, quote-panel.js:28). |
+| 16 | Empty state with reason and an "Open Data source" button in scanners, charts and quote panel | mode-status.js:18 `noDataMsg` (scanners); global `#connBar`; components/empty-state.js:8 `emptyWhy`, :13 `emptyHtml`, :15 `chartEmpty`; chart-draw.js:5, :7, :10; quote-panel.js:28, :40 (`qwarn`); app/loop.js:25; data-source.js:8 (button listeners on `#charts` and `#info`, so pop-outs work); alpaca-live.js:87, :89 (`barsErr`) | [modes] "Live saved without keys"; [empty] 6 tests: waiting for keys, initial Live failure, failed chart bars, later failure and recovery, failed Replay load, none in Demo or healthy Live | Met. Full empty state when there is nothing to draw; when data exists and the connection fails later, the chart and quote panel keep the last values and add a notice with the reason and the button. Demo Data never shows one. |
 | 17 | SIP/IEX in badge and sources; SIP→IEX fallback shown | mode-status.js `modeLabel`; replay.js `replayFeed` | "SIP and IEX labels follow the feed actually used" [replay] | Met. |
 
 ## Fallback symbols and scanners
@@ -44,7 +44,7 @@ Test names are abbreviated; the file is in brackets. `run.js` = tests/run.js; `[
 | 18 | Origin per live stock; only movers or actives are ranked | alpaca-live.js:32 `pollScan`; stock-helpers.js:11 `scanUniverse`; freshness.js:37 `usableAll` | "fallback symbols are labelled and never ranked…" [modes] | Met. No rows, log, HOD rows or alerts from fallback symbols. |
 | 19 | Banners for failed sources | mode-status.js:22 `scanBanner` | [modes] "only … fails" (banner text), fallback test | Met. |
 | 20 | Unknown sorts last both ways; conditions on unknown fail | scanners.js:86 `sortBy`; `ge`/`le`; `condOk` via `scanVal` | "zero versus unknown…" [fields] | Met. |
-| 21 | Pillars with unknown inputs: not met, shown as unknown | scanners.js:62 `pillarsU`; quote-panel.js:56 `pillarsHtml` ("?") | [float] asserts the float pillar is null | Met (inspected). The "?" display is not asserted. |
+| 21 | Pillars with unknown inputs: not met, shown as unknown | scanners.js:62 `pillarsU`; quote-panel.js:59 `pillarsHtml` ("?") | [float] asserts the float pillar is null; [display] "unknown pillar inputs show ?…" | Met. The chart header shows "? Float <10M" with an "Unknown…" tooltip, never ✓. |
 | 22 | Float filter, option B (round 2) | scanners.js:51 `floatPass`, :52, :59 | [float] 4 tests | Met. Exactly 20M now fails (Stage 2 let it pass), per the owner's wording. |
 | 23 | Halts N/A in Live and Replay, Demo values in Demo | alpaca-live.js:9, replay.js:17 `unsupF`; price-ticks.js:24 | "halt status…" [freshness] | Met. |
 
@@ -53,12 +53,12 @@ Test names are abbreviated; the file is in brackets. `run.js` = tests/run.js; `[
 | # | Criterion | Implementation | Tests | Status and evidence |
 |---|---|---|---|---|
 | 24 | Streamed price: trade time, 2 min | freshness.js:12 `freshOf` | "streamed price…" [freshness] | Met. |
-| 25 | Snapshot-only price: retrieval time, 45 s, "Stale · retrieved …" | freshOf | "snapshot-only price…" [freshness] | Met for state. The label wording is inspected only; the test checks fresh and stale. |
+| 25 | Snapshot-only price: retrieval time, 45 s, "Stale · retrieved …" | freshOf | "snapshot-only price…" [freshness]; [display] "snapshot-only price past 45 s reads Stale · retrieved … ago" | Met. The label and the tag text are asserted. |
 | 26 | Quote 30 s; "Regular session closed · last trade at"; no plain "Closed" | freshOf | "stale quote, regular-session-closed wording…" [freshness] | Met. |
-| 27 | Open, high, low, volume follow the price rule | freshOf | covered through `usableAll` in "stale price or volume never qualifies…" | Met (inspected) for open, high and low; volume is tested. |
-| 28 | Float 30 d, profile 7 d, news list 5 min | freshOf | [migration] profile "source unknown · age unknown" | Met (inspected). No test ages a float, profile or news list past its window. |
+| 27 | Open, high, low, volume follow the price rule | freshOf | "stale price or volume never qualifies…" [freshness]; [display] "open, high and low follow the price freshness rule" | Met. Open, high and low get the price's state and label, fresh and stale, and their usability follows it. |
+| 28 | Float 30 d, profile 7 d, news list 5 min | freshOf | [migration] profile "source unknown · age unknown"; [display] "float 30 days, profile 7 days and news list 5 minutes age to stale…" | Met. Each is fresh just inside its window and stale just outside, with "Stale · retrieved <date>" or "List stale · retrieved <time>"; a stale float is not usable. |
 | 29 | Stale never qualifies, stays visible when pinned | freshness.js:34 `usable`; mode-status.js `staleTag` | "stale price or volume never qualifies…" [freshness] | Met. |
-| 30 | Previous-day values: valid when dated the previous trading day; older not usable; no calendar → "calendar not confirmed" | freshOf (prev, avg) | "previous-day values…" [freshness] | Met for valid and invalid. The "calendar not confirmed" path is inspected only. |
+| 30 | Previous-day values: valid when dated the previous trading day; older not usable; no calendar → "calendar not confirmed" | freshOf (prev, avg) | "previous-day values…" [freshness]; [display] "previous-day values say calendar not confirmed…" | Met. With the calendar request failing, prev and avg are valid with "calendar not confirmed" in the tag. |
 | 31 | Failed refresh keeps value and times; fresh inside the window; error apart | field-meta.js:24 `failF`; freshness.js:46 `tagF` | "failed refresh keeps the value…" [freshness]; [news] partial failure | Met. |
 | 32 | Initial failure: N/A with the reason | failF | "initial fetch failure…" [freshness] | Met. |
 | 33 | Replay freshness on the replay clock; rt is wall clock | freshOf (replay); replay.js:9 | "Replay freshness follows the replay clock…" [replay] | Met. |
@@ -88,15 +88,14 @@ Test names are abbreviated; the file is in brackets. `run.js` = tests/run.js; `[
 | # | Criterion | Implementation | Tests | Status and evidence |
 |---|---|---|---|---|
 | 44 | Schema 2 migration keeps everything; invents no provenance; keeps zeros; backups carry the schema | data/storage.js:10, :14; data/backup.js | [migration] 4 tests; run.js saved tests | Met. Details in stage3-migration.md. |
-| 45 | Migrated profile's saved time shown as "saved on" | `at` kept in the cache (storage.js) | none | **Not met.** `at` is preserved but no screen shows it. The profile shows "source unknown · age unknown". |
-| 46 | New files added to index.html and the sw.js SHELL; cache bumped; no file over 300 lines | index.html, sw.js (`gapscope-v13-3r`) | run.js "offline cache lists every file…"; [index] "each Stage 3 test file is under 300 lines" | Met. |
-| 47 | All 28 original tests pass, scanner/chart/indicator/alert/replay included | tests/run.js | full run: 88 passed | Met. Only original-test changes: the two schema 2 assertions. |
+| 45 | Migrated profile's saved time shown as "saved on" | `at` kept in the cache (storage.js); freshness.js:12 `savedOn`, :24 label, :51 tooltip | [migration] "migrated profile shows its preserved save time as saved on…" | Met. The quote panel shows "source unknown · age unknown · saved on <date>"; the tooltip has "Source: cache:unknown", "Retrieved: unknown" and "Saved on". The saved data is unchanged. |
+| 46 | New files added to index.html and the sw.js SHELL; cache bumped; no file over 300 lines | index.html, sw.js (`gapscope-v13-3r2`; new components/empty-state.js) | run.js "offline cache lists every file…"; [index] "each Stage 3 test file is under 300 lines" | Met. |
+| 47 | All 28 original tests pass, scanner/chart/indicator/alert/replay included | tests/run.js | full run: 105 passed | Met. Only original-test changes: the two schema 2 assertions. |
 
 ## Open items
 
-- **Partial (16):** no per-panel empty state in charts and the quote panel.
-- **Not met (45):** "saved on" is not displayed.
-- **Inspected only:** 21, 25 (wording), 27, 28, 30 (no calendar).
+- **Round 3 closed:** 16 (empty states), 45 ("saved on"), and the inspected-only items 21, 25, 27, 28 and 30 now have tests. Provider-key persistence (deviation 4) is fixed; see stage3-migration.md.
+- **Still inspected only:** 6 (from-VWAP and 1m/5m guards), 14 (clearing the news, metric and profile caches).
 - **Superseded (11):** "save the mode at once" was replaced by the owner's decision to switch only after the keys pass.
-- **Deviations** listed in the round 2 response still stand: 20M boundary, IEX key check, restore with now-rejected keys, optional keys saved independently, `cat`/`rnews` fields, clock gaps, news before stocks load, streamed high/low.
+- **Deviations** listed in the round 2 response still stand, except optional keys (fixed in round 3): 20M boundary, IEX key check, restore with now-rejected keys, `cat`/`rnews` fields, clock gaps, news before stocks load, streamed high/low.
 - **Needs real Alpaca:** calendar, clock, snapshots, stream, news, rejected-key status codes, SIP fallback.

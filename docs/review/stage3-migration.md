@@ -2,9 +2,9 @@
 
 This is what happens to saved data when Stage 3 loads. Each item is marked **Tested** (an automated test asserts it), **Inspected** (read in the code, no test asserts it) or **Unverified** (not checked).
 
-Test run: 88 passed, 0 failed, at `fa7ee9c`. All tests run in Chromium against a mock Alpaca, with browser storage seeded by the test. No real user's browser data was migrated.
+Test run: 105 passed, 0 failed, after the round 3 correction batch (88 at `fa7ee9c` in round 2). All tests run in Chromium against a mock Alpaca, with browser storage seeded by the test. No real user's browser data was migrated.
 
-Test locations: `run.js` = tests/run.js, `[migration]` = tests/integrity-migration.js, `[replay]` = tests/integrity-replay.js, `[credentials]` = tests/integrity-credentials.js, `[float]` = tests/integrity-float.js, `[modes]` = tests/integrity-modes.js, `[fields]` = tests/integrity-fields.js, `[clock]` = tests/integrity-clock.js.
+Test locations: `run.js` = tests/run.js, `[migration]` = tests/integrity-migration.js, `[replay]` = tests/integrity-replay.js, `[credentials]` = tests/integrity-credentials.js, `[float]` = tests/integrity-float.js, `[modes]` = tests/integrity-modes.js, `[fields]` = tests/integrity-fields.js, `[clock]` = tests/integrity-clock.js, `[keys]` = tests/integrity-keys.js (round 3).
 
 ## Schema 1 to schema 2
 
@@ -34,11 +34,15 @@ Code: data/storage.js:10 (`MIGRATIONS`), :14 (`migrate`). It runs at load, befor
 | Migration leaves `gs_akey`, `gs_asec`, `gs_fhkey` unchanged | Tested: [migration] "migration to schema 2 keeps values, keys and settings". `gs_avkey` is not in that fixture; it is covered only by the two-reload test. |
 | Keys are never in a backup file | Tested: run.js "backup file holds every saved setting except API keys" (no TEST key strings in the file) |
 | Backup import never writes key entries | Inspected: data/backup.js:4 skips `isSecretKey` (storage.js:13). Not tested. |
-| A rejected or missing Alpaca check leaves the saved keys and the keys in use unchanged | Tested: [credentials] "rejected keys while in Live…", "rejected keys when choosing Replay…", "missing keys…" |
+| A rejected or missing Alpaca check leaves every saved key and every key in use unchanged (Alpaca, Finnhub, Alpha Vantage), whatever optional keys were typed, and the mode stays | Tested: [credentials] "rejected keys while in Live…", "rejected keys when choosing Replay…", "missing keys…"; [keys] "rejected or missing Alpaca keys change no saved or in-use key…" (Live rejected, Replay rejected, missing) |
 | The old-data clear never removes API keys | Tested: run.js "old trading data: export is checked…" |
 | The secret never shows on the page after a rejected check | Tested: run.js "rejected keys show an error…"; [credentials] Replay test |
-| Unticking "Remember" and submitting accepted keys clears the saved Alpaca keys | Inspected: data-source.js:23. Not tested. |
-| Finnhub and Alpha Vantage keys typed in Data source are saved on submit, whether or not the Alpaca check passes, and "Remember" does not apply to them | Inspected: data-source.js:12. Not tested. This is open deviation 4. |
+| After a passed check with Remember on, all four keys are saved and used; after a reload they are back in use and Live starts | Tested: [keys] "passed check with Remember on…" (data-source.js:26, alpaca-api.js:9 `useKeys`) |
+| After a passed check with Remember off, the keys are used this session only: nothing new is written to storage, the saved copies are cleared, and after a reload Live waits for keys (no Demo Data) | Tested: [keys] "passed check with Remember off…" |
+| Demo Data: optional keys follow Remember (on saves, off clears the saved copies); Alpaca keys are left alone; the Remember box and optional fields are shown in Demo Data | Tested: [keys] "Demo Data applies the Remember rule…" (data-source.js:17) |
+| Forget keys clears every provider key, saved and in use. **Behaviour change:** before round 3 it cleared only the Alpaca keys | Tested: [keys] "Forget keys clears every provider key…" (data-source.js:34) |
+| Profile, news and float requests use the keys in use (`live.fh`, `live.av`), not storage, so an unremembered key still works for the session | Tested indirectly: [news] Finnhub tests set the key in use; company-info.js:14, :33, :48, :51. Real Finnhub and Alpha Vantage are not called. |
+| Deviation 4 (optional keys saved regardless of the check and Remember) | **Fixed in round 3.** |
 
 ## Cached company profiles and float
 
@@ -48,7 +52,7 @@ Code: data/storage.js:10 (`MIGRATIONS`), :14 (`migrate`). It runs at load, befor
 | In use, cached float is `cache:alphavantage` with its saved time as `rt` and `pt` null | Tested: same test (Live record) |
 | Profiles without a source get `src:'cache:unknown'` and `rt:null`; saved time `at` kept; values unchanged | Tested: [migration] "migration to schema 2…" and "migration invents no provider…" |
 | In use, a migrated profile is `cache:unknown`, both times null, and shows "source unknown · age unknown" | Tested: [migration] "migration invents no provider…" |
-| Migrated profile's `at` shown as "saved on" | **Not done**: `at` is kept but no screen shows it (acceptance item 45) |
+| Migrated profile's `at` shown as "saved on" | Tested: [migration] "migrated profile shows its preserved save time as saved on…": the tag reads "source unknown · age unknown · saved on <date>", source stays `cache:unknown`, retrieval time unknown, and the saved entry is unchanged (acceptance item 45) |
 | Restored float and profile go through setF | Tested: [fields] "every tracked field matches its record…"; code company-info.js:11, :47 |
 | A new float from Alpha Vantage is saved as `{v, src:'alphavantage', rt}` | Inspected: company-info.js:49 `saveFloat`. The consistency test calls it but does not read back the saved cache. Real Alpha Vantage replies are unverified. |
 | A new profile is saved with `src` (the providers that answered), `rt` and `at` | Inspected: company-info.js:22. Not tested: there is no Finnhub or Alpha Vantage profile mock. |
@@ -89,7 +93,7 @@ Code: data/storage.js:10 (`MIGRATIONS`), :14 (`migrate`). It runs at load, befor
 | A saved float threshold stays the user's own after reload | Tested: [float] |
 | Calendar cache reused on the same day | Tested: [clock] "clock is asked even when the calendar comes from the saved cache" |
 | Calendar cache for a new day | Inspected: the cache key includes the day. Not tested. |
-| Service worker update from `gapscope-v13-3` to `gapscope-v13-3r` | Inspected: cache name bumped in sw.js. Not tested in a browser upgrade. |
+| Service worker update from `gapscope-v13-3` to `gapscope-v13-3r2` (round 3 adds components/empty-state.js) | Inspected: cache name bumped and the file is in SHELL (run.js offline-cache test checks the list). Not tested in a browser upgrade. |
 
 ## Unverified
 
