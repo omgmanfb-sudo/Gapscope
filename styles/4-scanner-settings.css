@@ -53,7 +53,7 @@ td.cr-y,.crs.cr-y{background:color-mix(in srgb,#eab308 40%,transparent)!importan
 .ts .tsbig{background:color-mix(in srgb,var(--ac) 14%,transparent)}
 .sbox .body,#ts,#alerts{zoom:var(--lz,1)}
 body.ffmono .n,body.ffmono td,body.ffmono .ts{font-family:ui-monospace,Menlo,Consolas,monospace!important}
-#info{display:flex;flex-direction:column}#info>*{flex:none}#info>.ihd{order:0}#info>.iq{order:50}#info>*:not(.ihd):not(.iq){order:90}
+#info{display:flex;flex-direction:column}#info>*{flex:none}#info>.ihd{order:0}#info>.iq{order:50}#info>*:not(.ihd):not(.iq){order:90}#info>.qwarn:not(.iq){order:-1}
 #info>.iq-ring{order:var(--o-ring,1)}#info>.iq-ev{order:var(--o-ev,2)}#info>.iq-news{order:var(--o-news,3)}#info>.iq-tech{order:var(--o-tech,4)}#info>.iq-stats{order:var(--o-stats,5)}#info>.iq-about{order:var(--o-about,6)}
 #info.qno-ring .iq-ring,#info.qno-ev .iq-ev,#info.qno-news .iq-news,#info.qno-tech .iq-tech,#info.qno-stats .iq-stats,#info.qno-about .iq-about{display:none}
 #info.qnoimg .inw img,#info.qnoimg .ith{display:none}

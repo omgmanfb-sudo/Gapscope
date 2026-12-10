@@ -2,9 +2,12 @@
 function drawChart(c){if(c.ab)c.ab.hidden=!c.view.pr;
   const ctx=c.ctx,W=c.cv.clientWidth,H=c.cv.clientHeight;if(!W||!H)return;
   ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
-  const D=c.src?c.src():null,s=D?D.s:bySym(cSym(c));if(!s)return;
+  const D=c.src?c.src():null,s=D?D.s:bySym(cSym(c));if(!s){chartEmpty(c,D?null:emptyWhy([],noDataMsg()));return}
   const raw0=D?D.bars:agg(s,c.tf),raw=(!D&&c.tf!=='D'&&!cs.ext)?raw0.filter(b=>{const z=tod(b.t);return z>=OPEN&&z<CLOSE}):raw0,N=raw.length;c.hb.style.display=!D&&s.halt?'block':'none';if(!D&&s.halt)c.hb.textContent='Halted · resumes '+ft(s.halt);
-  if(!N){c.lg.textContent=isSecTf(c.tf)?(s.live?(s.secLoading?'Loading recent trades…':'No trades yet for '+tfLabel(c.tf)+' bars. They fill in as trades print.'):'No trades yet'):(s.live?'Loading chart…':'');return}
+  if(!N){const why=D?null:emptyWhy(['bars'],s.barsErr?'Chart bars unavailable: '+s.barsErr:null);chartEmpty(c,why);if(why){c.lg.textContent='';return}
+    if(s.live&&s.barsAt&&!isSecTf(c.tf)){c.lg.textContent=raw0.length?'No '+tfLong(c.tf)+' bars for '+s.sym+' in regular hours. Extended hours are off in chart settings.':'No '+tfLong(c.tf)+' bars returned by Alpaca for '+s.sym+'.';return}
+    c.lg.textContent=isSecTf(c.tf)?(s.live?(s.secLoading?'Loading recent trades…':'No trades yet for '+tfLabel(c.tf)+' bars. They fill in as trades print.'):'No trades yet'):(s.live?'Loading chart…':'');return}
+  chartEmpty(c,D?null:(conn.state==='error'||conn.state==='waiting')?emptyWhy([]):null,true);
   let bars=ctype==='ha'?heikin(raw):raw;
   const ak=s.sym+'|'+c.tf+'|'+N;
   if(cs.animPrice&&!D&&N){const lc=raw[N-1].c;if(c.lpk!==s.sym+'|'+c.tf||c.lp==null)c.lp=lc;else{c.lp+=(lc-c.lp)*0.3;if(Math.abs(lc-c.lp)<tick(lc)*0.3)c.lp=lc;else c.dirty=true}

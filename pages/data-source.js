@@ -4,6 +4,8 @@ function openSettings(){showDlg('set',true);$('#sMode').value=MODE;$('#sKey').va
   $('#rDate').value=store.get('rDate',lastWeekday());$('#rSyms').value=store.get('rSyms','TSLA, NVDA, AMD, PLTR, SOFI, MARA, RIOT, GME');$('#rStart').value=String(store.get('rStart',34200));$('#sMsg').textContent='';syncSetForm()}
 $('#sMode').addEventListener('change',syncSetForm);
 $('#dsrc').addEventListener('click',openSettings);$('#connOpen').addEventListener('click',openSettings);
+/* "Open Data source" buttons in chart and quote panel empty states (listeners on the panels, so they still work when a panel is popped out). */
+['#charts','#info'].forEach(q=>$(q).addEventListener('click',e=>{if(e.target.closest('[data-open-ds]'))openSettings()}));
 /* Missing or rejected Alpaca keys change nothing: the mode, every key in use and every saved key
    (Alpaca, Finnhub, Alpha Vantage) stay as they were, and the error shows here. Only after the check
    passes are the typed keys used, saved or forgotten by the Remember box, and the mode switched. A failure

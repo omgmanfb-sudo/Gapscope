@@ -84,8 +84,9 @@ async function loadLive(sym){const g=sessionGen;
     const d=await api('/v2/stocks/'+sym+'/bars?timeframe=1Day&limit=1000&sort=asc&feed='+live.feed+'&start='+new Date(Date.now()-420*864e5).toISOString());
     if(g!==sessionGen)return;
     s.daily=(d.bars||[]).map((b,i)=>({t:i,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v}));s.dailyLive=true;
+    s.barsErr='';s.barsAt=Date.now();
     if(s.name===sym){for(const h of ['https://paper-api.alpaca.markets','https://api.alpaca.markets']){try{const a=await api('/v2/assets/'+sym,h);if(a&&a.name){s.name=a.name;break}}catch(e){}}}
-  }catch(e){toast(e instanceof TypeError?'Live data blocked in this viewer':e.message)}
+  }catch(e){const m=e instanceof TypeError?'Live data blocked in this viewer':e.message;toast(m);if(g===sessionGen)s.barsErr=m}
   s.loading=false;dirty.chart=dirty.scan=true;
 }
 function onTrade(m,g){
