@@ -19,8 +19,12 @@ function serve(dir) {
       if (f.endsWith('index.html')) {
         // Test-only hook: the app keeps its code inside one block, so tests reach its
         // variables through an eval placed at the end of that block. Never shipped.
+        // v13 Stage 1 and earlier wrap the code in one block: put the eval inside it.
+        // From Stage 2 the code runs in the page's shared scope, so an indirect eval reaches it.
         const html = fs.readFileSync(f, 'utf8'), i = html.lastIndexOf('}\n</script>');
-        return r.end(i > 0 ? html.slice(0, i) + 'window.__ev=s=>eval(s);\n' + html.slice(i) : html);
+        if (html.includes('<script>\n{') && i > 0) return r.end(html.slice(0, i) + 'window.__ev=s=>eval(s);\n' + html.slice(i));
+        const j = html.lastIndexOf('</body>');
+        return r.end(html.slice(0, j) + '<script>window.__ev=s=>(0,eval)(s);</script>\n' + html.slice(j));
       }
       fs.createReadStream(f).pipe(r);
     });

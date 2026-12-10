@@ -1,6 +1,6 @@
 // Gapscope regression tests.
 // Usage: node tests/run.js [folder-to-serve] [--only=group,group] [--skip=group]
-// Groups: load, scanner, chart, indicator, alert, replay, live, settings, layout, phone, notrading
+// Groups: load, scanner, chart, indicator, alert, replay, live, settings, saved, popout, layout, phone, notrading
 // "notrading" checks that v12 paper trading is gone and that its old saved data is handled safely.
 const path = require('path');
 const { serve, open, inkOf, ev, waitFor, SYMS } = require('./lib');
@@ -263,6 +263,72 @@ test('settings', 'saved-data version is recorded and backups carry it', async ({
     await ev(s.page, () => importAll(new File([JSON.stringify({ app: 'Gapscope', v: 1, data: { gs_asec: '"INJECTED"', gs_akey: '"INJECTED"' } })], 'b.json')));
     await s.page.waitForTimeout(300);
     assert(!(await ev(s.page, () => JSON.stringify(localStorage))).includes('INJECTED'), 'imported file wrote an API key');
+  } finally { await s.browser.close() }
+});
+
+/* ---------- saved data survives reloads ---------- */
+// Everything a person may have saved, including API keys and old trading data.
+const SAVED = {
+  gs_akey: '"TESTKEYID"', gs_asec: '"TESTSECRET"', gs_fhkey: '"TESTFH"', gs_avkey: '"TESTAV"', gs_afeed: '"iex"', gs_mode: '"sim"',
+  gs_myScans: JSON.stringify([{ id: 'u1', name: 'Mine', conds: [{ f: 'price', op: '>', v: '3' }], any: false, sort: 'chg', dir: -1, usef: true }]),
+  gs_sk0: '"gain"', gs_sk1: '"u:u1"', gs_scfg1: JSON.stringify({ rows: 7, dense: true }), gs_crules: JSON.stringify([{ f: 'chg', op: '>', v: 50, c: 'g' }]), gs_pins: JSON.stringify(['ZPHR']),
+  gs_lay: JSON.stringify({ cS: 360, cT: 310, rA: 240, n: 4, ar: '4g' }), gs_myLay: JSON.stringify({ cS: 300, cT: 300, rA: 200, n: 2 }),
+  'gs_dr_ZPHR:sim': JSON.stringify([{ k: 'hline', a: { t: 0, p: 4.5 }, d: false, last: 4 }]),
+  gs_scripts: JSON.stringify([{ id: 's1', name: 'Mine', code: 'indicator("M")\nplot(ta.sma(close, 3))', on: true }]),
+  gs_cs: JSON.stringify({ tz: 'Asia/Singapore', indNames: true }), gs_ux: JSON.stringify({ theme: 'dark', tsRows: 40 }), gs_ind: JSON.stringify({ rsi: true, bb: true }),
+  gs_isx: JSON.stringify({ rsi: { len: 9 } }), gs_customAl: JSON.stringify([{ id: 'c1', sym: '', f: 'chg', op: '>', v: 900, once: false, on: true }]),
+  gs_alc: JSON.stringify({ vol: 1.5, rep: 2, notify: false, types: {} }), gs_hk: JSON.stringify({ next: 'Shift+n' }), gs_hkv2: 'true', gs_tfCustom: JSON.stringify(['45s']),
+  gs_watch: JSON.stringify(['TSLA']), gs_rSyms: '"TSLA, NVDA"', gs_rDate: '"2026-12-04"', gs_schema: '1', gs_oldSeen: '"2000-01-01"',
+  gs_journal: JSON.stringify([{ id: 'j1', sym: 'XYZ', pnl: 5 }]), gs_liveAcct: JSON.stringify({ orders: [], fills: [{ t: 1 }] })
+};
+test('saved', 'every saved setting, API key and old trading record survives two reloads', async ({ url }) => {
+  const s = await open(url, { storage: SAVED, wait: 1800 });
+  try {
+    await ev(s.page, () => document.querySelector('#oldD [data-close]').click());
+    for (let i = 0; i < 2; i++) { await s.page.reload(); await s.page.waitForTimeout(1500) }
+    const now = await ev(s.page, () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k) } return o });
+    // keys the app rewrites on purpose: the old-data dialog's "seen" day after closing it
+    const changed = Object.keys(SAVED).filter(k => k !== 'gs_oldSeen' && now[k] !== SAVED[k]);
+    assert(!changed.length, 'saved values changed or lost: ' + changed.map(k => k + '=' + now[k]).join(' | '));
+    // the saved setup is in use
+    const r = await ev(s.page, () => ({ n: charts.filter(c => !c.root.hidden).length, theme: document.documentElement.getAttribute('data-theme'), tz: cs.tz, box1: boxes[1].k, hk: hk.next, tf: tfAll().includes('45s') }));
+    assert(r.n === 4 && r.theme === 'dark' && r.tz === 'Asia/Singapore' && r.box1 === 'u:u1' && r.hk === 'Shift+n' && r.tf, 'saved setup not applied: ' + JSON.stringify(r));
+    // the old trading archive is still reachable from Settings
+    await ev(s.page, () => { openUX(UX_UI.findIndex(g => g[0] === 'Backup')); document.querySelector('#uxBody [data-go="old"]').click() });
+    await s.page.waitForTimeout(150);
+    assert(await ev(s.page, () => !document.getElementById('oldD').hidden && /1 journal trade/.test(document.getElementById('oldSum').textContent)), 'old trading data not reachable');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('saved', 'backup file holds every saved setting except API keys', async ({ url }) => {
+  const s = await open(url, { storage: SAVED, wait: 1800 });
+  try {
+    const f = await ev(s.page, () => {
+      let blob = null; const orig = URL.createObjectURL; URL.createObjectURL = b => { blob = b; return 'blob:x' };
+      const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
+      exportAll(); URL.createObjectURL = orig; HTMLAnchorElement.prototype.click = oc; return blob.text();
+    });
+    const j = JSON.parse(f);
+    const want = Object.keys(SAVED).filter(k => !['gs_akey', 'gs_asec', 'gs_fhkey', 'gs_avkey'].includes(k));
+    const miss = want.filter(k => k !== 'gs_oldSeen' && j.data[k] !== SAVED[k]);
+    assert(!miss.length, 'backup missing or different: ' + miss);
+    assert(!/TESTKEYID|TESTSECRET|TESTFH|TESTAV/.test(f), 'backup contains an API key');
+  } finally { await s.browser.close() }
+});
+
+/* ---------- pop-out panels ---------- */
+test('popout', 'a panel pops out into its own window, keeps working, and docks back', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => speedBtn(20));
+    const [pop] = await Promise.all([s.page.waitForEvent('popup'), ev(s.page, () => document.querySelector('#pScan .popB').click())]);
+    await pop.waitForTimeout(1200);
+    const r = await pop.evaluate(() => ({ title: document.title, rows: document.querySelectorAll('#pScan tr[data-s]').length }));
+    assert(/Scanners/.test(r.title) && r.rows > 0, 'popped-out scanner not working: ' + JSON.stringify(r));
+    assert(await ev(s.page, () => !document.getElementById('pScan') && document.getElementById('main').classList.contains('pop-pScan')), 'panel still in the main window');
+    await pop.close(); await s.page.waitForTimeout(500);
+    assert(await ev(s.page, () => !!document.querySelector('#main #pScan') && !document.getElementById('main').classList.contains('pop-pScan')), 'panel did not dock back');
+    assert(!s.errors.length, s.errors.join('\n'));
   } finally { await s.browser.close() }
 });
 
