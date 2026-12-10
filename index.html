@@ -510,18 +510,9 @@ let TZD=0;
 const ft0=t=>{t=tod(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
 const ft=t=>{t=tod(t+TZD);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
 const OPEN=34200, CLOSE=57600, PRE=25200, START=34920;
-// ---- data/storage.js: Browser storage, saved-data version and migrations, API-key filter
-const store={get(k,d){try{const v=localStorage.getItem('gs_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('gs_'+k,JSON.stringify(v))}catch(e){}}};
-/* Saved-data version and migrations. Each step upgrades browser storage by one version and runs once,
-   oldest first, before anything reads it. Steps never touch API keys. Version 1 is the v12 layout. */
-const SCHEMA=1,MIGRATIONS=[];
-const isSecretKey=k=>/key|secret|tok|^(gs_)?asec$/i.test(k);
-function migrate(){let v=store.get('schema',null);if(v==null)v=1;
-  for(const m of MIGRATIONS){if(m.to<=v)continue;try{m.run();v=m.to;store.set('schema',v)}catch(e){console.warn('Gapscope: saved-data upgrade to version '+m.to+' stopped',e);break}}
-  if(store.get('schema',null)==null)store.set('schema',Math.max(v,SCHEMA))}
-migrate();
-const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-
+</script>
+<script src="data/storage.js"></script>
+<script>
 // ---- components/app-state.js: App state, app setting defaults, pop-up messages, redraw flags, selecting a stock
 let S=[], t=PRE, speed=5, sel, ind, alerts=[], sound=false, actx=null, MODE='sim', replayDate='';
 /* ---------- app settings values ---------- */
@@ -535,59 +526,9 @@ let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add
 const dirty={chart:true,scan:true,alerts:true,tape:true};
 function select(sym){sel=sym;if(MODE==='live'){const ls=liveStock(sym);if(!ls.bars.length)loadLive(sym);if(charts.some(c=>!c.root.hidden&&isSecTf(c.tf)))seedSec(sym);resub()}if(MODE!=='sim'){fetchProfile(sym).then(()=>fetchFloat(sym));fetchNews(sym)}infoAt=0;store.set('sym',sym);charts.forEach(c=>c.view.off=0);dirty.chart=dirty.scan=dirty.tape=true;}
 
-// ---- data/demo-market.js: Demo Data: made-up companies and their price history
-
-/* Made-up companies. [symbol, name, prior close, float M, avg daily vol M, catalyst headline or '', catalyst kind] */
-const DEFS=[
-['ZPHR','Zephyra Therapeutics',3.12,4.1,1.8,'Zephyra receives FDA Fast Track designation for ZT-401 in rare liver disease'],
-['QRKX','Quarkline Quantum',6.48,8.6,3.2,'Quarkline signs multi-year supply deal with a top-five cloud provider'],
-['NVYQ','Novyq Robotics',2.21,12.4,4.1,'Novyq Robotics wins $48M warehouse automation contract'],
-['TRVQ','Travique Holdings',11.30,18.2,2.2,''],
-['HLXZ','Helixzen Bio',4.87,2.9,1.1,'Helixzen Phase 2 trial meets primary endpoint, shares halted pending news'],
-['MPRZ','Mapraz Energy',8.05,31.0,5.5,''],
-['KYQN','Kyquen Pharma',1.64,6.8,6.2,'Kyquen announces positive topline data in Phase 1b oncology study'],
-['VXLT','Voxalt Semiconductor',17.42,44.0,3.9,''],
-['ORBQ','Orbiq Space Systems',5.33,9.7,2.8,'Orbiq selected for NASA small-launch demonstration program'],
-['DRZN','Drezan Mobility',2.95,15.5,3.6,''],
-['PLQX','Plaquex Medical',7.71,5.2,0.9,'Plaquex receives CE Mark for its cardiac imaging system'],
-['CYRQ','Cyriq AI',3.48,7.3,2.4,'Cyriq AI launches enterprise agent platform, partners with major retailer'],
-['FNXQ','Fenyx Fintech',12.66,22.1,1.7,''],
-['BQTR','Biquatra Labs',0.86,38.0,9.5,''],
-['JOLZ','Jolzen Foods',4.12,11.0,1.3,''],
-['WAVQ','Waveq Networks',9.24,6.1,1.9,'Waveq Networks receives buyout offer at $14.00 per share'],
-['SKYQ','Skyquell Drones',2.58,3.4,2.6,'Skyquell awarded defense drone contract worth up to $30M'],
-['AXZN','Axzen Materials',14.90,27.0,1.4,''],
-['LMRQ','Lumerq Solar',3.77,19.4,3.3,''],
-['XTRQ','Xtraq Gaming',6.02,13.8,1.6,''],
-['RHZO','Rhizo Genomics',1.95,4.6,2.0,'Rhizo Genomics granted key patent for CRISPR delivery method'],
-['GRQN','Greqon Mining',5.61,24.0,2.7,''],
-['OPZX','Opzix Optics',8.88,9.1,1.2,''],
-['TMZQ','Tamzeq Biotech',2.37,5.9,2.9,'Tamzeq enters licensing deal worth up to $210M with large pharma partner']];
-
-
-
-
-function mkStock(d){
-  const [sym,name,prev,float,avg,head]=d;
-  const cat=!!head;
-  const s={sym,name,prev,float,avg,head,cat,px:prev,bars:[],prints:[],vol:0,pv:0,hi:0,lo:1e9,open:null,
-    mu:0,sig:(cat?0.0011:0.00035)*(0.7+rnd()*0.6),act:1,boost:0,boostT:0,newsT:0,newsDone:false,halt:0,hodAt:0,lastAlert:-999,book:null,daily:[]};
-  if(cat){
-    const early=rnd()<0.55;
-    s.newsT=early?PRE-3600:PRE+1800+Math.floor(rnd()*(OPEN+5400-PRE-1800));
-    if(early){s.px=rt(prev*(1+0.15+rnd()*0.6));s.act=8+rnd()*8;s.newsDone=true;s.mu=s.sig*0.05}
-  }else s.px=rt(prev*(1+gauss()*0.03));
-  let p=prev*(0.6+rnd()*0.9);const days=[];
-  for(let i=0;i<160;i++){const o=p;const c=o*Math.exp(gauss()*0.05+(Math.log(prev)-Math.log(o))*0.03*(i/160));days.push({t:i,o,h:Math.max(o,c)*(1+rnd()*0.04),l:Math.min(o,c)*(1-rnd()*0.04),c,v:avg*1e6*(0.4+rnd()*1.2)});p=c}
-  const k=prev/days[days.length-1].c;days.forEach(b=>{b.o*=k;b.h*=k;b.l*=k;b.c*=k});
-  s.daily=days;
-  s.bars=simHistory(days,3);
-  return s;
-}
-function simHistory(days,K){const out=[];for(let k=K;k>=1;k--){const d=days[days.length-k];if(!d)continue;const n=540,w=[0];for(let i=1;i<=n;i++)w.push(w[i-1]+gauss());const br=w.map((v,i)=>v-w[n]*i/n),mx=Math.max(...br.map(Math.abs))||1;
-  const path=br.map((v,i)=>d.o+(d.c-d.o)*i/n+v/mx*(d.h-d.l)*0.35);let pv=0,vv=0;
-  for(let i=0;i<n;i++){const o=path[i],c=path[i+1],tt=PRE+i*60;const h=Math.min(d.h,Math.max(o,c)*(1+rnd()*0.004)),l=Math.max(d.l,Math.min(o,c)*(1-rnd()*0.004));const v=Math.round(d.v/n*(tt>=OPEN&&tt<OPEN+1800?3:tt<OPEN?0.4:1)*(0.3+rnd()*1.4)/100)*100;pv+=(h+l+c)/3*v;vv+=v;
-    out.push({t:tt-k*86400,o:rt(Math.min(h,Math.max(l,o))),h:rt(h),l:rt(l),c:rt(Math.min(h,Math.max(l,c))),v,vw:pv/Math.max(1,vv)})}}return out}
+</script>
+<script src="data/demo-market.js"></script>
+<script>
 // ---- components/stock-helpers.js: Small calculations shared by every data mode: change, relative volume, price minutes ago, find a stock
 function expFrac(tt){return tt<OPEN?0.08*Math.max(0,(tt-14400))/(OPEN-14400):0.08+0.92*Math.min(1,(tt-OPEN)/(CLOSE-OPEN))}
 const rvol=s=>s.avg?s.vol/Math.max(1,s.avg*1e6*expFrac(t)):0;
@@ -595,53 +536,9 @@ const chg=s=>s.prev?s.px/s.prev-1:0;
 const ago=(s,m)=>{if(s.live&&!s.bars.length){const h=s.hist.find(x=>x[0]>=t-m*60);return h?h[1]:s.px}const b=s.bars;return b.length>m?b[b.length-1-m].c:(b[0]?b[0].o:s.px)};
 const bySym=k=>S.find(s=>s.sym===k);
 
-// ---- data/price-ticks.js: Price, volume and time and sales bookkeeping for Demo Data and Replay, bid and ask
-/* shared bookkeeping for a new price and volume (simulated and replay) */
-function book(s,np,v,dir){
-  const q=quoteOf(np);
-  if(v>0){
-    const up=dir>0||(dir===0&&rnd()<0.5);const nP=1+Math.floor(rnd()*3);let left=v;
-    for(let i=0;i<nP&&left>0;i++){const sz=i===nP-1?left:Math.max(100,Math.round(left*rnd()/100)*100);left-=sz;const at=rnd()<0.85?(up?q.ask:q.bid):rt(np);s.prints.push([t,at,sz,at>=q.ask?1:at<=q.bid?-1:0])}
-    if(s.prints.length>160)s.prints.splice(0,s.prints.length-120);
-  }
-  s.px=np;s.vol+=v;s.pv+=np*v;
-  if(t>=OPEN&&s.open==null)s.open=np;
-  const m=Math.floor(t/60)*60;let b=s.bars[s.bars.length-1];
-  if(!b||b.t!==m){b={t:m,o:np,h:np,l:np,c:np,v:0};s.bars.push(b)}
-  b.h=Math.max(b.h,np);b.l=Math.min(b.l,np);b.c=np;b.v+=v;b.vw=s.pv/Math.max(1,s.vol);
-  pushS(s,t,np,v);
-  if(np>s.hi){s.hi=np;if(chg(s)>0.1&&t-s.hodAt>45){s.hodAt=t;if(np>=2&&np<=20)hodHit(s)}}
-  if(np<s.lo)s.lo=np;
-}
-function pushS(s,tt,np,v){if(!s.b5)s.b5=[];const k=tt-tt%5,a=s.b5;let b=a[a.length-1];if(b&&k<b.t)return;
-  if(!b||b.t!==k){b={t:k,o:np,h:np,l:np,c:np,v:0};a.push(b);if(a.length>8000)a.splice(0,1500)}b.h=Math.max(b.h,np);b.l=Math.min(b.l,np);b.c=np;b.v+=v;b.vw=s.pv/Math.max(1,s.vol)}
-function step(s){
-  if(s.replay)return stepReplay(s);
-  if(s.halt){if(t<s.halt)return;s.halt=0;addAlert(s,'resumed trading');s.act*=1.6}
-  if(rnd()<1/150)s.mu=gauss()*s.sig*0.12+(s.cat&&chg(s)>0.1?s.sig*0.02:0);
-  s.act=1+(s.act-1)*0.9993;
-  if(s.cat&&!s.newsDone&&t>=s.newsT){s.newsDone=true;s.boost=0.12+rnd()*0.45;s.boostT=90;s.act=10+rnd()*12;addAlert(s,'news: '+s.head,'news')}
-  let r=s.mu+s.sig*Math.sqrt(s.act)*gauss()*(t<OPEN?0.7:1);
-  if(s.boostT>0){r+=Math.log(1+s.boost)/90;s.boostT--}
-  if(s.px<0.5)r+=0.0004;
-  const np=Math.max(tick(s.px),rt(s.px*Math.exp(r)));
-  if(t>=OPEN&&s.bars.length>5){const ref=ago(s,5);if(Math.abs(np/ref-1)>0.1){s.halt=t+300;s.px=np;s.wasHalted=true;s.haltN=(s.haltN||0)+1;addAlert(s,'halted (volatility pause)','halt');s.mu*=0.3;return}}
-  const base=s.avg*1e6/23400*(t<OPEN?0.3:1);
-  const v=Math.round(base*s.act*(0.3+rnd()*1.4)*(1+Math.min(8,Math.abs(r)/s.sig*0.6))/100)*100;
-  book(s,np,v,Math.sign(np-s.px));
-}
-function stepReplay(s){
-  if(s.cat&&!s.newsDone&&t>=s.newsT){s.newsDone=true;addAlert(s,'news: '+s.head,'news')}
-  while(s.ri<s.rb.length&&s.rb[s.ri].t+60<=t)s.ri++;
-  const M=s.rb[s.ri];if(!M||M.t>t)return;
-  const k=t-M.t,pts=M.c>=M.o?[M.o,M.l,M.h,M.c]:[M.o,M.h,M.l,M.c],seg=Math.min(3,k/59*3),i=Math.min(2,Math.floor(seg));
-  const np=rt(pts[i]+(pts[i+1]-pts[i])*(seg-i));
-  const v=Math.max(0,Math.round(M.v/60*(0.5+rnd())/ (M.v>6000?100:1))*(M.v>6000?100:1));
-  book(s,np,v,Math.sign(np-s.px));
-}
-function quoteOf(p){const tk=tick(p);const k=Math.max(1,Math.ceil(p*0.0005/tk));return{bid:rt(p-tk*k*(0.5+rnd()*0.3)),ask:rt(p+tk*k*(0.5+rnd()*0.3))}}
-const quote=s=>{if(s.live){const q=s.lq;if(q&&q.bp>0&&q.ap>0)return{bid:q.bp,ask:q.ap};const tk=tick(s.px||1);return{bid:rt(s.px-tk),ask:rt(s.px+tk)}}if(!s.q||s.qt!==t){s.q=quoteOf(s.px);s.qt=t}return s.q};
-
+</script>
+<script src="data/price-ticks.js"></script>
+<script>
 // ---- components/alerts.js: Alerts list, alert sounds, notifications and custom alerts
 /* ---------- alerts ---------- */
 let hodRows=[],booting=true;
@@ -1518,39 +1415,10 @@ $('#uxBody').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#uxFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)importAll(f);e.target.value=''});
 $('#uxD').addEventListener('keydown',e=>{if(e.key!=='Escape')e.stopPropagation()});
 $('#setBtn').addEventListener('click',()=>openUX());
-// ---- data/old-trading-data.js: Old paper-trading data: find it, export a checked copy, clear it after confirmation
-/* ---------- old paper-trading data (removed in v13) ----------
-   Finds what v12 paper trading left in browser storage, offers a checked download,
-   and clears it only when the person confirms. API keys are never read or removed. */
-const OLD_KEYS=['journal','liveAcct','qty','off','tStop','tStopC','tTgt','tRisk','tSize'];
-const OLD_UX=['chips','qStep','defQty','defType','halfPct','confirmOver','flatType','bHalf','bFlat','bBe','bCancel','tBr','tPlan','tOff','tHk','qbar','startEq','lev','fee','maxLoss','maxTrades','maxPos','maxOrder','l2','l2Rows','l2MM','l2Lots','l2Heat','l2Big','hStats'];
-const OLD_HK=['buy','sell','half','flat','cancel','be','qup','qdn'];
-function oldData(){const o={keys:{},ux:{},hk:{}};
-  OLD_KEYS.forEach(k=>{const v=localStorage.getItem('gs_'+k);if(v!=null&&!isSecretKey('gs_'+k))o.keys['gs_'+k]=v});
-  const u=store.get('ux',{})||{};OLD_UX.forEach(k=>{if(k in u)o.ux[k]=u[k]});
-  const h=store.get('hk',{})||{};OLD_HK.forEach(k=>{if(k in h)o.hk[k]=h[k]});
-  o.n=Object.keys(o.keys).length+Object.keys(o.ux).length+Object.keys(o.hk).length;return o}
-function oldSummary(o){let j=[],la=null;try{j=JSON.parse(o.keys.gs_journal||'[]')||[]}catch(e){}try{la=JSON.parse(o.keys.gs_liveAcct||'null')}catch(e){}
-  return{trades:Array.isArray(j)?j.length:0,orders:la&&Array.isArray(la.orders)?la.orders.length:0,fills:la&&Array.isArray(la.fills)?la.fills.length:0,settings:Object.keys(o.ux).length+Object.keys(o.hk).length+Object.keys(o.keys).filter(k=>!/journal|liveAcct/.test(k)).length}}
-function oldText(m){return`${m.trades} journal trade${m.trades===1?'':'s'}, ${m.orders} saved live-mode order${m.orders===1?'':'s'}, ${m.fills} fill${m.fills===1?'':'s'} and ${m.settings} trading setting${m.settings===1?'':'s'}`}
-// builds the export and checks it holds exactly what is stored, with no API keys
-function oldExport(){const o=oldData(),file=JSON.stringify({app:'Gapscope',kind:'paper-trading-export',from:'v12',at:new Date().toISOString(),data:o.keys,ux:o.ux,hotkeys:o.hk},null,1);
-  const back=JSON.parse(file),ok=Object.keys(o.keys).every(k=>back.data[k]===o.keys[k])&&Object.keys(back.data).length===Object.keys(o.keys).length&&JSON.stringify(back.ux)===JSON.stringify(o.ux)&&JSON.stringify(back.hotkeys)===JSON.stringify(o.hk)&&!Object.keys(back.data).some(isSecretKey);
-  return{file,ok,sum:oldSummary(o)}}
-function openOld(){const o=oldData();if(!o.n){toast('No old paper-trading data on this device');return}
-  $('#oldSum').innerHTML=`<p>Found ${oldText(oldSummary(o))}.</p>`;$('#oldClr').disabled=true;delete $('#oldClr').dataset.sure;$('#oldClr').textContent='Clear old trading data';$('#oldMsg').textContent='';showDlg('oldD',true)}
-function clearOld(){const o=oldData();Object.keys(o.keys).forEach(k=>{if(!isSecretKey(k))localStorage.removeItem(k)});
-  const u=store.get('ux',{})||{};OLD_UX.forEach(k=>delete u[k]);store.set('ux',u);const h=store.get('hk',{})||{};OLD_HK.forEach(k=>delete h[k]);store.set('hk',h);store.set('oldSeen',true);return oldData().n===0}
-$('#oldExp').addEventListener('click',()=>{const x=oldExport();if(!x.ok){$('#oldMsg').textContent='The copy did not match what is stored, so nothing was downloaded. Your data is unchanged.';return}
-  const u=URL.createObjectURL(new Blob([x.file],{type:'application/json'})),el=document.createElement('a');el.href=u;el.download='gapscope-paper-trading-'+localDate()+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
-  $('#oldMsg').textContent='Downloaded and checked: '+oldText(x.sum)+'. Open the file to make sure you have it, then you can clear the data here.';$('#oldClr').disabled=false});
-$('#oldClr').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure='1';b.textContent='Click again to clear for good';return}
-  const done=clearOld();showDlg('oldD',false);toast(done?'Old paper-trading data cleared. API keys and other settings were kept.':'Some old data could not be cleared')});
-$('#oldD').addEventListener('click',e=>{if(e.target===e.currentTarget||e.target.closest('[data-close]'))store.set('oldSeen',localDate())});
-// ---- data/backup.js: Settings backup: export and import (API keys are never included)
-function exportAll(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('gs_'))continue;if(isSecretKey(k))continue;o[k]=localStorage.getItem(k)}
-  const blob=new Blob([JSON.stringify({app:'Gapscope',v:2,schema:store.get('schema',SCHEMA),at:new Date().toISOString(),data:o},null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download='gapscope-settings-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Settings file downloaded')}
-function importAll(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||j.app!=='Gapscope'||!j.data)throw 0;let n=0;if((+j.schema||1)>SCHEMA){toast('This settings file is from a newer Gapscope. Reload the app to update it first.');return}Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('gs_')&&k!=='gs_schema'&&!isSecretKey(k)&&typeof v==='string'){localStorage.setItem(k,v);n++}});store.set('schema',+j.schema||1);toast('Loaded '+n+' settings. Reloading…');setTimeout(()=>location.reload(),900)}catch(e){toast('That file is not a Gapscope settings file')}};r.readAsText(file)}
+</script>
+<script src="data/old-trading-data.js"></script>
+<script src="data/backup.js"></script>
+<script>
 // ---- pages/indicators-dialog.js: Indicators list and per-indicator settings dialog
 const IND_DEF=[['vwap','VWAP','Volume weighted average price, resets each day'],['e9','EMA 9','Fast exponential moving average'],['e20','EMA 20','Exponential moving average'],['e200','EMA 200','Long term trend average'],['bb','Bollinger Bands','20 period average with 2 standard deviation bands'],['vol','Volume','Volume bars under the chart'],['macd','MACD','12, 26, 9 momentum in its own pane'],['rsi','RSI','14 period relative strength in its own pane']];
 function renderIndList(){const box=$('#iList');if(!box||$('#iD').hidden)return;const f=$('#iQ').value.trim().toLowerCase(),ok=t=>!f||t.toLowerCase().includes(f);
@@ -1703,41 +1571,10 @@ function newDay(){
 }
 function speedBtn(v){speed=v;$$('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===v))}
 
-// ---- data/alpaca-api.js: Alpaca requests, market clock and connection status
-/* ---------- Alpaca live data ---------- */
-const live={key:store.get('akey',''),secret:store.get('asec',''),feed:store.get('afeed','iex'),ws:null,authed:false,subs:new Set(),timers:[],stop:false};
-const etFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-function et(ms){const o={};etFmt.formatToParts(new Date(ms)).forEach(p=>o[p.type]=p.value);return{d:o.year+'-'+o.month+'-'+o.day,s:(+o.hour%24)*3600+(+o.minute)*60+(+o.second)}}
-const pms=x=>Date.parse(String(x).replace(/(\.\d{3})\d+/,'$1'));
-function setStatus(m,bad){const b=$('#dsrc');b.textContent=m;b.classList.toggle('bad',!!bad)}
-async function api(path,host){
-  const r=await fetch((host||'https://data.alpaca.markets')+path,{headers:{'APCA-API-KEY-ID':live.key,'APCA-API-SECRET-KEY':live.secret}});
-  if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error('Alpaca '+r.status+(m?': '+m:''))}
-  return r.json();
-}
-const fltCache=store.get('flt',{});
-// ---- data/company-info.js: Company profile, headlines and float from Finnhub and Alpha Vantage (made up in Demo Data)
-/* ---------- stock quote panel: company profile and headlines ---------- */
-const profCache=store.get('prof',{}),newsCache={};let infoSym=null,infoAt=0;
-const SECT=[[/Therap|Bio|Pharm|Genom|Medic|Health|Cell|Thera/i,'Healthcare','Biotechnology'],[/Quantum|Robot|Tech|Data|Cyber|Semi|Micro|Soft|Cloud|AI\b|Systems|Network/i,'Technology','Software and hardware'],[/Energy|Solar|Oil|Power|Fuel|Lithium|Battery/i,'Energy','Alternative energy'],[/Air|Aero|Space|Drone|Defen/i,'Industrials','Aerospace and defense'],[/Bank|Capital|Financ|Holdings|Pay/i,'Financials','Diversified financials'],[/Food|Bever|Brand|Retail|Apparel|Motor|Auto/i,'Consumer','Consumer goods']];
-function simProfile(s){const m=SECT.find(x=>x[0].test(s.name))||[0,'Industrials','Diversified'];return{name:s.name,exchange:'NASDAQ',sector:m[1],industry:m[2],desc:s.name+' is a made-up '+m[2].toLowerCase()+' company in Gapscope\'s Demo Data. Its news, float and prices are made up.',sharesOut:s.float?s.float*1.35e6:null,mcap:s.float?s.float*1.35e6*s.px:null,sim:true}}
-async function fetchProfile(sym){const s=bySym(sym);if(!s||MODE==='sim')return;const c=profCache[sym];if(c&&Date.now()-c.at<7*864e5)return;
-  const fh=store.get('fhkey',''),av=store.get('avkey','');let p=c?{...c}:{};
-  try{if(fh){const r=await fetch('https://finnhub.io/api/v1/stock/profile2?symbol='+encodeURIComponent(sym)+'&token='+encodeURIComponent(fh));if(r.ok){const j=await r.json();if(j&&j.name)Object.assign(p,{name:j.name,exchange:j.exchange,industry:j.finnhubIndustry,sector:j.finnhubIndustry,sharesOut:j.shareOutstanding?j.shareOutstanding*1e6:null,mcap:j.marketCapitalization?j.marketCapitalization*1e6:null,web:j.weburl,logo:j.logo,ipo:j.ipo,country:j.country})}else if(r.status===401||r.status===403)toast('Finnhub key was not accepted')}}catch(e){toast('Finnhub could not be reached from this page')}
-  try{if(av&&!avBusy){avBusy=true;const r=await fetch('https://www.alphavantage.co/query?function=OVERVIEW&symbol='+encodeURIComponent(sym)+'&apikey='+encodeURIComponent(av));const j=await r.json();avBusy=false;
-    if(j&&j.Symbol){Object.assign(p,{name:j.Name||p.name,exchange:j.Exchange||p.exchange,sector:j.Sector||p.sector,industry:j.Industry||p.industry,desc:j.Description,sharesOut:+j.SharesOutstanding||p.sharesOut,mcap:+j.MarketCapitalization||p.mcap,hi52:+j['52WeekHigh']||null,lo52:+j['52WeekLow']||null,insiders:+j.PercentInsiders||null,inst:+j.PercentInstitutions||null});
-      const f=parseFloat(j.SharesFloat);if(f>0){s.float=f/1e6;fltCache[sym]=[s.float,Date.now()];store.set('flt',fltCache);dirty.scan=true}}else if(j&&(j.Note||j.Information))toast('Alpha Vantage: daily limit reached or key not valid')}}catch(e){avBusy=false}
-  try{if(fh){const d0=new Date(),d1=new Date(Date.now()+90*864e5),f=x=>x.toISOString().slice(0,10);const r=await fetch(`https://finnhub.io/api/v1/calendar/earnings?from=${f(d0)}&to=${f(d1)}&symbol=${encodeURIComponent(sym)}&token=${encodeURIComponent(fh)}`);if(r.ok){const j=await r.json();const e=(j.earningsCalendar||[]).sort((x,y)=>x.date<y.date?-1:1)[0];p.earn=e?{date:e.date,hour:e.hour,eps:e.epsEstimate}:null}}}catch(e){}
-  if(Object.keys(p).length){p.at=Date.now();profCache[sym]=p;store.set('prof',profCache);if(sym===sel)infoAt=0}}
-async function fetchNews(sym){if(MODE==='sim')return;const c=newsCache[sym];if(c&&Date.now()-c.at<120000)return;newsCache[sym]={at:Date.now(),list:c?c.list:[]};let list=[];
-  try{if(live.key){const r=await api('/v1beta1/news?limit=20&sort=desc&symbols='+encodeURIComponent(sym));list=(r.news||[]).map(n=>({h:n.headline,src:n.source||'',at:Date.parse(n.created_at),url:n.url,sum:n.summary,img:((n.images||[]).find(x=>x.size==='thumb')||(n.images||[])[0]||{}).url||''}))}}catch(e){}
-  try{const fh=store.get('fhkey','');if(fh&&list.length<5){const to=new Date(),fr=new Date(Date.now()-14*864e5),d=x=>x.toISOString().slice(0,10);const r=await fetch(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(sym)}&from=${d(fr)}&to=${d(to)}&token=${encodeURIComponent(fh)}`);if(r.ok){const j=await r.json();(j||[]).slice(0,20).forEach(n=>list.push({h:n.headline,src:n.source,at:n.datetime*1000,url:n.url,sum:n.summary,img:n.image||''}))}}}catch(e){}
-  list.sort((x,y)=>y.at-x.at);newsCache[sym]={at:Date.now(),list};if(sym===sel)infoAt=0}
-function cachedFloat(sym){const c=fltCache[sym];return c&&Date.now()-c[1]<30*864e5?c[0]:null}
-let avBusy=false;
-async function fetchFloat(sym){const key=store.get('avkey','');const s=bySym(sym);if(!s||s.float!=null)return;const c=cachedFloat(sym);if(c!=null){s.float=c;return}if(!key||avBusy)return;
-  avBusy=true;try{const r=await fetch('https://www.alphavantage.co/query?function=OVERVIEW&symbol='+encodeURIComponent(sym)+'&apikey='+encodeURIComponent(key));const j=await r.json();const f=parseFloat(j.SharesFloat);
-    if(f>0){s.float=f/1e6;fltCache[sym]=[s.float,Date.now()];store.set('flt',fltCache);dirty.scan=dirty.chart=true}else if(j.Note||j.Information)toast('Alpha Vantage: daily limit reached or key not valid')}catch(e){}avBusy=false}
+</script>
+<script src="data/alpaca-api.js"></script>
+<script src="data/company-info.js"></script>
+<script>
 // ---- pages/quote-panel.js: Stock quote panel
 const ago2=ms=>{const m=Math.round((Date.now()-ms)/60000);return m<1?'just now':m<60?m+'m ago':m<1440?Math.round(m/60)+'h ago':Math.round(m/1440)+'d ago'};
 const fbig=v=>v==null||!v?'—':'$'+fv(v);
@@ -1785,146 +1622,10 @@ function renderInfo(){const box=$('#info');if(!box||!sel)return;const s=bySym(se
   $('#iGrid').innerHTML=[['Bid × Ask',fp(q.bid)+' × '+fp(q.ask)],['Prev close',fp(s.prev)],['VWAP',fp(s.vol?s.pv/s.vol:null)],['$ Volume','$'+fv(s.pv||0)],['Gap',fpc((s.open??s.px)/(s.prev||s.px)-1)],['Shares out',p.sharesOut?fv(p.sharesOut):'—'],['Market cap',fbig(p.mcap)],['52-wk range',p.hi52?fp(p.lo52)+' – '+fp(p.hi52):'—']].map(x=>`<div><small class="mu">${x[0]}</small><b class="n">${x[1]}</b></div>`).join('');
   $('#infoT').textContent='Stock quote · '+s.sym}
 function pillarsHtml(s){const pl=pillars(s),lab=['$2–$20','Up 10%+','RVol 5x+','News','Float <10M'];return pl.map((v,i)=>`<span class="${v?'ok':''}">${v?'✓ ':''}${lab[i]}</span>`).join('')}
-// ---- data/alpaca-live.js: Live data: polling, websocket, live stocks
-function liveStock(sym){let s=bySym(sym);if(s)return s;s={sym,name:sym,prev:0,float:cachedFloat(sym),avg:0,head:'',cat:false,newsDone:false,newsT:0,px:0,bars:[],prints:[],vol:0,pv:0,hi:0,lo:1e9,open:null,halt:0,hodAt:0,lastAlert:-999,daily:[],hist:[],live:true,lq:null};S.push(s);return s}
-function applySnap(s,sn){
-  const lt=sn.latestTrade,db=sn.dailyBar,pd=sn.prevDailyBar,q=sn.latestQuote;
-  if(pd&&pd.c){s.prev=pd.c;s.avg=(pd.v||0)/1e6}
-  if(q&&q.bp&&q.ap&&!live.subs.has(s.sym))s.lq={bp:q.bp,ap:q.ap,bs:q.bs,as:q.as};
-  if(lt&&lt.p&&!live.subs.has(s.sym))s.px=lt.p;
-  if(db){const oldHi=s.hi;s.open=db.o;s.vol=Math.max(db.v||0,live.subs.has(s.sym)?s.vol:0);s.lo=Math.min(s.lo,db.l);
-    if(db.h>s.hi){s.hi=db.h;if(s.seen&&oldHi&&s.prev&&s.hi/s.prev-1>=0.1&&t-s.hodAt>45){s.hodAt=t;hodHit(s)}}}
-  if(!s.prev&&db)s.prev=db.o;
-  if(s.px){s.hist.push([t,s.px]);if(s.hist.length>80)s.hist.shift()}
-  s.seen=true;
-}
-const WATCH=['SPY','QQQ','TSLA','NVDA','AMD','AAPL','PLTR','SOFI','MARA','RIOT','RIVN','LCID','NIO','F','INTC','SNAP','HOOD','GME','AMC','SMCI'];
-function liveErr(e,where){const m=e instanceof TypeError?'Could not reach Alpaca (network blocked or offline)':e.message;if(live.lastErr!==m){live.lastErr=m;alerts.unshift({t,sym:'',msg:where+': '+m,kind:'halt'});dirty.alerts=true}return m}
-async function pollScan(){
-  const syms=new Set();let scanOk=false;
-  try{const mv=await api('/v1beta1/screener/stocks/movers?top=50');(mv.gainers||[]).forEach(x=>syms.add(x.symbol));(mv.losers||[]).slice(0,10).forEach(x=>syms.add(x.symbol));scanOk=true}catch(e){liveErr(e,'Top movers')}
-  try{const ma=await api('/v1beta1/screener/stocks/most-actives?by=volume&top=50');(ma.most_actives||[]).forEach(x=>syms.add(x.symbol));scanOk=true}catch(e){liveErr(e,'Most active')}
-  if(!scanOk)WATCH.forEach(x=>syms.add(x));
-  (store.get('watch',[])||[]).forEach(x=>syms.add(x));
-  if(sel)syms.add(sel);
-  const list=[...syms].filter(x=>/^[A-Z.]{1,6}$/.test(x));
-  try{
-    for(let i=0;i<list.length;i+=60){const r=await api('/v2/stocks/snapshots?feed='+live.feed+'&symbols='+list.slice(i,i+60).join(','));const sn=r.snapshots||r;for(const k in sn){if(sn[k]&&typeof sn[k]==='object')applySnap(liveStock(k),sn[k])}}
-    if(booting)S.filter(x=>chg(x)>=0.1&&x.px>=2&&x.px<=20).sort((a,b)=>chg(b)-chg(a)).forEach(x=>hodRows.push({t,sym:x.sym,px:x.hi||x.px,vol:x.vol,fl:x.float,rv:rvol(x),ch:chg(x)}));
-    booting=false;live.ok=true;
-    if(!live.authed)setStatus(scanOk?'Alpaca connected':'Alpaca connected · watchlist only',!scanOk);
-    if(!sel){const best=S.filter(s=>s.px>=2&&s.px<=20&&s.prev).sort((a,b)=>chg(b)-chg(a))[0]||S[0];if(best)select(best.sym)}
-    dirty.scan=true;
-  }catch(e){live.ok=false;setStatus(liveErr(e,'Quotes'),true)}
-}
-async function pollNews(){
-  try{const syms=S.map(s=>s.sym).slice(0,100).join(',');if(!syms)return;
-    const r=await api('/v1beta1/news?limit=50&sort=desc&symbols='+syms);const today=et(Date.now()).d;
-    (r.news||[]).forEach(n=>{const e=et(pms(n.created_at));if(e.d!==today)return;(n.symbols||[]).forEach(k=>{const s=bySym(k);if(s&&(!s.cat||e.s>s.newsT)){const fresh=!s.cat;s.cat=s.newsDone=true;s.head=n.headline;s.newsT=e.s;if(fresh&&live.newsSeen)addAlert(s,'news: '+n.headline,'news')}})});
-    live.newsSeen=true;dirty.scan=dirty.chart=true;
-  }catch(e){}
-}
-async function seedSec(sym){const s=bySym(sym);if(!s||!s.live||s.secLoading)return;if(live.subs&&live.subs.has(sym)&&s.secAt&&Date.now()-s.secAt<36e5)return;s.secLoading=true;dirty.chart=true;
-  try{const now=Date.now(),e0=et(now),startMs=now-Math.min(90*60,Math.max(60,e0.s-14400))*1000;let tok='',trades=[],pages=0;
-    do{const r=await api(`/v2/stocks/${sym}/trades?feed=${live.feed}&limit=10000&start=${new Date(startMs).toISOString()}${tok?'&page_token='+tok:''}`);trades=trades.concat(r.trades||[]);tok=r.next_page_token||'';pages++}while(tok&&pages<4);
-    const today=e0.d,out=[],mv={};s.bars.forEach(b=>{if(b.t>=0)mv[b.t]=b.vw});
-    for(const x of trades){const e=et(pms(x.t));if(e.d!==today)continue;const k=e.s-e.s%5;let b=out[out.length-1];if(!b||b.t!==k){b={t:k,o:x.p,h:x.p,l:x.p,c:x.p,v:0};out.push(b)}b.h=Math.max(b.h,x.p);b.l=Math.min(b.l,x.p);b.c=x.p;b.v+=x.s;b.vw=mv[k-k%60]||b.vw||x.p}
-    const lastT=out.length?out[out.length-1].t:-1,keep=(s.b5||[]).filter(b=>b.t>lastT);s.b5=out.concat(keep);s.secAt=Date.now()}
-  catch(e){toast(e instanceof TypeError?'Live data blocked in this viewer':'Could not load recent trades: '+e.message)}
-  s.secLoading=false;dirty.chart=true}
-async function loadLive(sym){
-  const s=liveStock(sym);if(s.loading)return;s.loading=true;
-  try{
-    const r=await api('/v2/stocks/'+sym+'/bars?timeframe=1Min&limit=10000&sort=asc&feed='+live.feed+'&start='+new Date(Date.now()-8*864e5).toISOString());
-    const today=et(Date.now()).d,bars=(r.bars||[]).map(b=>({e:et(pms(b.t)),b}));
-    if(bars.length){let pv=0,v=0,cd='';const tb=[];
-      s.bars=bars.map(({e,b})=>{if(e.d!==cd){cd=e.d;pv=0;v=0}pv+=(b.vw||b.c)*b.v;v+=b.v;const k=Math.round((Date.parse(today)-Date.parse(e.d))/864e5);const o={t:e.s-e.s%60-k*86400,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,vw:pv/Math.max(1,v)};if(k===0)tb.push(o);return o});
-      if(tb.length){s.pv=pv;s.bvol=v;s.hi=Math.max(s.hi,...tb.map(b=>b.h));s.lo=Math.min(s.lo,...tb.map(b=>b.l))}const last=s.bars[s.bars.length-1];if(!s.px)s.px=last.c}
-    const d=await api('/v2/stocks/'+sym+'/bars?timeframe=1Day&limit=1000&sort=asc&feed='+live.feed+'&start='+new Date(Date.now()-420*864e5).toISOString());
-    s.daily=(d.bars||[]).map((b,i)=>({t:i,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v}));s.dailyLive=true;
-    if(s.name===sym){for(const h of ['https://paper-api.alpaca.markets','https://api.alpaca.markets']){try{const a=await api('/v2/assets/'+sym,h);if(a&&a.name){s.name=a.name;break}}catch(e){}}}
-  }catch(e){toast(e instanceof TypeError?'Live data blocked in this viewer':e.message)}
-  s.loading=false;dirty.chart=dirty.scan=true;
-}
-function onTrade(m){
-  const s=bySym(m.S);if(!s)return;const e=et(pms(m.t)),p=m.p,z=m.s||0,q=s.lq;
-  s.prints.push([e.s,p,z,q?(p>=q.ap?1:p<=q.bp?-1:0):0]);if(s.prints.length>200)s.prints.splice(0,80);
-  s.px=p;s.vol+=z;s.pv+=p*z;s.bvol=(s.bvol||0)+z;pushS(s,e.s,p,z);
-  const mn=e.s-e.s%60;let b=s.bars[s.bars.length-1];
-  if(!b||mn>b.t){b={t:mn,o:p,h:p,l:p,c:p,v:0};s.bars.push(b)}
-  if(mn===b.t){b.h=Math.max(b.h,p);b.l=Math.min(b.l,p);b.c=p;b.v+=z;b.vw=s.pv/Math.max(1,s.bvol)}
-  const oldHi=s.hi;if(p>s.hi){s.hi=p;if(oldHi&&s.prev&&p/s.prev-1>=0.1&&t-s.hodAt>45){s.hodAt=t;hodHit(s)}}
-  if(p<s.lo)s.lo=p;
-  if(s.sym===sel){dirty.chart=true;dirty.tape=true}
-}
-function onQuote(m){const s=bySym(m.S);if(!s||!m.bp||!m.ap)return;s.lq={bp:m.bp,ap:m.ap,bs:m.bs,as:m.as};if(s.sym===sel)dirty.tape=true}
-function onBar(m){const s=bySym(m.S);if(!s)return;const e=et(pms(m.t));const b=s.bars.find(x=>x.t===e.s-e.s%60);if(b){b.o=m.o;b.h=m.h;b.l=m.l;b.c=m.c;b.v=m.v}}
-function wsConnect(){
-  try{if(live.ws)live.ws.close()}catch(e){}
-  let ws;try{ws=new WebSocket('wss://stream.data.alpaca.markets/v2/'+live.feed)}catch(e){setStatus('Live data blocked here',true);return}
-  live.ws=ws;live.authed=false;live.subs=new Set();
-  ws.onopen=()=>ws.send(JSON.stringify({action:'auth',key:live.key,secret:live.secret}));
-  ws.onmessage=ev=>{let a;try{a=JSON.parse(ev.data)}catch(x){return}
-    for(const m of a){
-      if(m.T==='success'&&m.msg==='authenticated'){live.authed=true;setStatus('Alpaca live · '+live.feed.toUpperCase());resub()}
-      else if(m.T==='error'){setStatus(m.code==406?'Stream open on another device':'Stream error '+m.code,true);liveErr(new Error(m.code==406?'Alpaca allows one live stream per account. Close Gapscope on your other device, then reload.':m.code+' '+m.msg),'Live stream')}
-      else if(m.T==='t')onTrade(m);else if(m.T==='q')onQuote(m);else if(m.T==='b'||m.T==='u')onBar(m);
-    }};
-  ws.onclose=()=>{live.authed=false;if(ws!==live.ws)return;if(MODE==='live'&&!live.stop){setStatus('Reconnecting…',true);setTimeout(()=>{if(ws===live.ws)wsConnect()},4000)}};
-}
-function resub(){
-  if(!live.authed||!live.ws)return;
-  const want=new Set([sel].filter(Boolean));
-  const add=[...want].filter(x=>!live.subs.has(x)),rem=[...live.subs].filter(x=>!want.has(x));
-  if(rem.length)live.ws.send(JSON.stringify({action:'unsubscribe',trades:rem,quotes:rem,bars:rem}));
-  if(add.length)live.ws.send(JSON.stringify({action:'subscribe',trades:add,quotes:add,bars:add}));
-  live.subs=want;
-}
-function startLive(){
-  stopLive();MODE='live';live.stop=false;S=[];sel=null;hodRows=[];alerts=[];booting=true;t=et(Date.now()).s;
-  document.body.classList.add('live');$('#fnote').textContent='Live prices from Alpaca ('+live.feed.toUpperCase()+' feed). '+(live.feed==='iex'?'IEX is one exchange, so volume and rankings cover only part of the US market.':'');setStatus('Connecting to Alpaca…');
-  alerts.push({t,sym:'',msg:'Connected to Alpaca. Volume and quotes come from the '+live.feed.toUpperCase()+' feed.',kind:''});
-  pollScan().then(()=>{pollNews();if(live.ok)wsConnect()});
-  live.timers.push(setInterval(pollScan,15000),setInterval(pollNews,60000));
-  Object.keys(dirty).forEach(k=>dirty[k]=true);
-}
-function stopLive(){$('#fnote').textContent='Demo Data: tickers, companies, prices and news are made up.';live.stop=true;live.timers.forEach(clearInterval);live.timers=[];try{live.ws&&live.ws.close()}catch(e){}live.ws=null;document.body.classList.remove('live')}
-
-// ---- data/replay.js: Replay: loading and playing a past day from Alpaca bars
-/* ---------- historical replay ---------- */
-async function startReplay(cfg){
-  const syms=cfg.syms.join(','),d0=cfg.date;
-  const startISO=new Date(Date.parse(d0+'T08:00:00Z')-5*864e5).toISOString(),nx=new Date(Date.parse(d0+'T12:00:00Z')+864e5).toISOString().slice(0,10);
-  let endISO=nx+'T01:00:00Z';const lim=new Date(Date.now()-16*60e3).toISOString();if(endISO>lim)endISO=lim;
-  const getAll=async path=>{const out={};let tok='',n=0;do{const r=await api(path+(tok?'&page_token='+encodeURIComponent(tok):''));const b=r.bars||{};for(const k in b)(out[k]=out[k]||[]).push(...b[k]);tok=r.next_page_token;n++}while(tok&&n<30);return out};
-  let feed='sip',mins;
-  try{mins=await getAll(`/v2/stocks/bars?symbols=${syms}&timeframe=1Min&start=${startISO}&end=${endISO}&limit=10000&adjustment=split&feed=sip`)}
-  catch(e){feed='iex';mins=await getAll(`/v2/stocks/bars?symbols=${syms}&timeframe=1Min&start=${startISO}&end=${endISO}&limit=10000&adjustment=split&feed=iex`)}
-  const days=await getAll(`/v2/stocks/bars?symbols=${syms}&timeframe=1Day&start=${new Date(Date.parse(d0)-420*864e5).toISOString()}&end=${d0}T00:00:00Z&limit=10000&adjustment=split&feed=${feed}`);
-  let news=[];try{const r=await api(`/v1beta1/news?symbols=${syms}&start=${startISO}&end=${endISO}&limit=50&sort=asc`);news=r.news||[]}catch(e){}
-  stopLive();MODE='replay';replayDate=d0;S=[];sel=null;hodRows=[];alerts=[];booting=true;
-  for(const sym of cfg.syms){
-    const all=(mins[sym]||[]).map(b=>({e:et(pms(b.t)),b}));
-    const rb=all.filter(x=>x.e.d===d0).map(({e,b})=>({t:e.s-e.s%60,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v}));
-    if(!rb.length)continue;
-    let hpv=0,hv=0,hd='';const hist=all.filter(x=>x.e.d<d0).map(({e,b})=>{if(e.d!==hd){hd=e.d;hpv=0;hv=0}hpv+=(b.vw||b.c)*b.v;hv+=b.v;const k=Math.round((Date.parse(d0)-Date.parse(e.d))/864e5);return{t:e.s-e.s%60-k*86400,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,vw:hpv/Math.max(1,hv)}});
-    const dl=(days[sym]||[]).filter(b=>et(pms(b.t)).d<d0),pd=dl[dl.length-1];
-    S.push({sym,name:sym,prev:pd?pd.c:rb[0].o,avg:pd?pd.v/1e6:0,float:cachedFloat(sym),head:'',cat:false,newsDone:false,newsT:0,px:rb[0].o,bars:[],prints:[],vol:0,pv:0,hi:0,lo:1e9,open:null,halt:0,hodAt:0,lastAlert:-999,daily:dl.map((b,i)=>({t:i,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v})),rb,ri:0,replay:true,bars:hist});
-  }
-  if(!S.length)throw new Error('No minute bars found for those tickers on '+d0+'. Check the date is a trading day.');
-  news.forEach(n=>{const e=et(pms(n.created_at));if(e.d!==d0)return;(n.symbols||[]).forEach(k=>{const s=bySym(k);if(s&&!s.cat){s.cat=true;s.head=n.headline;s.newsT=e.s}})});
-  t=Math.min(...S.map(s=>s.rb[0].t))-1;
-  while(t<cfg.start){t++;S.forEach(step)}
-  booting=false;
-  S.filter(s=>chg(s)>=0.1&&s.px>=2&&s.px<=20).sort((a,b)=>chg(b)-chg(a)).forEach(s=>hodRows.push({t,sym:s.sym,px:s.hi,vol:s.vol,fl:s.float,rv:rvol(s),ch:chg(s)}));
-  alerts.push({t,sym:'',msg:`Replaying ${d0} with ${S.length} tickers (${feed.toUpperCase()} data). Press 5x or 20x to speed it up.`,kind:''});
-  const best=S.slice().sort((a,b)=>chg(b)-chg(a))[0];select(best.sym);
-  setStatus('Replay · '+d0);speedBtn(1);
-  $('#fnote').textContent='Replay of real 1-minute bars from '+d0+'. Trades between bars are estimated from the bars.';
-  Object.keys(dirty).forEach(k=>dirty[k]=true);
-}
-function lastWeekday(){const d=new Date();do{d.setDate(d.getDate()-1)}while(d.getDay()===0||d.getDay()===6);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-
+</script>
+<script src="data/alpaca-live.js"></script>
+<script src="data/replay.js"></script>
+<script>
 // ---- components/dialogs.js: Opening and closing dialogs
 /* ---------- dialogs ---------- */
 function showDlg(id,on){$('#'+id).hidden=!on}
