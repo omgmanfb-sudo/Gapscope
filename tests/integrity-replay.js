@@ -43,7 +43,7 @@ module.exports = (test, assert, dir) => {
       const r = await ev(s.page, () => { const x = bySym('TSTA'), m = recF(x, 'px'), a = freshOf(x, 'px').state;
         const rtWall = Math.abs(m.rt - Date.now()) < 120e3, ptDay = et(m.pt).d, notClock = m.rt !== replayMs(t);
         m.pt = replayMs(t - 600); const b = freshOf(x, 'px');
-        x.rnews = [{ h: 'Earlier', t: t - 60, pt: replayMs(t - 60), rt: Date.now() }, { h: 'Later', t: t + 3600, pt: replayMs(t + 3600), rt: Date.now() }];
+        setF(x, 'rnews', [mkHead({ h: 'Earlier', provider: 'alpaca', t: t - 60, pt: replayMs(t - 60), rt: Date.now() }), mkHead({ h: 'Later', provider: 'alpaca', t: t + 3600, pt: replayMs(t + 3600), rt: Date.now() })], { src: 'alpaca' }, sessionGen);
         sel = 'TSTA'; infoKey = ''; renderInfo(); const txt = $('#info').textContent; return { a, b, rtWall, ptDay, notClock, early: txt.includes('Earlier'), late: txt.includes('Later') } });
       assert(r.a === 'fresh' && r.b.state === 'stale' && /\(replay\)/.test(r.b.label), 'replay freshness: ' + JSON.stringify(r));
       assert(r.rtWall && r.notClock && r.ptDay === '2026-12-04', 'timestamps: ' + JSON.stringify(r));

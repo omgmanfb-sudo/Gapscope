@@ -4,7 +4,7 @@
 // The tests are split by topic into the integrity-*.js files, each under 300 lines.
 const fs = require('fs');
 const path = require('path');
-const FILES = ['modes', 'fields', 'freshness', 'replay', 'migration', 'float', 'credentials'];
+const FILES = ['modes', 'fields', 'freshness', 'replay', 'migration', 'float', 'credentials', 'news'];
 module.exports = (test, assert, dir) => {
   test('integrity', 'each Stage 3 test file is under 300 lines', async () => {
     const own = fs.readdirSync(__dirname).filter(f => /^integrity.*\.js$/.test(f));

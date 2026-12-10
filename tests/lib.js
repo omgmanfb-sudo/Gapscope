@@ -104,7 +104,7 @@ async function mockAlpaca(page, opts = {}) {
     const m = u.pathname.match(/^\/v2\/stocks\/([A-Z.]+)\/bars/);
     if (m) return json({ bars: BASE[m[1]] ? (u.searchParams.get('timeframe') === '1Day' ? dailyBars(m[1], day) : minuteBars(m[1], day)) : [], next_page_token: null });
     if (/\/v2\/stocks\/[A-Z.]+\/trades/.test(u.pathname)) return json({ trades: [], next_page_token: null });
-    if (u.pathname.includes('/news')) return json({ news: [{ id: 1, headline: 'Test headline for TSTA', source: 'testwire', created_at: day + 'T13:05:00Z', symbols: ['TSTA'], url: 'https://example.com/a' }], next_page_token: null });
+    if (u.pathname.includes('/news')) return json({ news: [{ id: 1, headline: 'Test headline for TSTA', source: 'testwire', created_at: opts.newsAt || day + 'T13:05:00Z', symbols: ['TSTA'], url: 'https://example.com/a' }], next_page_token: null });
     if (u.pathname.startsWith('/v2/assets')) return json({ symbol: 'TSTA', name: 'Test Company A' });
     return json({});
   });

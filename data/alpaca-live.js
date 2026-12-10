@@ -5,7 +5,7 @@
 const LIVE_F=['px','vol','open','hi','lo','lq'];
 const lsrc=()=>'alpaca-'+live.feed;
 function liveStock(sym){let s=bySym(sym);if(s)return s;const g=sessionGen;
-  s=initFields({sym,name:sym,head:'',cat:false,newsDone:false,newsT:0,bars:[],prints:[],pv:0,hodAt:0,lastAlert:-999,daily:[],hist:[],live:true,orig:{}},g);if(!s)return null;
+  s=initFields({sym,name:sym,newsDone:false,bars:[],prints:[],pv:0,hodAt:0,lastAlert:-999,daily:[],hist:[],live:true,orig:{}},g);if(!s)return null;
   unsupF(s,'halt','Halt data is not in Alpaca\'s feed',lsrc(),g);applyCachedFloat(s,g);S.push(s);return s}
 const mx=(a,b)=>a==null?b:Math.max(a,b),mn=(a,b)=>a==null?b:Math.min(a,b);
 function applySnap(s,sn,g){
@@ -47,12 +47,18 @@ async function pollScan(){const g=sessionGen;
     dirty.scan=true;
   }catch(e){if(g!==sessionGen)return;live.ok=false;const m=liveErr(e,'Quotes');setPart('quotes',false,m,g);S.forEach(s=>LIVE_F.concat(['prev','avg']).forEach(f=>failF(s,f,m,g)))}
 }
+/* Catalysts: today's latest Alpaca headline per stock, kept as a headline record in the tracked field cat
+   (provider alpaca, publisher as Alpaca names it, publication time, and the time the reply arrived). A
+   stock with no headline today is recorded as missing; a failed poll keeps the headlines already found. */
 async function pollNews(){const g=sessionGen;
   try{const syms=S.map(s=>s.sym).slice(0,100).join(',');if(!syms)return;
-    const r=await api('/v1beta1/news?limit=50&sort=desc&symbols='+syms);if(g!==sessionGen)return;const today=et(Date.now()).d;
-    (r.news||[]).forEach(n=>{const e=et(pms(n.created_at));if(e.d!==today)return;(n.symbols||[]).forEach(k=>{const s=bySym(k);if(s&&(!s.cat||e.s>s.newsT)){const fresh=!s.cat;s.cat=s.newsDone=true;s.head=n.headline;s.newsT=e.s;if(fresh&&live.newsSeen&&scanUniverse(s))addAlert(s,'news: '+n.headline,'news')}})});
+    const r=await api('/v1beta1/news?limit=50&sort=desc&symbols='+syms);const rt=Date.now();if(g!==sessionGen)return;const today=et(rt).d;
+    (r.news||[]).forEach(n=>{const pt=pms(n.created_at),e=et(pt);if(e.d!==today)return;(n.symbols||[]).forEach(k=>{const s=bySym(k);if(!s||(s.cat&&s.cat.t>=e.s))return;const fresh=!s.cat;
+      setF(s,'cat',mkHead({h:n.headline,provider:'alpaca',publisher:n.source,pt,rt,t:e.s,url:n.url}),{src:'alpaca',pt,rt},g);s.newsDone=true;
+      if(fresh&&live.newsSeen&&scanUniverse(s))addAlert(s,'news: '+n.headline,'news')})});
+    S.forEach(s=>{if(!s.cat)setF(s,'cat',null,{src:'alpaca',st:'missing',why:'No headline today from Alpaca',rt},g)});
     live.newsSeen=true;dirty.scan=dirty.chart=true;setPart('news',true,'',g);
-  }catch(e){setPart('news',false,e instanceof TypeError?'Could not reach Alpaca news':e.message,g)}
+  }catch(e){if(g!==sessionGen)return;const m=e instanceof TypeError?'Could not reach Alpaca news':e.message;setPart('news',false,m,g);S.forEach(s=>failF(s,'cat',m,g))}
 }
 async function seedSec(sym){const s=bySym(sym);if(!s||!s.live||s.secLoading)return;if(live.subs&&live.subs.has(sym)&&s.secAt&&Date.now()-s.secAt<36e5)return;s.secLoading=true;dirty.chart=true;
   try{const now=Date.now(),e0=et(now),startMs=now-Math.min(90*60,Math.max(60,e0.s-14400))*1000;let tok='',trades=[],pages=0;

@@ -48,3 +48,8 @@ function tagF(o,f){const r=recF(o,f);if(!r)return '';const fr=freshOf(o,f),bits=
   bits.push('Retrieved: '+(r.rt!=null?new Date(r.rt).toLocaleString():'unknown'));bits.push('Status: '+fr.state+(fr.label?' · '+fr.label:''));if(r.err)bits.push('Refresh failed '+new Date(r.err.at).toLocaleTimeString()+': '+r.err.msg);
   const txt=(fr.state==='fresh'||fr.state==='valid')&&!fr.label?'':fr.label;
   return`<i class="fs fs-${fr.state}${r.err?' fs-err':''}" title="${esc(bits.join('\n'))}">${esc(txt)}${r.err?(txt?' · ':'')+'refresh failed':''}</i>`}
+/* Headline display: the publisher, plus the provider when it is not obvious; made-up Demo Data headlines
+   always say so. */
+const PROV_NAME={alpaca:'Alpaca',finnhub:'Finnhub',demo:'Demo Data'};
+const headBy=n=>n.provider==='demo'?'Demo Data headline (made up)':(n.publisher||'unknown publisher')+' · via '+(PROV_NAME[n.provider]||n.provider||'unknown');
+const headText=n=>n?n.h+(n.provider==='demo'?' (made-up Demo Data headline)':''):'';

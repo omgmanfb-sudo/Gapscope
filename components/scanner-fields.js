@@ -24,7 +24,7 @@ const FLD={price:['Price','Price',s=>s.px,fp,'$'],chg:['Change today %','Chg',s=
   hod:['Distance from high of day %','From HOD',s=>s.hi?(s.px/s.hi-1)*100:null,fpp,'%, 0 = at the high'],vwapd:['Distance from VWAP %','From VWAP',s=>s.vol&&s.pv?(s.px/(s.pv/s.vol)-1)*100:null,fpp,'%'],
   since:['Minutes since new high of day','HOD age',s=>s.hodAt>0&&t>=s.hodAt?(t-s.hodAt)/60:null,fmin,'minutes'],atr:['1 minute ATR (14)','ATR',s=>met(s).atr,fp,'$'],
   pmh:['Pre-market high','PM high',s=>met(s).pmh,fp,'$'],pmv:['Pre-market volume','PM vol',s=>met(s).pmv,fv,'shares'],
-  news:['Minutes since news','News',s=>s.cat&&s.newsDone?Math.max(0,t-s.newsT)/60:null,fmin,'minutes'],halts:['Halts today','Halts',s=>{const r=recF(s,'halt');return r&&r.st==='unsupported'?null:(s.haltN||0)},v=>String(v),''],
+  news:['Minutes since news','News',s=>s.cat&&s.newsDone?Math.max(0,t-s.cat.t)/60:null,fmin,'minutes'],halts:['Halts today','Halts',s=>{const r=recF(s,'halt');return r&&r.st==='unsupported'?null:(s.haltN||0)},v=>String(v),''],
   pill:['Pillars met (0 to 5)','Pillars',s=>s.px?pillars(s).filter(Boolean).length:null,v=>v+'/5','']};
 const COLS=Object.assign(Object.fromEntries(Object.entries(FLD).map(([k,v])=>[k,v[1]])),{spark:'Trend',why:'Alert'});
 const COL_DESC=Object.assign(Object.fromEntries(Object.entries(FLD).map(([k,v])=>[k,v[0]])),{spark:'Small price chart of the last 30 minutes',why:'Why the stock is moving'});

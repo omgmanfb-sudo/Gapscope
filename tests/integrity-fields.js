@@ -7,15 +7,15 @@ const { KEYS, DEMO, live, noDemo, done } = require('./integrity-common');
 
 module.exports = (test, assert, dir) => {
   /* ---------- value and metadata consistency ---------- */
-  const TRACKED = ['px', 'prev', 'open', 'hi', 'lo', 'vol', 'avg', 'lq', 'float', 'halt'];
-  const consistent = page => ev(page, T => { const bad = []; S.forEach(s => T.forEach(f => { const r = recF(s, f); if (!r || r.v !== s[f]) bad.push(s.sym + '.' + f) })); return bad }, TRACKED);
+  const TRACKED = ['px', 'prev', 'open', 'hi', 'lo', 'vol', 'avg', 'lq', 'float', 'halt', 'cat'];
+  const consistent = page => ev(page, T => { const bad = []; S.forEach(s => T.concat(s.replay ? ['rnews'] : []).forEach(f => { const r = recF(s, f); if (!r || r.v !== s[f]) bad.push(s.sym + '.' + f) })); return bad }, TRACKED);
   test('integrity', 'every tracked field matches its record on every update path', async ({ url }) => {
     // no code outside field-meta.js may assign a tracked field directly
     const files = ['data', 'components', 'pages', 'app'].flatMap(d => fs.readdirSync(path.join(dir, d)).map(f => path.join(dir, d, f)));
     // any object, any spelling of the assignment; alc.vol is the alert sound volume, not a stock field
-    const FIELD = /\b(?!alc\.)[A-Za-z_$][\w$]*\.(px|prev|open|hi|lo|vol|avg|lq|float|halt)\s*(=(?!=)|\+=|-=|\+\+|--)|\[\s*['"](px|prev|open|hi|lo|vol|avg|lq|float|halt)['"]\s*\]\s*=(?!=)/;
+    const FIELD = /\b(?!alc\.)[A-Za-z_$][\w$]*\.(px|prev|open|hi|lo|vol|avg|lq|float|halt|cat|rnews)\s*(=(?!=)|\+=|-=|\+\+|--)|\[\s*['"](px|prev|open|hi|lo|vol|avg|lq|float|halt|cat|rnews)['"]\s*\]\s*=(?!=)/;
     const direct = files.filter(f => !f.endsWith('field-meta.js')).flatMap(f => fs.readFileSync(f, 'utf8').split('\n').map((l, i) => [f, i + 1, l]))
-      .filter(([, , l]) => FIELD.test(l)).map(([f, i]) => path.basename(f) + ':' + i);
+      .filter(([, , l]) => FIELD.test(l) || /\.(rnews|news)\.(push|unshift|splice)\(/.test(l)).map(([f, i]) => path.basename(f) + ':' + i);
     assert(!direct.length, 'direct writes outside setF: ' + direct);
     // inside field-meta.js, only setF and failF assign a field value (o[f]=), and initFields goes through setF
     const meta = fs.readFileSync(path.join(dir, 'data', 'field-meta.js'), 'utf8').split('\n');
@@ -78,7 +78,7 @@ module.exports = (test, assert, dir) => {
     const s = await open(url, { mockAlpaca: true });
     try {
       const r = await ev(s.page, T => { const g = sessionGen, a = initFields({ sym: 'NEW1' }, g), old = initFields({ sym: 'NEW2' }, g - 1);
-        return { ok: !!a && T.every(f => a[f] === null && a.m[f].st === 'pending' && a.m[f].v === null), old } }, ['px', 'prev', 'open', 'hi', 'lo', 'vol', 'avg', 'lq', 'float', 'halt']);
+        return { ok: !!a && T.every(f => a[f] === null && a.m[f].st === 'pending' && a.m[f].v === null), old } }, ['px', 'prev', 'open', 'hi', 'lo', 'vol', 'avg', 'lq', 'float', 'halt', 'cat']);
       assert(r.ok && r.old === null, JSON.stringify(r));
     } finally { await done(s) }
   });
