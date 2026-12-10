@@ -32,6 +32,18 @@ module.exports = (test, assert, dir) => {
       assert(r.p[0] === 'cache:unknown' && r.p[1] === null && r.p[2] === null && /source unknown · age unknown/.test(r.pf), 'profile record: ' + JSON.stringify(r));
     } finally { await done(s) }
   });
+  test('integrity', 'migrated profile shows its preserved save time as "saved on"; source and age stay unknown', async ({ url }) => {
+    const s = await open(url, { storage: OLD1, mockAlpaca: true });
+    try {
+      await live(s.page);
+      await ev(s.page, () => { gotoSym('TSTA'); infoKey = ''; renderInfo() });
+      await s.page.waitForTimeout(1500);
+      const r = await ev(s.page, () => { const t = document.querySelector('#info .ihd .fs'); return { txt: t && t.textContent, tip: t && t.title, want: new Date(1765000000002).toLocaleDateString(), p: store.get('prof').TSTA } });
+      assert(r.txt && r.txt.includes('source unknown · age unknown · saved on ' + r.want), 'tag text: ' + JSON.stringify(r));
+      assert(/Source: cache:unknown/.test(r.tip) && /Retrieved: unknown/.test(r.tip) && /Saved on: /.test(r.tip) && !/Provider time/.test(r.tip), 'tooltip: ' + r.tip);
+      assert(r.p.at === 1765000000002 && r.p.rt === null && r.p.src === 'cache:unknown' && r.p.name === 'Test Co', 'saved profile changed: ' + JSON.stringify(r.p));
+    } finally { await done(s) }
+  });
   test('integrity', 'a genuine historical zero survives migration', async ({ url }) => {
     const s = await open(url, { storage: OLD1, mockAlpaca: true });
     try {

@@ -9,6 +9,7 @@ const MARKET_F=['px','vol','open','hi','lo','lq'],REF_F=['prev','avg','float','p
 const etTime=ms=>ms==null?'unknown time':ft0(et(ms).s)+' ET';
 const ageTxt=ms=>{const a=Math.max(0,Math.round(ms/1000));return a<60?a+' s':a<3600?Math.floor(a/60)+'m '+(a%60)+'s':a<86400?Math.round(a/3600)+'h':Math.round(a/86400)+' days'};
 const shortDay=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const savedOn=r=>r.v&&typeof r.v==='object'&&typeof r.v.at==='number'&&r.v.at>0?new Date(r.v.at).toLocaleDateString():'';
 function freshOf(o,f){
   const r=recF(o,f);if(!r)return{state:'pending',label:'Loading'};
   if(r.st!=='ok')return{state:r.st,label:r.why||(r.st==='pending'?'Loading':'Not available')};
@@ -18,7 +19,9 @@ function freshOf(o,f){
       if(r.pt==null)return{state:'valid',label:'date not given by the provider'};const d=et(r.pt).d;
       return d===want?{state:'valid',label:''}:{state:'invalid',label:'From '+shortDay(d)+', not the previous trading day'}}
     return{state:'valid',label:''}}
-  if(f==='float'||f==='profile'||f==='news'){if(r.rt==null)return{state:'stale',label:'source unknown · age unknown'};const a=Date.now()-r.rt;
+  /* A profile saved before Stage 3 has no retrieval time, but kept the time it was saved (at): show it as
+     "saved on", and still treat source and age as unknown. */
+  if(f==='float'||f==='profile'||f==='news'){if(r.rt==null)return{state:'stale',label:'source unknown · age unknown'+(savedOn(r)?' · saved on '+savedOn(r):'')};const a=Date.now()-r.rt;
     return a<FR[f]?{state:'fresh',label:''}:{state:'stale',label:(f==='news'?'List stale · retrieved ':'Stale · retrieved ')+(f==='news'?etTime(r.rt):new Date(r.rt).toLocaleDateString())}}
   if(f==='open'||f==='hi'||f==='lo'||f==='vol')return freshOf(o,'px');
   if(MODE==='replay'){const a=replayMs(t)-(r.pt||0);return a<=FR.replay?{state:'fresh',label:''}:{state:'stale',label:'No trades since '+etTime(r.pt)+' (replay)'}}
@@ -45,7 +48,7 @@ const naCell=(s,k)=>`<span class="na" title="${esc(naWhy(s,k))}">${NA}</span>`;
 /* Small tag beside a value: source, provider time, retrieval time and status in its tooltip; text only when not fresh. */
 function tagF(o,f){const r=recF(o,f);if(!r)return '';const fr=freshOf(o,f),bits=[];
   bits.push('Source: '+(r.src||'unknown'));if(r.pt!=null)bits.push('Provider time: '+(MODE==='replay'?etTime(r.pt)+' (replay day)':new Date(r.pt).toLocaleString()));
-  bits.push('Retrieved: '+(r.rt!=null?new Date(r.rt).toLocaleString():'unknown'));bits.push('Status: '+fr.state+(fr.label?' · '+fr.label:''));if(r.err)bits.push('Refresh failed '+new Date(r.err.at).toLocaleTimeString()+': '+r.err.msg);
+  bits.push('Retrieved: '+(r.rt!=null?new Date(r.rt).toLocaleString():'unknown'));if(r.rt==null&&savedOn(r))bits.push('Saved on: '+new Date(r.v.at).toLocaleString());bits.push('Status: '+fr.state+(fr.label?' · '+fr.label:''));if(r.err)bits.push('Refresh failed '+new Date(r.err.at).toLocaleTimeString()+': '+r.err.msg);
   const txt=(fr.state==='fresh'||fr.state==='valid')&&!fr.label?'':fr.label;
   return`<i class="fs fs-${fr.state}${r.err?' fs-err':''}" title="${esc(bits.join('\n'))}">${esc(txt)}${r.err?(txt?' · ':'')+'refresh failed':''}</i>`}
 /* Headline display: the publisher, plus the provider when it is not obvious; made-up Demo Data headlines
