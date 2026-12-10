@@ -560,6 +560,14 @@ const ft0=t=>{t=tod(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60
 const ft=t=>{t=tod(t+TZD);const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')};
 const OPEN=34200, CLOSE=57600, PRE=25200, START=34920;
 const store={get(k,d){try{const v=localStorage.getItem('gs_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('gs_'+k,JSON.stringify(v))}catch(e){}}};
+/* Saved-data version and migrations. Each step upgrades browser storage by one version and runs once,
+   oldest first, before anything reads it. Steps never touch API keys. Version 1 is the v12 layout. */
+const SCHEMA=1,MIGRATIONS=[];
+const isSecretKey=k=>/key|secret|tok|^(gs_)?asec$/i.test(k);
+function migrate(){let v=store.get('schema',null);if(v==null)v=1;
+  for(const m of MIGRATIONS){if(m.to<=v)continue;try{m.run();v=m.to;store.set('schema',v)}catch(e){console.warn('Gapscope: saved-data upgrade to version '+m.to+' stopped',e);break}}
+  if(store.get('schema',null)==null)store.set('schema',Math.max(v,SCHEMA))}
+migrate();
 const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 
 
@@ -1620,9 +1628,9 @@ function applyUX(boot){const de=document.documentElement,root=de.style;
   $('#tQty').step=$('#qQty').step=ux.qStep;
   if(boot){if(store.get('qty',null)==null)$('#tQty').value=$('#qQty').value=ux.defQty;$('#tType').value=ux.defType}
   readColors();charts.forEach&&charts.forEach(c=>{c.ah=null;c.dirty=true})}
-function exportAll(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('gs_'))continue;if(/key|secret|tok/i.test(k))continue;o[k]=localStorage.getItem(k)}
-  const blob=new Blob([JSON.stringify({app:'Gapscope',v:1,at:new Date().toISOString(),data:o},null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download='gapscope-settings-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Settings file downloaded')}
-function importAll(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||j.app!=='Gapscope'||!j.data)throw 0;let n=0;Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('gs_')&&!/key|secret|tok/i.test(k)&&typeof v==='string'){localStorage.setItem(k,v);n++}});toast('Loaded '+n+' settings. Reloading…');setTimeout(()=>location.reload(),900)}catch(e){toast('That file is not a Gapscope settings file')}};r.readAsText(file)}
+function exportAll(){const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k.startsWith('gs_'))continue;if(isSecretKey(k))continue;o[k]=localStorage.getItem(k)}
+  const blob=new Blob([JSON.stringify({app:'Gapscope',v:2,schema:store.get('schema',SCHEMA),at:new Date().toISOString(),data:o},null,1)],{type:'application/json'}),u=URL.createObjectURL(blob),el=document.createElement('a');el.href=u;el.download='gapscope-settings-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(el);el.click();el.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Settings file downloaded')}
+function importAll(file){const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(!j||j.app!=='Gapscope'||!j.data)throw 0;let n=0;if((+j.schema||1)>SCHEMA){toast('This settings file is from a newer Gapscope. Reload the app to update it first.');return}Object.entries(j.data).forEach(([k,v])=>{if(k.startsWith('gs_')&&k!=='gs_schema'&&!isSecretKey(k)&&typeof v==='string'){localStorage.setItem(k,v);n++}});store.set('schema',+j.schema||1);toast('Loaded '+n+' settings. Reloading…');setTimeout(()=>location.reload(),900)}catch(e){toast('That file is not a Gapscope settings file')}};r.readAsText(file)}
 function undoDrawing(){if(!sel)return;const l=getDr(sel);if(!l.length){toast('No drawings to undo');return}l.pop();saveDr(sel);dirty.chart=true;toast('Drawing removed')}
 document.addEventListener('pointerdown',e=>{const M=$('#ctxM');if(M&&!M.hidden&&!e.target.closest('#ctxM'))M.hidden=true},true);
 const IND_DEF=[['vwap','VWAP','Volume weighted average price, resets each day'],['e9','EMA 9','Fast exponential moving average'],['e20','EMA 20','Exponential moving average'],['e200','EMA 200','Long term trend average'],['bb','Bollinger Bands','20 period average with 2 standard deviation bands'],['vol','Volume','Volume bars under the chart'],['macd','MACD','12, 26, 9 momentum in its own pane'],['rsi','RSI','14 period relative strength in its own pane']];

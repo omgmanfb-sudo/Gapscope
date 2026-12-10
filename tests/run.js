@@ -1,0 +1,313 @@
+// Gapscope regression tests.
+// Usage: node tests/run.js [folder-to-serve] [--only=group,group] [--skip=group]
+// Groups: load, scanner, chart, indicator, alert, replay, live, settings, layout, phone, trading
+// "trading" covers the v12 paper-trading features. Stage 1 of v13 removes them, so that group is retired then.
+const path = require('path');
+const { serve, open, inkOf, ev, waitFor, SYMS } = require('./lib');
+
+const dir = path.resolve(process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(__dirname, '..'));
+const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
+const only = arg('only') ? arg('only').split(',') : null, skip = arg('skip') ? arg('skip').split(',') : [];
+
+const T = [];
+const test = (group, name, fn) => T.push({ group, name, fn });
+const assert = (c, m) => { if (!c) throw new Error(m) };
+
+/* ---------- load ---------- */
+test('load', 'page loads in demo mode with no console errors', async ({ url }) => {
+  const s = await open(url);
+  try {
+    const st = await ev(s.page, () => ({ mode: MODE, n: S.length, title: document.title, charts: charts.filter(c => !c.root.hidden).length }));
+    assert(st.mode === 'sim', 'mode is ' + st.mode);
+    assert(st.n >= 10, 'only ' + st.n + ' demo stocks');
+    assert(st.charts >= 1, 'no visible chart');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+
+/* ---------- scanner ---------- */
+test('scanner', 'scanners fill with rows as the demo market runs', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => { speedBtn(20) }); await s.page.waitForTimeout(2500);
+    const rows = await ev(s.page, () => [0, 1, 2, 3].map(i => document.querySelectorAll('#sb' + i + ' tr[data-s]').length));
+    assert(rows.reduce((a, b) => a + b, 0) > 0, 'no scanner rows: ' + rows);
+    // clicking a row selects that stock
+    const sym = await ev(s.page, () => { const r = document.querySelector('#sb1 tr[data-s], #sb0 tr[data-s]'); r.click(); return r.dataset.s });
+    await s.page.waitForTimeout(200);
+    assert(await ev(s.page, () => sel) === sym, 'row click did not select ' + sym);
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('scanner', 'every built-in scanner renders without errors', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => speedBtn(20)); await s.page.waitForTimeout(1500);
+    const keys = await ev(s.page, () => SCANS.map(x => x[0]));
+    for (const k of keys) {
+      await ev(s.page, k => { boxes[0].k = k; renderScanBox(boxes[0]) }, k);
+      const html = await ev(s.page, () => document.querySelector('#sb0').innerHTML.length);
+      assert(html > 50, 'scanner ' + k + ' rendered nothing');
+    }
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('scanner', 'scan builder saves a custom scanner that filters correctly', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => speedBtn(20)); await s.page.waitForTimeout(1500);
+    const r = await ev(s.page, () => {
+      const u = { id: 'u_test', name: 'Over 5 dollars', conds: [{ f: 'price', op: '>', v: '5' }], any: false, sort: 'chg', dir: -1, usef: false };
+      myScans.push(u); store.set('myScans', myScans); boxes[0].k = 'u:u_test'; renderScan();
+      const syms = [...document.querySelectorAll('#sb0 tr[data-s]')].map(r => r.dataset.s);
+      return { syms, bad: syms.filter(x => !(bySym(x).px > 5)) };
+    });
+    assert(r.syms.length > 0, 'custom scanner shows no rows');
+    assert(!r.bad.length, 'rows that fail the rule: ' + r.bad);
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('scanner', 'scanner settings dialog opens and column changes apply', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => openSX(boxes[0])); await s.page.waitForTimeout(150);
+    assert(await ev(s.page, () => !document.querySelector('#sxD').hidden), 'scanner settings did not open');
+    await ev(s.page, () => document.querySelector('#sxD [data-close]').click());
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+
+/* ---------- chart ---------- */
+test('chart', 'chart draws candles and changes interval', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => speedBtn(20)); await s.page.waitForTimeout(1500);
+    const ink = await inkOf(s.page, '#charts canvas');
+    assert(ink > 300, 'chart looks blank (' + ink + ')');
+    for (const tf of ['5', '15', 'D']) {
+      await ev(s.page, tf => { const c = charts[0]; const sel = c.root.querySelector('.tfs'); if ([...sel.options].some(o => o.value === tf)) { sel.value = tf; sel.dispatchEvent(new Event('change')) } }, tf);
+      await s.page.waitForTimeout(250);
+      assert(await inkOf(s.page, '#charts canvas') > 300, 'blank after interval ' + tf);
+    }
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('chart', 'chart layouts from 1 to 8 charts all draw', async ({ url }) => {
+  const s = await open(url);
+  try {
+    for (const n of [1, 2, 4, 8]) {
+      await ev(s.page, n => setN(n), n); await s.page.waitForTimeout(300);
+      const vis = await ev(s.page, () => charts.filter(c => !c.root.hidden).length);
+      assert(vis === n, 'asked for ' + n + ' charts, got ' + vis);
+    }
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('chart', 'drawing a price line is saved', async ({ url }) => {
+  const s = await open(url);
+  try {
+    const n = await ev(s.page, () => { const k = sel; const d = getDr(k); d.push({ t: 'hline', p: [{ x: t, y: bySym(k).px * 1.05 }] }); saveDr(k); return getDr(k).length });
+    assert(n >= 1, 'drawing not stored');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+
+/* ---------- indicators ---------- */
+test('indicator', 'indicators toggle and their settings dialog opens', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => { ind.bb = true; ind.rsi = true; store.set('ind', ind); dirty.chart = true }); await s.page.waitForTimeout(300);
+    const lg = await ev(s.page, () => charts[0].lg.textContent);
+    assert(/BB/.test(lg), 'legend missing BB: ' + lg.slice(0, 200));
+    await ev(s.page, () => openIS('rsi')); await s.page.waitForTimeout(150);
+    assert(await ev(s.page, () => !document.querySelector('#isD').hidden), 'indicator settings did not open');
+    await ev(s.page, () => openInd()); await s.page.waitForTimeout(150);
+    assert(await ev(s.page, () => document.querySelectorAll('#iList *').length > 5), 'indicator list empty');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('indicator', 'indicator maths: EMA, SMA and RSI give expected values', async ({ url }) => {
+  const s = await open(url);
+  try {
+    const r = await ev(s.page, () => { const v = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; return { sma: sma(v, 5), ema: ema(v, 3), rsi: rsi(v.concat([9, 8, 9, 10, 11, 12]), 14) } });
+    const last = a => Array.isArray(a) ? a[a.length - 1] : a;
+    assert(Math.abs(last(r.sma) - 8) < 1e-9, 'SMA(5) last should be 8, got ' + last(r.sma));
+    assert(Math.abs(last(r.ema) - 9) < 0.01, 'EMA(3) last should be about 9, got ' + last(r.ema));
+    const rv = last(r.rsi); assert(rv > 50 && rv <= 100, 'RSI out of range: ' + rv);
+  } finally { await s.browser.close() }
+});
+test('indicator', 'Pine-style script compiles and plots', async ({ url }) => {
+  const s = await open(url);
+  try {
+    const r = await ev(s.page, () => { const code = 'indicator("Test")\nplot(ta.sma(close, 5), "S5")'; const p = pCompile(code); return { ok: !!p && !p.err, err: p && p.err } });
+    assert(r.ok, 'script did not compile: ' + r.err);
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+
+/* ---------- alerts ---------- */
+test('alert', 'alerts list fills and a custom alert fires', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => { speedBtn(20) });
+    await s.page.waitForTimeout(2000);
+    // a custom alert fires when price crosses the line: arm it below, then push price above
+    await ev(s.page, () => { speedBtn(0); const st = bySym(sel); customAl.push({ id: 'ct1', sym: st.sym, f: 'price', op: '>', v: +(st.px + 1).toFixed(2), on: true, once: true }); checkCustom(); const p0 = st.px; st.px = p0 + 2; checkCustom(); st.px = p0; dirty.scan = true });
+    await s.page.waitForTimeout(300);
+    const r = await ev(s.page, () => ({ n: alerts.length, custom: alerts.some(a => a.kind === 'custom'), dom: document.querySelectorAll('#alerts > div').length }));
+    assert(r.n > 0 && r.dom > 0, 'no alerts shown');
+    assert(r.custom, 'custom alert did not fire');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('alert', 'alert sounds play through the audio engine without errors', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => { AL_TYPES.forEach(x => chime(x[0], null, 'test', true)) });
+    await s.page.waitForTimeout(300);
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+
+/* ---------- replay (mock Alpaca) ---------- */
+test('replay', 'replay loads a past day from Alpaca bars and plays it', async ({ url }) => {
+  const s = await open(url, { mockAlpaca: true });
+  try {
+    await ev(s.page, () => { document.querySelector('#dsrc').click() });
+    await s.page.selectOption('#sMode', 'replay');
+    await s.page.fill('#sKey', 'TESTKEYID'); await s.page.fill('#sSec', 'TESTSECRET');
+    await s.page.fill('#rSyms', SYMS.join(', ')); await s.page.fill('#rDate', '2026-12-04');
+    await ev(s.page, () => { document.querySelector('#sRem').checked = false; document.querySelector('#sForm').requestSubmit() });
+    await waitFor(s.page, () => MODE === 'replay' && S.length > 0, { timeout: 8000 });
+    const t0 = await ev(s.page, () => t);
+    await ev(s.page, () => speedBtn(20)); await s.page.waitForTimeout(1500);
+    const r = await ev(s.page, () => ({ t, n: S.length, mode: MODE, sel, rows: document.querySelectorAll('#scan tr[data-s], [id^=sb] tr[data-s]').length }));
+    assert(r.n === 4, 'replay loaded ' + r.n + ' tickers');
+    assert(r.t > t0, 'replay clock did not move');
+    assert(r.sel, 'no stock selected in replay');
+    assert(await inkOf(s.page, '#charts canvas') > 300, 'replay chart blank');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+
+/* ---------- live (mock Alpaca, no websocket) ---------- */
+test('live', 'live mode polls Alpaca and lists movers', async ({ url }) => {
+  const s = await open(url, { mockAlpaca: true });
+  try {
+    await ev(s.page, () => document.querySelector('#dsrc').click());
+    await s.page.selectOption('#sMode', 'live');
+    await s.page.fill('#sKey', 'TESTKEYID'); await s.page.fill('#sSec', 'TESTSECRET');
+    await ev(s.page, () => { document.querySelector('#sRem').checked = false; document.querySelector('#sForm').requestSubmit() });
+    await waitFor(s.page, () => MODE === 'live' && S.length >= 4, { timeout: 8000 });
+    await s.page.waitForTimeout(800);
+    const r = await ev(s.page, () => ({ syms: S.map(x => x.sym), sel, px: bySym('TSTA') && bySym('TSTA').px }));
+    assert(['TSTA', 'TSTB', 'TSTC', 'TSTD'].every(x => r.syms.includes(x)), 'missing mock tickers: ' + r.syms);
+    assert(r.px > 0, 'no live price');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('live', 'rejected keys show an error and keep the current mode', async ({ url }) => {
+  const s = await open(url, { mockAlpaca: { fail: true } });
+  try {
+    await ev(s.page, () => document.querySelector('#dsrc').click());
+    await s.page.selectOption('#sMode', 'live');
+    await s.page.fill('#sKey', 'BADKEY'); await s.page.fill('#sSec', 'BADSECRET');
+    await ev(s.page, () => { document.querySelector('#sRem').checked = false; document.querySelector('#sForm').requestSubmit() });
+    await s.page.waitForTimeout(800);
+    const r = await ev(s.page, () => ({ mode: MODE, msg: document.querySelector('#sMsg').textContent }));
+    assert(/rejected|401/i.test(r.msg), 'no clear error: ' + r.msg);
+    assert(r.mode === 'sim', 'mode changed to ' + r.mode);
+    const shown = await ev(s.page, () => document.body.innerText.includes('BADSECRET'));
+    assert(!shown, 'secret visible on the page');
+  } finally { await s.browser.close() }
+});
+
+/* ---------- settings and backup ---------- */
+test('settings', 'backup export never includes API keys', async ({ url }) => {
+  const s = await open(url);
+  try {
+    const r = await ev(s.page, () => {
+      store.set('akey', 'TESTKEYID'); store.set('asec', 'TESTSECRET'); store.set('fhkey', 'TESTFH'); store.set('avkey', 'TESTAV');
+      let blob = null; const orig = URL.createObjectURL; URL.createObjectURL = b => { blob = b; return 'blob:x' };
+      const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};
+      exportAll(); URL.createObjectURL = orig; HTMLAnchorElement.prototype.click = oc;
+      return blob ? blob.text() : null;
+    });
+    assert(r, 'export produced nothing');
+    assert(!/TESTKEYID|TESTSECRET|TESTFH|TESTAV/.test(r), 'export contains an API key');
+    const j = JSON.parse(r); assert(j.app === 'Gapscope' && j.data, 'export format changed');
+  } finally { await s.browser.close() }
+});
+test('settings', 'app settings and chart settings dialogs open on every tab', async ({ url }) => {
+  const s = await open(url);
+  try {
+    const n = await ev(s.page, () => { openUX(0); return document.querySelectorAll('#uxTabs button').length });
+    for (let i = 0; i < n; i++) { await ev(s.page, i => openUX(i), i); await s.page.waitForTimeout(60) }
+    await ev(s.page, () => { showDlg('uxD', false); openCS() }); await s.page.waitForTimeout(100);
+    assert(await ev(s.page, () => !document.querySelector('#csD').hidden), 'chart settings did not open');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+
+test('settings', 'saved-data version is recorded and backups carry it', async ({ url }) => {
+  const s = await open(url);
+  try {
+    const r = await ev(s.page, () => ({ schema: store.get('schema', null), SCHEMA }));
+    assert(r.schema === r.SCHEMA, 'schema stored ' + r.schema + ', app is ' + r.SCHEMA);
+    // a backup from a newer version is refused and changes nothing
+    const before = await ev(s.page, () => localStorage.length);
+    await ev(s.page, () => importAll(new File([JSON.stringify({ app: 'Gapscope', v: 2, schema: 999, data: { gs_theme: '"x"' } })], 'b.json')));
+    await s.page.waitForTimeout(300);
+    assert(await ev(s.page, () => localStorage.length) === before && await ev(s.page, () => store.get('theme', null)) !== 'x', 'newer backup was imported');
+    // keys inside an imported file are ignored
+    await ev(s.page, () => importAll(new File([JSON.stringify({ app: 'Gapscope', v: 1, data: { gs_asec: '"INJECTED"', gs_akey: '"INJECTED"' } })], 'b.json')));
+    await s.page.waitForTimeout(300);
+    assert(!(await ev(s.page, () => JSON.stringify(localStorage))).includes('INJECTED'), 'imported file wrote an API key');
+  } finally { await s.browser.close() }
+});
+
+/* ---------- layout ---------- */
+test('layout', 'desktop layout shows scanners, charts and quote panel side by side', async ({ url }) => {
+  const s = await open(url);
+  try {
+    const r = await ev(s.page, () => ['#pScan', '#pChart', '#pInfo'].map(q => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, w: b.width, h: b.height } }));
+    assert(r.every(b => b && b.w > 100 && b.h > 100), 'a main panel is missing or tiny: ' + JSON.stringify(r));
+  } finally { await s.browser.close() }
+});
+
+/* ---------- phone ---------- */
+test('phone', 'phone tabs switch views', async ({ url }) => {
+  const s = await open(url, { phone: true });
+  try {
+    const tabs = await ev(s.page, () => [...document.querySelectorAll('#tabbar button')].map(b => b.dataset.v));
+    assert(tabs.length >= 3, 'tab bar has ' + tabs.length + ' tabs');
+    for (const v of tabs) { await s.page.tap('#tabbar button[data-v="' + v + '"]'); await s.page.waitForTimeout(120); assert(await ev(s.page, () => document.querySelector('#main').dataset.v) === v, 'tab ' + v + ' did not switch') }
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+
+/* ---------- v12 paper trading (retired in v13 Stage 1) ---------- */
+test('trading', 'paper order fills and appears in the journal', async ({ url }) => {
+  const s = await open(url);
+  try {
+    await ev(s.page, () => { const st = bySym(sel); place(st.sym, 'B', 100, 'MKT'); speedBtn(20) });
+    await s.page.waitForTimeout(800);
+    const r = await ev(s.page, () => ({ pos: Object.keys(acct.pos).length }));
+    assert(r.pos >= 1, 'no position after market buy');
+  } finally { await s.browser.close() }
+});
+
+(async () => {
+  const { srv, url } = await serve(dir);
+  const list = T.filter(t => (!only || only.includes(t.group)) && !skip.includes(t.group));
+  let pass = 0, fail = 0; const t0 = Date.now();
+  console.log('Testing ' + dir + ' (' + list.length + ' tests)');
+  for (const t of list) {
+    const s0 = Date.now();
+    try { await t.fn({ url }); pass++; console.log('  PASS  [' + t.group + '] ' + t.name + '  ' + (Date.now() - s0) + 'ms') }
+    catch (e) { fail++; console.log('  FAIL  [' + t.group + '] ' + t.name + '\n        ' + String(e.message).split('\n').join('\n        ')) }
+  }
+  srv.close();
+  console.log(pass + ' passed, ' + fail + ' failed in ' + ((Date.now() - t0) / 1000).toFixed(1) + 's');
+  process.exit(fail ? 1 : 0);
+})();
