@@ -91,4 +91,20 @@ module.exports = (test, assert, dir) => {
       assert(r && r.px > 0 && r.st === 'ok' && r.src === 'alpaca-iex' && r.lookup, 'looked-up symbol has no values: ' + JSON.stringify(r));
     } finally { await done(s) }
   });
+  test('integrity', 'snapshot daily-bar values carry the daily bar time, prices the trade time, both apart from retrieval', async ({ url }) => {
+    for (const mock of [{}, { noBarTime: true }]) {
+      const s = await open(url, { mockAlpaca: Object.assign({ tradeAge: 5000 }, mock) });
+      try {
+        await live(s.page);
+        const r = await ev(s.page, () => { const x = bySym('TSTB'), g = f => { const m = recF(x, f); return { pt: m.pt, rt: m.rt } }; return { px: g('px'), open: g('open'), hi: g('hi'), lo: g('lo'), vol: g('vol'), prev: g('prev'), now: Date.now() } });
+        const day = Date.parse(refTrading() + 'T05:00:00Z');
+        for (const f of ['open', 'hi', 'lo', 'vol']) {
+          if (mock.noBarTime) assert(r[f].pt === null, f + ' got a time Alpaca did not send: ' + JSON.stringify(r[f]));
+          else assert(r[f].pt === day && r[f].pt !== r.px.pt, f + ' provider time is not the daily bar time: ' + JSON.stringify({ f: r[f], px: r.px, day }));
+          assert(r[f].rt > r.now - 60e3 && r[f].rt !== r[f].pt, f + ' retrieval time: ' + JSON.stringify(r[f]));
+        }
+        assert(Math.abs(r.px.pt - (r.now - 5000)) < 60e3 && r.px.rt !== r.px.pt, 'price times: ' + JSON.stringify(r.px));
+      } finally { await done(s) }
+    }
+  });
 };

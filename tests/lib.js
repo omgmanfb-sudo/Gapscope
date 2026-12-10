@@ -72,6 +72,7 @@ function snapshot(sym, opts = {}) {
     minuteBar: { o: p, h: p, l: p, c: p, v: 5000 }
   };
   if ((opts.noPrev || []).includes(sym)) delete o.prevDailyBar;
+  if (opts.noBarTime) { delete o.dailyBar.t; delete o.prevDailyBar.t }
   return o;
 }
 // Routes every data.alpaca.markets / api.alpaca.markets request to synthetic answers.

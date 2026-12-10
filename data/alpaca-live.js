@@ -16,8 +16,11 @@ function applySnap(s,sn,g){
   else if(!q&&!fieldOk(s,'lq'))setF(s,'lq',null,{src,st:'missing',why:'No quote from Alpaca',rt},g);
   const T={src,pt:lt&&lt.t?pms(lt.t):null,rt,via:'snapshot'};
   if(lt&&lt.p&&!streamed)setF(s,'px',lt.p,T,g);
-  if(db){const oldHi=s.hi;if(!streamed||s.open==null)setF(s,'open',db.o,T,g);if(!streamed||s.vol==null)setF(s,'vol',Math.max(db.v||0,streamed?s.vol||0:0),T,g);setF(s,'lo',mn(s.lo,db.l),T,g);
-    if(s.hi==null||db.h>s.hi){setF(s,'hi',db.h,T,g);if(s.seen&&oldHi&&s.prev&&s.hi/s.prev-1>=0.1&&t-s.hodAt>45){s.hodAt=t;hodHit(s)}}}
+  // daily-bar values carry the daily bar's own timestamp (null if Alpaca sends none), never the latest trade's
+  if(db){const D={src,pt:db.t?pms(db.t):null,rt,via:'snapshot'},oldHi=s.hi;
+    if(!streamed||s.open==null)setF(s,'open',db.o,D,g);if(!streamed||s.vol==null)setF(s,'vol',Math.max(db.v||0,streamed?s.vol||0:0),D,g);
+    if(!streamed||s.lo==null||db.l<s.lo)setF(s,'lo',mn(s.lo,db.l),D,g);
+    if(!streamed||s.hi==null||db.h>s.hi){setF(s,'hi',mx(s.hi,db.h),D,g);if(s.hi>(oldHi||0)&&s.seen&&oldHi&&s.prev&&s.hi/s.prev-1>=0.1&&t-s.hodAt>45){s.hodAt=t;hodHit(s)}}}
   if(s.px){s.hist.push([t,s.px]);if(s.hist.length>80)s.hist.shift()}
   s.seen=true;
 }
