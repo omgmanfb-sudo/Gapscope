@@ -46,15 +46,18 @@ function rowMenu(sym,cx,cy){const M=$('#ctxM'),it=[[pins.has(sym)?'unpin':'pin',
     if(k==='hide'){hides.add(sym);pins.delete(sym);store.set('hides',[...hides]);store.set('pins',[...pins]);toast(sym+' hidden. Unhide it in any scanner\'s settings.')}
     if(k==='main')select(sym);if(k[0]==='l'&&LNK[k.slice(1)])linkPick(k.slice(1),sym);dirty.scan=true;renderScan()}}
 function applySplit(){boxes.forEach(b=>b.el.hidden=b.i>=scN);$('#scN').value=String(scN)}
+/* Float under: a known float must be below the threshold. An unknown float cannot be checked, so it
+   passes only the untouched default box; once the user has typed a value (saved as fFl), it fails. */
+const floatPass=(fu,fl,userSet)=>fu==null?!userSet:!isNaN(fu)&&fu<fl;
 function passes(s){
   const mn=num('#fMin',0),mx=num('#fMax',1e9),fl=num('#fFl',1e9);
   const fu=floatU(s),c=chgU(s),rv=rvolU(s);
-  return s.px>=mn&&s.px<=mx&&(fl>=1e9||le(fu,fl))&&ge(c==null?null:c*100,num('#fChg',-1e9))&&(num('#fRv',0)<=0||ge(rv,num('#fRv',0)))&&s.vol>=num('#fVol',0)*1000;
+  return s.px>=mn&&s.px<=mx&&(fl>=1e9||floatPass(fu,fl,store.get('fFl',null)!=null))&&ge(c==null?null:c*100,num('#fChg',-1e9))&&(num('#fRv',0)<=0||ge(rv,num('#fRv',0)))&&s.vol>=num('#fVol',0)*1000;
 }
 /* v >= x, and false when v is unknown (null), so unknown values never pass a filter by accident. */
 const ge=(v,x)=>v!=null&&!isNaN(v)&&v>=x,le=(v,x)=>v!=null&&!isNaN(v)&&v<=x;
 function passF(b){if(!b.cfg.useF)return passes;const f=b.cfg.f,mn=pnum(f.min),mx=pnum(f.max),fl=pnum(f.fl),c=pnum(f.chg),rv=pnum(f.rv),vo=pnum(f.vol);
-  return s=>{const fu=floatU(s),cu=chgU(s);return(mn==null||s.px>=mn)&&(mx==null||s.px<=mx)&&(fl==null||le(fu,fl))&&(c==null||ge(cu==null?null:cu*100,c))&&(rv==null||ge(rvolU(s),rv))&&(vo==null||s.vol>=vo)}}
+  return s=>{const fu=floatU(s),cu=chgU(s);return(mn==null||s.px>=mn)&&(mx==null||s.px<=mx)&&(fl==null||floatPass(fu,fl,true))&&(c==null||ge(cu==null?null:cu*100,c))&&(rv==null||ge(rvolU(s),rv))&&(vo==null||s.vol>=vo)}}
 /* Each pillar is true, false, or null when its input is unknown or not usable (shown as unknown, counted as not met). */
 function pillarsU(s){const c=chgU(s),rv=rvolU(s),fu=floatU(s);return[s.px==null?null:s.px>=2&&s.px<=20,c==null?null:c>=0.1,rv==null?null:rv>=5,!!(s.cat&&s.newsDone),fu==null?null:fu<10]}
 function pillars(s){return pillarsU(s).map(v=>v===true)}
