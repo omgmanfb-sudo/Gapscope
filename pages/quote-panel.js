@@ -18,7 +18,11 @@ function ring(s){const rng=s.hi>s.lo&&s.lo<1e9?Math.max(0,Math.min(1,(s.px-s.lo)
 /* Regular session only: Alpaca gives no supported pre-market or after-hours times. */
 /* Publication and retrieval times are different things: both are shown. */
 const newsTimes=n=>[n.publisher?'Publisher: '+n.publisher:'','Provider: '+(n.provider||'unknown'),n.pt?'Published '+new Date(n.pt).toLocaleString()+(MODE==='replay'?' (replay day)':''):'Publication time unknown',n.rt?'Retrieved '+new Date(n.rt).toLocaleString():'Retrieval time: none (made up)'].filter(Boolean).join(' · ');
-function sessNote(){if(MODE!=='sim'){const day=regularDay(calNow().d),n=calNow();if(day===undefined)return 'Market hours unknown';if(!day)return 'No regular session today · extended hours: times not confirmed';
+/* Live: the Alpaca clock says whether the regular session is open and when it next opens or closes.
+   Without a clock answer (and in Replay) the calendar's regular hours are used. */
+const etWhen=x=>x==null?'time not given':new Date(x).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'})+' ET';
+function sessNote(){if(MODE==='live'&&cal.clock){const c=cal.clock;return clockOpen(Date.now())?'Regular session open · closes '+etWhen(c.next_close):'Regular session closed · opens '+etWhen(c.next_open)+' · extended hours: times not confirmed'}
+  if(MODE!=='sim'){const day=regularDay(calNow().d),n=calNow();if(day===undefined)return 'Market hours unknown';if(!day)return 'No regular session today · extended hours: times not confirmed';
     const f=x=>{const h=Math.floor(x/3600),m=Math.round(x%3600/60);return(h?h+'h ':'')+m+'m'};if(n.s<day.open)return 'Regular session opens in '+f(day.open-n.s)+' · extended hours: times not confirmed';if(n.s<day.close)return 'Regular session closes in '+f(day.close-n.s);return 'Regular session closed · extended hours: times not confirmed'}
   const tt=tod(t);const f=x=>{const h=Math.floor(x/3600),m=Math.round(x%3600/60);return(h?h+'h ':'')+m+'m'};if(tt<OPEN)return 'Regular session opens in '+f(OPEN-tt);if(tt<CLOSE)return 'Regular session closes in '+f(CLOSE-tt);return 'Regular session closed'}
 function renderInfo(){const box=$('#info');if(!box||!sel)return;const s=bySym(sel);if(!s)return;

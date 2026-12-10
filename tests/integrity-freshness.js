@@ -36,7 +36,9 @@ module.exports = (test, assert, dir) => {
     const s = await open(url, { mockAlpaca: { quoteAge: 40e3 } });
     try {
       await live(s.page);
-      const r = await ev(s.page, () => { const x = bySym('TSTA'), q = freshOf(x, 'lq'); const d = calNow().d; cal.days[d] = { open: 0, close: 1 };
+      // the Alpaca clock decides open or closed in Live: open for the quote check, then closed
+      const r = await ev(s.page, () => { const n = Date.now(), x = bySym('TSTA'); cal.clock = { open: true, ts: n, next_open: n + 864e5, next_close: n + 3600e3, rt: n }; const q = freshOf(x, 'lq');
+        cal.clock = { open: false, ts: n, next_open: n + 3600e3, next_close: n + 7200e3, rt: n };
         const p = freshOf(x, 'px'); sel = 'TSTA'; return { q, p, sess: sessNote(), tag: tagF(x, 'px') } });
       assert(r.q.state === 'stale' && /Stale quote/.test(r.q.label), 'quote: ' + JSON.stringify(r.q));
       assert(/^Regular session closed · last trade at/.test(r.p.label) && !/Market closed/.test(r.tag) && !/>Closed/.test(r.tag), 'closed wording: ' + JSON.stringify(r.p));
@@ -47,7 +49,8 @@ module.exports = (test, assert, dir) => {
     const s = await open(url, { mockAlpaca: true });
     try {
       await live(s.page);
-      const r = await ev(s.page, () => { const x = bySym('TSTA'); const before = scanList('gain').map(s => s.sym).includes('TSTA');
+      // regular session open by the clock, so the result does not depend on the time the test runs
+      const r = await ev(s.page, () => { const n = Date.now(); cal.clock = { open: true, ts: n, next_open: n + 864e5, next_close: n + 3600e3, rt: n }; const x = bySym('TSTA'); const before = scanList('gain').map(s => s.sym).includes('TSTA');
         setF(x, 'px', x.px, { src: 'alpaca-iex', pt: Date.now() - 600e3, rt: Date.now() - 600e3, via: 'snapshot' }, sessionGen);
         pins.add('TSTA'); boxes[0].k = 'gain'; renderScan(); const after = scanList('gain').map(s => s.sym).includes('TSTA');
         const row = document.querySelector('#sb0 tr[data-s=TSTA]'); pins.delete('TSTA'); return { before, after, shown: !!row, tag: row ? row.querySelector('.fs') && row.querySelector('.fs').textContent : '' } });

@@ -125,9 +125,9 @@ function startLive(){
   enterMode('live');live.stop=false;live.ok=false;live.lastErr='';live.newsSeen=false;live.fallback=false;t=et(Date.now()).s;
   document.body.classList.add('live');$('#fnote').textContent=liveNote();setConn('connecting','Connecting to Alpaca…');
   alerts.push({t,sym:'',msg:'Live data from Alpaca. Volume and quotes come from the '+live.feed.toUpperCase()+' feed.',kind:''});
-  loadCalendar(sessionGen,et(Date.now()).d);
+  loadCalendar(sessionGen,et(Date.now()).d);loadClock(sessionGen);
   pollScan().then(()=>{pollNews();if(live.ok)wsConnect()});
-  live.timers.push(setInterval(pollScan,15000),setInterval(pollNews,60000));
+  live.timers.push(setInterval(pollScan,15000),setInterval(pollNews,60000),setInterval(()=>loadClock(sessionGen),60000));
 }
 /* Live chosen but no keys on this device: stay in Live, empty, and say so. Never Demo Data. */
 function liveWaiting(){enterMode('live');live.stop=true;t=et(Date.now()).s;document.body.classList.add('live');$('#fnote').textContent=liveNote();setConn('waiting','Waiting for keys: add your Alpaca keys in Data source')}

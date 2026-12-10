@@ -53,6 +53,12 @@ function dailyBars(sym, day) {
 // ET calendar helpers for the mock: weekdays are trading days unless opts.holiday names one.
 const etDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 const isWeekday = d => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w > 0 && w < 6 };
+const etSecs = ms => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms)); const g = t => +p.find(x => x.type === t).value; return g('hour') * 3600 + g('minute') * 60 + g('second') };
+// The default mock clock agrees with the mock calendar: open 9:30 to 16:00 ET (13:00 on opts.earlyClose) on weekdays that are not opts.holiday.
+function clockFromCalendar(opts) { const n = Date.now(), d = etDay(n), s = etSecs(n), close = d === opts.earlyClose ? 46800 : 57600, trading = isWeekday(d) && d !== opts.holiday;
+  if (trading && s >= 34200 && s < close) return { open: true, closeIn: (close - s) * 1000, openIn: 864e5 };
+  let k = 0, x = d; if (!trading || s >= close) { do { x = dayShift(x, 1); k++ } while (!isWeekday(x) || x === opts.holiday) }
+  return { open: false, openIn: (k * 86400 + 34200 - s) * 1000, closeIn: (k * 86400 + 57600 - s) * 1000 } }
 const dayShift = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
 function prevTrading(d, opts) { let x = dayShift(d, -1); while (!isWeekday(x) || x === (opts || {}).holiday) x = dayShift(x, -1); return x }
 function refTrading(opts) { const d = etDay(Date.now()); return isWeekday(d) && d !== (opts || {}).holiday ? d : prevTrading(d, opts) }
@@ -90,7 +96,8 @@ async function mockAlpaca(page, opts = {}) {
       while (d <= end) { if (isWeekday(d) && d !== opts.holiday) out.push({ date: d, open: '09:30', close: d === opts.earlyClose ? '13:00' : '16:00', session_open: '0400', session_close: '2000' }); d = dayShift(d, 1) }
       return json(out);
     }
-    if (which === 'clock') return json({ timestamp: new Date().toISOString(), is_open: false, next_open: new Date(Date.now() + 864e5).toISOString(), next_close: new Date(Date.now() + 1.2 * 864e5).toISOString() });
+    // opts.clock: { open, openIn, closeIn } in ms from now, so tests can make the clock disagree with the calendar
+    if (which === 'clock') { const c = opts.clock || clockFromCalendar(opts), n = Date.now(); return json({ timestamp: new Date(n).toISOString(), is_open: !!c.open, next_open: new Date(n + (c.openIn != null ? c.openIn : 864e5)).toISOString(), next_close: new Date(n + (c.closeIn != null ? c.closeIn : 1.2 * 864e5)).toISOString() }) }
     if (opts.noBars && which.endsWith('bars')) return json({ bars: {}, next_page_token: null });
     const syms = (u.searchParams.get('symbols') || '').split(',').filter(Boolean);
     if (u.pathname.includes('/screener/stocks/movers')) return json({ gainers: SYMS.map(s => ({ symbol: s, percent_change: 25, price: BASE[s] * 1.25 })), losers: [] });

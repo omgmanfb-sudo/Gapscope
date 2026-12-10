@@ -15,7 +15,7 @@ function setPart(k,ok,msg,g){if(g!=null&&g!==sessionGen)return;conn.parts[k]={ok
     conn.state=P.quotes&&!P.quotes.ok?'error':!P.quotes?'connecting':bad.length?'partial':'connected';
     conn.msg=conn.state==='error'?P.quotes.msg:bad.map(x=>PART_NAMES[x]+' unavailable'+(P[x].msg?' ('+P[x].msg+')':'')).join(' · ')}
   conn.at=Date.now();renderConn()}
-const PART_NAMES={movers:'Top movers',actives:'Most active',quotes:'Quotes',stream:'Live stream',news:'News',calendar:'Market calendar',bars:'Replay bars'};
+const PART_NAMES={movers:'Top movers',actives:'Most active',quotes:'Quotes',stream:'Live stream',news:'News',calendar:'Market calendar',clock:'Market clock',bars:'Replay bars'};
 /* Kept for older callers: a status message that does not change the mode. */
 function setStatus(m,bad){setConn(bad?'error':conn.state==='idle'?'connected':conn.state,m)}
 /* creds is optional: {key, secret} to check new keys before they replace the ones in use. */
