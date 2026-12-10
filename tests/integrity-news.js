@@ -19,7 +19,7 @@ module.exports = (test, assert) => {
   test('integrity', 'news provider attribution with Alpaca and Finnhub; retrieval time taken after each reply', async ({ url }) => {
     const s = await open(url, { mockAlpaca: { delay: { news: 400 } } });
     try {
-      await finnhub(s.page, 0, 300); await ev(s.page, () => store.set('fhkey', 'FH'));
+      await finnhub(s.page, 0, 300); await ev(s.page, () => { live.fh = 'FH' }); // the Finnhub key in use (as after Data source)
       await live(s.page);
       const r = await news(s.page);
       const a = r.items.find(x => x.provider === 'alpaca'), f = r.items.find(x => x.provider === 'finnhub');
@@ -33,7 +33,7 @@ module.exports = (test, assert) => {
   test('integrity', 'partial news failure: the answering provider is kept, the other\'s error is shown beside it', async ({ url }) => {
     const s = await open(url, { mockAlpaca: { failOn: { news: 500 } } });
     try {
-      await finnhub(s.page, 0); await ev(s.page, () => store.set('fhkey', 'FH'));
+      await finnhub(s.page, 0); await ev(s.page, () => { live.fh = 'FH' }); // the Finnhub key in use (as after Data source)
       await live(s.page);
       let r = await news(s.page);
       assert(r.src === 'finnhub' && r.st === 'ok' && r.items.length === 1 && r.items[0].provider === 'finnhub' && /Alpaca news/.test(r.err), 'Alpaca failed: ' + JSON.stringify(r));
@@ -46,7 +46,7 @@ module.exports = (test, assert) => {
   test('integrity', 'all news providers fail at first: N/A with the reasons', async ({ url }) => {
     const s = await open(url, { mockAlpaca: { failOn: { news: 500 } } });
     try {
-      await finnhub(s.page, 500); await ev(s.page, () => store.set('fhkey', 'FH'));
+      await finnhub(s.page, 500); await ev(s.page, () => { live.fh = 'FH' }); // the Finnhub key in use (as after Data source)
       await live(s.page);
       const r = await news(s.page);
       assert(r.st === 'error' && !r.items.length && /Alpaca news/.test(r.err) && /Finnhub news 500/.test(r.err), JSON.stringify(r));

@@ -45,6 +45,10 @@ module.exports = (test, assert) => {
       const k = await saved(s.page), u = await inUse(s.page);
       assert(same(k, { gs_akey: '"TESTKEYID"', gs_asec: '"TESTSECRET"', gs_fhkey: '"NEWFH"', gs_avkey: '"NEWAV"' }), 'saved: ' + JSON.stringify(k));
       assert(u.mode === 'live' && u.fh === 'NEWFH' && u.av === 'NEWAV' && u.key === GOOD.key, 'in use: ' + JSON.stringify(u));
+      // after a reload the remembered keys are back in use and Live starts with them
+      await s.page.reload(); await s.page.waitForTimeout(2000);
+      const r = await inUse(s.page), st = await ev(s.page, () => conn.state);
+      assert(r.mode === 'live' && r.key === GOOD.key && r.fh === 'NEWFH' && r.av === 'NEWAV' && st !== 'waiting', 'after reload: ' + JSON.stringify(r) + ' ' + st);
     } finally { await done(s) }
   });
 
