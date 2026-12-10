@@ -321,16 +321,31 @@ test('saved', 'backup file holds every saved setting except API keys', async ({ 
 test('popout', 'a panel pops out into its own window, keeps working, and docks back', async ({ url }) => {
   const s = await open(url);
   try {
-    await ev(s.page, () => speedBtn(20));
+    await ev(s.page, () => speedBtn(20)); await s.page.waitForTimeout(800);
+    const look = () => { const q = x => { const e = document.querySelector(x); if (!e) return null; const c = getComputedStyle(e); return [c.backgroundColor, c.color, c.fontSize, c.fontFamily, c.display, c.borderTopWidth].join('|') }; return [q('#pScan'), q('#pScan .sbox th'), q('#pScan .sbox td'), q('#scSet')] };
+    const lookMain = await s.page.evaluate(look);
     const [pop] = await Promise.all([s.page.waitForEvent('popup'), ev(s.page, () => document.querySelector('#pScan .popB').click())]);
     await pop.waitForTimeout(1200);
     const r = await pop.evaluate(() => ({ title: document.title, rows: document.querySelectorAll('#pScan tr[data-s]').length }));
     assert(/Scanners/.test(r.title) && r.rows > 0, 'popped-out scanner not working: ' + JSON.stringify(r));
+    const lookPop = await pop.evaluate(look);
+    assert(JSON.stringify(lookPop) === JSON.stringify(lookMain), 'popped-out panel looks different: ' + JSON.stringify(lookMain) + ' vs ' + JSON.stringify(lookPop));
     assert(await ev(s.page, () => !document.getElementById('pScan') && document.getElementById('main').classList.contains('pop-pScan')), 'panel still in the main window');
     await pop.close(); await s.page.waitForTimeout(500);
     assert(await ev(s.page, () => !!document.querySelector('#main #pScan') && !document.getElementById('main').classList.contains('pop-pScan')), 'panel did not dock back');
     assert(!s.errors.length, s.errors.join('\n'));
   } finally { await s.browser.close() }
+});
+
+/* ---------- offline cache and file rules ---------- */
+test('files', 'offline cache lists every file the page loads, and no app file is over 300 lines', async () => {
+  const fs = require('fs');
+  const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(dir, 'sw.js'), 'utf8');
+  const files = [...html.matchAll(/<(?:script src|link rel="stylesheet" href)="([^"]+)"/g)].map(m => m[1]).filter(f => !/^https?:/.test(f));
+  const missing = files.filter(f => !sw.includes("'./" + f + "'") || !fs.existsSync(path.join(dir, f)));
+  assert(!missing.length, 'not in the offline list or missing on disk: ' + missing);
+  const long = files.concat(['index.html', 'sw.js']).filter(f => fs.readFileSync(path.join(dir, f), 'utf8').split('\n').length > 300);
+  assert(!long.length, 'files over 300 lines: ' + long);
 });
 
 /* ---------- layout ---------- */

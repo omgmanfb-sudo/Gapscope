@@ -60,6 +60,13 @@ async function snapshot(dir, browser) {
         out.shots[k] = await page.screenshot();
         await ev(page, () => { document.querySelectorAll('.ov').forEach(o => o.hidden = true); const m = document.getElementById('ctxM'); if (m) m.hidden = true });
       }
+      for (const id of ['pScan', 'pTape', 'pInfo', 'pChart']) {
+        const [pop] = await Promise.all([page.waitForEvent('popup'), ev(page, id => document.querySelector('#' + id + ' .popB').click(), id)]);
+        await pop.addStyleTag({ content: '*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important}' });
+        await ev(page, () => { Object.keys(dirty).forEach(k => dirty[k] = true); charts.forEach(c => c.dirty = true) }); await page.waitForTimeout(900);
+        out.shots['popout-' + id] = await pop.screenshot(); await pop.close(); await page.waitForTimeout(400);
+      }
+      out.shots['after-popouts'] = await page.screenshot();
       out.backup = await ev(page, () => {
         let blob = null; const orig = URL.createObjectURL; URL.createObjectURL = b => { blob = b; return 'blob:x' };
         const oc = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () {};

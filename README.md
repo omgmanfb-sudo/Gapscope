@@ -32,4 +32,4 @@ A scanner-first stock charting and market research workstation that runs in the 
 
 Gapscope is for research only and has no trading. Not investment advice. Free Alpaca data comes from the IEX exchange, which covers only part of US trading.
 
-**Tests**: see [tests/README.md](tests/README.md). **v12** (with paper trading) is kept on the `release-v12` branch.
+**Code layout**: `index.html` loads small files from `data/`, `components/`, `pages/`, `app/` and `styles/`; see [CLAUDE.md](CLAUDE.md). **Tests**: see [tests/README.md](tests/README.md). **v12** (with paper trading) is kept on the `release-v12` branch.

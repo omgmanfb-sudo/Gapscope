@@ -12,6 +12,15 @@ Keep the app organised so a beginner can read it.
 - **Before writing anything new, check if it already exists**, and reuse or extend it.
 - **Reorganise one folder at a time** (for example `data/`, then `components/`, then `pages/`), without changing what the app does. The full test suite must pass after each folder, and each folder is its own commit.
 
+## How the files fit together
+
+- `index.html` holds the page head, all screen and dialog markup, and the list of files in load order.
+- Files load with plain `<script src>` tags, one after another, in the order listed in `index.html`. They share one scope: a name declared at the top of one file can be used by files loaded after it. There are no imports, exports or build step.
+- Order matters. Code that runs while the page loads can only use names from files listed above it. Functions called later (from clicks or the redraw loop) can live anywhere.
+- Folders: `data/` (storage, backups, Demo Data, Alpaca, Finnhub, Alpha Vantage, Replay), `components/` (shared pieces such as charts, indicators, alerts, hotkeys), `pages/` (screens and dialogs), `app/` (the redraw loop and start-up), `styles/` (CSS, numbered in cascade order).
+- When adding a file, add it to `index.html` in the right place and to the `SHELL` list in `sw.js`. A test checks both and the 300-line limit.
+- Before/after checks for refactors: `node tests/compare.js <old-folder> <new-folder>` and `node tests/line-check.js <old index.html> <new-folder>`.
+
 ## Product rules (v13)
 
 - Gapscope is a scanner-first market research workstation. No paper trading, order execution or broker credentials.

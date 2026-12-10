@@ -7,7 +7,9 @@ const POP_T={pScan:'Scanners',pChart:'Charts',pTape:'Time and sales',pInfo:'Stoc
 function popOut(id){if(pops.has(id)){pops.get(id).w.focus();return}const el=document.getElementById(id);if(!el)return;const r=el.getBoundingClientRect();
   const w=window.open('','gs_'+id,`popup,width=${Math.round(Math.max(420,r.width))},height=${Math.round(Math.max(360,r.height))}`);if(!w){toast('Your browser blocked the pop-out window. Allow pop-ups for this site.');return}
   const d=w.document;d.open();d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Gapscope · '+POP_T[id]+'</title></head><body class="popb"></body></html>');d.close();
-  document.querySelectorAll('style,link[rel=stylesheet],link[rel=preconnect]').forEach(s=>d.head.appendChild(d.importNode(s,true)));
+  // copy the app's styles into the new window; our own style files are copied as text so the panel is styled at once
+  // (a relative file link would not load in the blank pop-out window)
+  document.querySelectorAll('style,link[rel=stylesheet],link[rel=preconnect]').forEach(s=>{let css=null;try{if(s.tagName==='LINK'&&s.sheet&&new URL(s.href).origin===location.origin)css=[...s.sheet.cssRules].map(r=>r.cssText).join('\n')}catch(e){}if(css==null){d.head.appendChild(d.importNode(s,true));return}const st=d.createElement('style');st.textContent=css;d.head.appendChild(st)});
   for(const at of document.documentElement.attributes)d.documentElement.setAttribute(at.name,at.value);
   const ph=document.createComment('pop:'+id);el.parentNode.insertBefore(ph,el);d.body.appendChild(d.adoptNode(el));
   pops.set(id,{w,ph,el});$('#main').classList.add('pop-'+id);
