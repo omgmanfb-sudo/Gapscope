@@ -32,7 +32,53 @@ Keep the app organised so a beginner can read it.
 
 ## Working process
 
-- Work in stages. Each stage ends with a commit, a deploy, and a report: what changed, retained, removed, tests run, results, known limitations, remaining work.
-- Run `node tests/run.js` after every stage; scanner, chart, indicator, alert and replay tests must keep passing.
-- Explain architecture changes before making them.
-- Deploy: push to `main` (GitHub Pages), and bump the cache name in `sw.js`.
+Aim for fewer review rounds, not fewer checks.
+
+- Work in stages. Explain architecture changes before making them.
+- Run `node tests/run.js` after every stage. The scanner, chart, indicator, alert and replay tests must keep passing.
+- Production is `main` (GitHub Pages). Do all work on a separate branch, opened as a pull request.
+
+### 1. One implementation batch per scope
+
+- Inspect the relevant code and the agreed baseline before changing anything.
+- Put all approved changes for a scope into one batch. Make no unapproved scope changes, and keep behaviour outside the scope unchanged.
+- Work incrementally, running the relevant tests after each logical change.
+
+### 2. Self-review before handoff
+
+- Run the complete test suite and read the complete diff, not just the file summary.
+- Check initialisation, persistence, migration, caching, error handling and reload behaviour.
+- Look for direct writes that bypass `setF`, stale asynchronous updates, data loss, wrong provenance and silent fallbacks.
+- Check the 300-line limit, load order in `index.html`, the `sw.js` offline list and cache name, and compatibility with saved data.
+- Do not call a requirement satisfied without both implementation and test evidence. A passing test name is not proof on its own.
+
+### 3. One complete review package
+
+Ask for review only when the package is complete, and send it in one message:
+
+- baseline and implementation commit hashes
+- complete diff and changed-file list
+- full test log
+- regression comparison against the baseline (`tests/compare.js`)
+- acceptance-criteria checklist mapped to implementation files and tests
+- migration and persistence results, where relevant
+- known limitations and outstanding external validation
+- whether anything was merged or deployed
+
+### 4. One consolidated correction batch
+
+- Address all review findings together where practical.
+- If a finding seems wrong, explain why with specific code and test evidence. Never ignore it silently.
+- Rerun the complete test suite, then send a short delta report with the updated evidence package.
+
+### 5. Approval gates
+
+- Never merge without the owner's explicit approval.
+- Never deploy without a separate explicit approval. Merge approval does not imply deployment approval.
+- Deploying means pushing to `main` (GitHub Pages). Bump the cache name in `sw.js` for every deployed change.
+
+### 6. Honest validation
+
+- Keep automated mock tests separate from real-provider validation. The tests use a mock Alpaca.
+- Never claim a real API, provider, feed or production environment was verified when only mocks were used.
+- Record unresolved limitations as open. Never treat them as passed.
