@@ -34,7 +34,7 @@ function mkStock(d){
   const [sym,name,prev,float,avg,head]=d;
   const cat=!!head;
   const s=initFields({sym,name,head,cat,bars:[],prints:[],pv:0,
-    mu:0,sig:(cat?0.0011:0.00035)*(0.7+rnd()*0.6),act:1,boost:0,boostT:0,newsT:0,newsDone:false,hodAt:0,lastAlert:-999,book:null,daily:[]});
+    mu:0,sig:(cat?0.0011:0.00035)*(0.7+rnd()*0.6),act:1,boost:0,boostT:0,newsT:0,newsDone:false,hodAt:0,lastAlert:-999,book:null,daily:[]},sessionGen);
   const g=sessionGen,D={src:'demo'};
   setF(s,'prev',prev,D,g);setF(s,'float',float,D,g);setF(s,'avg',avg,D,g);setF(s,'vol',0,D,g);setF(s,'halt',0,D,g);
   setF(s,'open',null,{src:'demo',st:'pending',why:'Opens at 9:30'},g);setF(s,'hi',null,{src:'demo',st:'pending',why:'No trades yet'},g);setF(s,'lo',null,{src:'demo',st:'pending',why:'No trades yet'},g);

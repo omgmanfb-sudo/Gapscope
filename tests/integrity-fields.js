@@ -12,9 +12,16 @@ module.exports = (test, assert, dir) => {
   test('integrity', 'every tracked field matches its record on every update path', async ({ url }) => {
     // no code outside field-meta.js may assign a tracked field directly
     const files = ['data', 'components', 'pages', 'app'].flatMap(d => fs.readdirSync(path.join(dir, d)).map(f => path.join(dir, d, f)));
+    // any object, any spelling of the assignment; alc.vol is the alert sound volume, not a stock field
+    const FIELD = /\b(?!alc\.)[A-Za-z_$][\w$]*\.(px|prev|open|hi|lo|vol|avg|lq|float|halt)\s*(=(?!=)|\+=|-=|\+\+|--)|\[\s*['"](px|prev|open|hi|lo|vol|avg|lq|float|halt)['"]\s*\]\s*=(?!=)/;
     const direct = files.filter(f => !f.endsWith('field-meta.js')).flatMap(f => fs.readFileSync(f, 'utf8').split('\n').map((l, i) => [f, i + 1, l]))
-      .filter(([, , l]) => /\b(s|ls|x|o)\.(px|prev|open|hi|lo|vol|avg|lq|float|halt)\s*(=(?!=)|\+=|-=)/.test(l)).map(([f, i]) => path.basename(f) + ':' + i);
+      .filter(([, , l]) => FIELD.test(l)).map(([f, i]) => path.basename(f) + ':' + i);
     assert(!direct.length, 'direct writes outside setF: ' + direct);
+    // inside field-meta.js, only setF and failF assign a field value (o[f]=), and initFields goes through setF
+    const meta = fs.readFileSync(path.join(dir, 'data', 'field-meta.js'), 'utf8').split('\n');
+    const writers = meta.filter(l => /\b[os]\[f\]\s*=(?!=)/.test(l)).map(l => (l.match(/function (\w+)/) || ['', '(inside ' + (meta.slice(0, meta.indexOf(l)).reverse().find(x => /function \w+/.test(x)) || '').match(/function (\w+)/)[1] + ')'])[1]);
+    assert(writers.length === 2 && writers.every(w => /setF|failF/.test(w)), 'field writers in field-meta.js: ' + writers);
+    assert(/function initFields[^\n]*setF\(/.test(meta.join('\n')), 'initFields does not use setF');
     const s = await open(url, { mockAlpaca: true });
     try {
       await ev(s.page, () => speedBtn(60)); await s.page.waitForTimeout(1500);
@@ -64,6 +71,24 @@ module.exports = (test, assert, dir) => {
         const x = S[0]; setF(x, 'avg', null, { src: 'demo', st: 'missing', why: 'test' }, sessionGen); return { diff, na: rvol(x), txt: FLD.rvol[3](rvol(x)), head: COLS.rvol } });
       assert(r.diff < 1e-12, 'calculation changed by ' + r.diff);
       assert(r.na === null && r.txt === 'N/A' && r.head === 'Vol/Yday', JSON.stringify(r));
+    } finally { await done(s) }
+  });
+
+  test('integrity', 'new stocks are set up through setF: pending records, refused for an older session', async ({ url }) => {
+    const s = await open(url, { mockAlpaca: true });
+    try {
+      const r = await ev(s.page, T => { const g = sessionGen, a = initFields({ sym: 'NEW1' }, g), old = initFields({ sym: 'NEW2' }, g - 1);
+        return { ok: !!a && T.every(f => a[f] === null && a.m[f].st === 'pending' && a.m[f].v === null), old } }, ['px', 'prev', 'open', 'hi', 'lo', 'vol', 'avg', 'lq', 'float', 'halt']);
+      assert(r.ok && r.old === null, JSON.stringify(r));
+    } finally { await done(s) }
+  });
+  test('integrity', 'a symbol looked up in Live gets its values and records', async ({ url }) => {
+    const s = await open(url, { mockAlpaca: { anySymbol: true } });
+    try {
+      await live(s.page);
+      await ev(s.page, () => gotoSym('ZZZQ')); await s.page.waitForTimeout(500);
+      const r = await ev(s.page, () => { const x = bySym('ZZZQ'); return x && { px: x.px, st: recF(x, 'px').st, src: recF(x, 'px').src, lookup: !!(store.get('watch', []) || []).includes('ZZZQ') } });
+      assert(r && r.px > 0 && r.st === 'ok' && r.src === 'alpaca-iex' && r.lookup, 'looked-up symbol has no values: ' + JSON.stringify(r));
     } finally { await done(s) }
   });
 };

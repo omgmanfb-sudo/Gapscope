@@ -7,7 +7,8 @@ $('#symF').addEventListener('submit',e=>{e.preventDefault();const v=$('#symI').v
 async function gotoSym(v){if(!v)return;
   if(MODE!=='live'){if(bySym(v))select(v);else toast(v+(MODE==='replay'?' is not loaded in this replay.':' is not in Demo Data. Connect live data to look up real stocks.'));return}
   if(!/^[A-Z.]{1,6}$/.test(v)){toast('Enter a ticker like TSLA');return}
-  try{const r=await api('/v2/stocks/snapshots?feed='+live.feed+'&symbols='+v);const sn=(r.snapshots||r)[v];if(!sn){toast('No data for '+v);return}applySnap(liveStock(v),sn);const w=store.get('watch',[])||[];if(!w.includes(v)){w.unshift(v);store.set('watch',w.slice(0,20))}select(v);if(innerWidth<=1000)setView('chart')}catch(err){toast(liveErr(err,v))}}
+  const g=sessionGen;
+  try{const r=await api('/v2/stocks/snapshots?feed='+live.feed+'&symbols='+v);if(g!==sessionGen)return;const sn=(r.snapshots||r)[v];if(!sn){toast('No data for '+v);return}applySnap(liveStock(v),sn,g);const w=store.get('watch',[])||[];if(!w.includes(v)){w.unshift(v);store.set('watch',w.slice(0,20))}select(v);if(innerWidth<=1000)setView('chart')}catch(err){toast(liveErr(err,v))}}
 /* type anywhere to pick a symbol */
 function openSq(ch){showDlg('sqD',true);const i=$('#sqI');i.value=ch||'';renderSq();i.focus();try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}}
 let sqIdx=0;

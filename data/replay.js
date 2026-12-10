@@ -7,7 +7,7 @@ let replayDay0=0,replayFeed='';
 const replayMs=secs=>replayDay0+secs*1000;
 function etMidnight(d){for(const h of [4,5]){const ms=Date.parse(d+'T0'+h+':00:00Z'),e=et(ms);if(e.d===d&&e.s===0)return ms}return Date.parse(d+'T05:00:00Z')}
 function replayStock(sym,o){const g=o.g,src='alpaca-'+o.feed,s=initFields({sym,name:sym,head:'',cat:false,newsDone:false,newsT:0,bars:o.hist,prints:[],pv:0,hodAt:0,lastAlert:-999,
-    daily:o.dl.map((b,i)=>({t:i,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v})),rb:o.rb,ri:0,replay:true,rsrc:src,rrt:o.rt,rnews:[]});
+    daily:o.dl.map((b,i)=>({t:i,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v})),rb:o.rb,ri:0,replay:true,rsrc:src,rrt:o.rt,rnews:[]},g);if(!s)return null;
   const P={src,pt:o.pd&&o.pd.t?pms(o.pd.t):null,rt:o.rt};
   if(o.pd){setF(s,'prev',o.pd.c,P,g);setF(s,'avg',(o.pd.v||0)/1e6,P,g)}
   else{setF(s,'prev',null,{src,st:'missing',why:'No daily bar before '+replayDate,rt:o.rt},g);setF(s,'avg',null,{src,st:'missing',why:'No daily bar before '+replayDate,rt:o.rt},g)}
@@ -42,7 +42,7 @@ async function startReplay(cfg){
     if(!rb.length)continue;
     let hpv=0,hv=0,hd='';const hist=all.filter(x=>x.e.d<d0).map(({e,b})=>{if(e.d!==hd){hd=e.d;hpv=0;hv=0}hpv+=(b.vw||b.c)*b.v;hv+=b.v;const k=Math.round((Date.parse(d0)-Date.parse(e.d))/864e5);return{t:e.s-e.s%60-k*86400,o:b.o,h:b.h,l:b.l,c:b.c,v:b.v,vw:hpv/Math.max(1,hv)}});
     const dl=(days[sym]||[]).filter(b=>et(pms(b.t)).d<d0),pd=dl[dl.length-1];
-    S.push(replayStock(sym,{pd,rb,dl,hist,feed,rt:fetchedAt,g}));
+    const rs=replayStock(sym,{pd,rb,dl,hist,feed,rt:fetchedAt,g});if(rs)S.push(rs);
   }
   if(!S.length)throw new Error('No minute bars found for those tickers on '+d0+'. Check the date is a trading day.');
   news.forEach(n=>{const e=et(pms(n.created_at));if(e.d!==d0)return;(n.symbols||[]).forEach(k=>{const s=bySym(k);if(!s)return;s.rnews.push({h:n.headline,src:n.source||'',t:e.s,url:n.url,pt:pms(n.created_at),rt:fetchedAt});if(!s.cat){s.cat=true;s.head=n.headline;s.newsT=e.s}})});

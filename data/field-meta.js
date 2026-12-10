@@ -31,5 +31,6 @@ function failF(o,f,error,g){
 const unsupF=(o,f,why,src,g)=>setF(o,f,null,{src,st:'unsupported',why,rt:null},g);
 const recF=(o,f)=>(o&&o.m&&o.m[f])||null;
 function fieldOk(o,f){const r=recF(o,f);return !!r&&r.st==='ok'&&r.v===o[f]}
-/* Set up every tracked field of a new stock as pending, so a record always exists. */
-function initFields(s){s.m={};TRACKED.forEach(f=>{s.m[f]=blankRec();s[f]=null});return s}
+/* Set up every tracked field of a new stock as pending, through setF, so a record always exists and
+   even the first write is checked against the session. Returns null if the session has moved on. */
+function initFields(s,g){s.m={};return TRACKED.every(f=>setF(s,f,null,{src:'unknown',st:'pending',rt:null},g))?s:null}

@@ -5,7 +5,7 @@
 const LIVE_F=['px','vol','open','hi','lo','lq'];
 const lsrc=()=>'alpaca-'+live.feed;
 function liveStock(sym){let s=bySym(sym);if(s)return s;const g=sessionGen;
-  s=initFields({sym,name:sym,head:'',cat:false,newsDone:false,newsT:0,bars:[],prints:[],pv:0,hodAt:0,lastAlert:-999,daily:[],hist:[],live:true,orig:{}});
+  s=initFields({sym,name:sym,head:'',cat:false,newsDone:false,newsT:0,bars:[],prints:[],pv:0,hodAt:0,lastAlert:-999,daily:[],hist:[],live:true,orig:{}},g);if(!s)return null;
   unsupF(s,'halt','Halt data is not in Alpaca\'s feed',lsrc(),g);applyCachedFloat(s,g);S.push(s);return s}
 const mx=(a,b)=>a==null?b:Math.max(a,b),mn=(a,b)=>a==null?b:Math.min(a,b);
 function applySnap(s,sn,g){
