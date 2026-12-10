@@ -77,11 +77,13 @@ async function mockAlpaca(page, opts = {}) {
     const json = b => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
     const err = (st, m) => route.fulfill({ status: st, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ message: m || 'test failure' }) });
     if (opts.fail) return err(401, 'forbidden');
+    // opts.keys: only this key pair is accepted, like the real service; any other pair gets 401
+    if (opts.keys) { const h = route.request().headers(); if (h['apca-api-key-id'] !== opts.keys.key || h['apca-api-secret-key'] !== opts.keys.secret) return err(401, 'forbidden') }
     // per-endpoint failures and delays, so partial failures and late replies can be tested
     const F = opts.failOn || {}, path = u.pathname;
     const which = /movers/.test(path) ? 'movers' : /most-actives/.test(path) ? 'actives' : path === '/v2/stocks/snapshots' ? 'snapshots' : /news/.test(path) ? 'news' : /calendar/.test(path) ? 'calendar' : /clock/.test(path) ? 'clock' : /bars/.test(path) ? (u.searchParams.get('feed') === 'sip' ? 'sipbars' : 'bars') : 'other';
     if (opts.offline && which !== 'other') return route.abort();
-    if (typeof opts.failOn === 'function' ? opts.failOn(which) : F[which]) return err(typeof opts.failOn === 'function' ? 503 : F[which], 'test ' + which + ' failure');
+    if (typeof opts.failOn === 'function' ? opts.failOn(which, u) : F[which]) return err(typeof opts.failOn === 'function' ? 503 : F[which], 'test ' + which + ' failure');
     if (opts.delay && opts.delay[which]) await new Promise(r => setTimeout(r, opts.delay[which]));
     if (which === 'calendar') {
       const out = []; let d = u.searchParams.get('start'); const end = u.searchParams.get('end');

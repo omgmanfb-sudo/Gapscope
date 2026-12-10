@@ -18,8 +18,9 @@ function setPart(k,ok,msg,g){if(g!=null&&g!==sessionGen)return;conn.parts[k]={ok
 const PART_NAMES={movers:'Top movers',actives:'Most active',quotes:'Quotes',stream:'Live stream',news:'News',calendar:'Market calendar',bars:'Replay bars'};
 /* Kept for older callers: a status message that does not change the mode. */
 function setStatus(m,bad){setConn(bad?'error':conn.state==='idle'?'connected':conn.state,m)}
-async function api(path,host){
-  const r=await fetch((host||'https://data.alpaca.markets')+path,{headers:{'APCA-API-KEY-ID':live.key,'APCA-API-SECRET-KEY':live.secret}});
+/* creds is optional: {key, secret} to check new keys before they replace the ones in use. */
+async function api(path,host,creds){const c=creds||live;
+  const r=await fetch((host||'https://data.alpaca.markets')+path,{headers:{'APCA-API-KEY-ID':c.key,'APCA-API-SECRET-KEY':c.secret}});
   if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error('Alpaca '+r.status+(m?': '+m:''))}
   return r.json();
 }

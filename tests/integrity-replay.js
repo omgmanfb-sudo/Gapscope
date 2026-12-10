@@ -25,7 +25,7 @@ module.exports = (test, assert, dir) => {
       assert(await noDemo(s.page) === 0, 'Demo tickers appeared');
     } finally { await done(s) }
   });
-  test('integrity', 'Replay with bad keys or no bars stays in Replay with an error', async ({ url }) => {
+  test('integrity', 'Replay restored on reload: saved keys now rejected, or no bars, stays in Replay with an error', async ({ url }) => {
     for (const mock of [{ fail: true }, { noBars: true }]) {
       const s = await open(url, { storage: Object.assign({}, REP, KEYS), mockAlpaca: mock, wait: 2500 });
       try {
