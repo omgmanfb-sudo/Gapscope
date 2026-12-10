@@ -1,7 +1,7 @@
 // Gapscope regression tests.
 // Usage: node tests/run.js [folder-to-serve] [--only=group,group] [--skip=group]
-// Groups: load, scanner, chart, indicator, alert, replay, live, settings, layout, phone, trading
-// "trading" covers the v12 paper-trading features. Stage 1 of v13 removes them, so that group is retired then.
+// Groups: load, scanner, chart, indicator, alert, replay, live, settings, layout, phone, notrading
+// "notrading" checks that v12 paper trading is gone and that its old saved data is handled safely.
 const path = require('path');
 const { serve, open, inkOf, ev, waitFor, SYMS } = require('./lib');
 
@@ -286,14 +286,62 @@ test('phone', 'phone tabs switch views', async ({ url }) => {
   } finally { await s.browser.close() }
 });
 
-/* ---------- v12 paper trading (retired in v13 Stage 1) ---------- */
-test('trading', 'paper order fills and appears in the journal', async ({ url }) => {
+/* ---------- v13: trading removed ---------- */
+test('notrading', 'no trading controls, account or Level 2 remain', async ({ url }) => {
   const s = await open(url);
   try {
-    await ev(s.page, () => { const st = bySym(sel); place(st.sym, 'B', 100, 'MKT'); speedBtn(20) });
-    await s.page.waitForTimeout(800);
-    const r = await ev(s.page, () => ({ pos: Object.keys(acct.pos).length }));
-    assert(r.pos >= 1, 'no position after market buy');
+    const r = await ev(s.page, () => ({
+      ids: ['pTrade', 'pAcct', 'acct', 'tQty', 'tPx', 'chips', 'l2', 'l2b', 'jD', 'eq', 'bp', 'qQty', 'tGear'].filter(id => document.getElementById(id)),
+      words: /buying power|day p&l|journal|flatten|sell half|order ticket|level 2/i.test(document.body.innerText),
+      acts: ACTS.map(a => a[0]), hk: Object.keys(hk), types: AL_TYPES.map(x => x[0]), ux: Object.keys(UX0).filter(k => /^(l2|max|startEq|lev|fee|chips|defQty)/.test(k))
+    }));
+    assert(!r.ids.length, 'trading elements still in the page: ' + r.ids);
+    assert(!r.words, 'trading words still visible on the page');
+    assert(r.acts.join() === 'next,prev,pause', 'hotkey actions: ' + r.acts);
+    assert(!r.hk.some(k => ['buy', 'sell', 'flat', 'cancel', 'half', 'be', 'qup', 'qdn'].includes(k)), 'trade hotkeys left: ' + r.hk);
+    assert(!r.types.includes('fill'), 'order-filled alert type still there');
+    assert(!r.ux.length, 'trading settings left: ' + r.ux);
+    // Time and sales and best bid/ask stay
+    assert(await ev(s.page, () => !!document.getElementById('ts') && /Bid/.test(document.getElementById('tBid').textContent)), 'time and sales or bid/ask missing');
+    assert(await ev(s.page, () => /Demo Data/.test(document.getElementById('fnote').textContent)), 'Demo Data label missing');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+// Old v12 data: seeded journal, live account, trading settings and keys
+const OLD = { gs_journal: JSON.stringify([{ id: 'a', sym: 'XYZ', pnl: 12 }, { id: 'b', sym: 'ABC', pnl: -4 }]), gs_liveAcct: JSON.stringify({ orders: [{ id: 1 }], fills: [{ t: 1 }, { t: 2 }] }), gs_qty: '500', gs_tStop: '"candle"',
+  gs_ux: JSON.stringify({ theme: 'dark', maxLoss: 300, l2Rows: 8, startEq: 30000 }), gs_hk: JSON.stringify({ buy: 'Shift+b', next: 'Shift+n' }), gs_akey: '"TESTKEYID"', gs_asec: '"TESTSECRET"', gs_myScans: '[{"id":"keep"}]' };
+test('notrading', 'old trading data: export is checked, nothing cleared without confirmation', async ({ url }) => {
+  const s = await open(url, { storage: OLD, wait: 1800 });
+  try {
+    assert(await ev(s.page, () => !document.getElementById('oldD').hidden), 'old-data dialog did not open');
+    const x = await ev(s.page, () => { const x = oldExport(); return { ok: x.ok, sum: x.sum, f: JSON.parse(x.file), raw: x.file } });
+    assert(x.ok, 'export self-check failed');
+    assert(x.sum.trades === 2 && x.sum.orders === 1 && x.sum.fills === 2, 'summary wrong: ' + JSON.stringify(x.sum));
+    assert(x.f.data.gs_journal === OLD.gs_journal && x.f.data.gs_liveAcct === OLD.gs_liveAcct && x.f.data.gs_qty === '500', 'export missing records');
+    assert(x.f.ux.maxLoss === 300 && x.f.ux.startEq === 30000 && !('theme' in x.f.ux), 'export ux wrong');
+    assert(x.f.hotkeys.buy === 'Shift+b' && !('next' in x.f.hotkeys), 'export hotkeys wrong');
+    assert(!/TESTKEYID|TESTSECRET/.test(x.raw), 'export contains an API key');
+    // clear stays disabled until the copy is downloaded, and needs two clicks
+    assert(await ev(s.page, () => document.getElementById('oldClr').disabled), 'clear enabled before export');
+    await s.page.click('#oldExp'); await s.page.waitForTimeout(150);
+    await s.page.click('#oldClr'); await s.page.waitForTimeout(100);
+    assert(await ev(s.page, () => localStorage.getItem('gs_journal')) === OLD.gs_journal, 'one click cleared data');
+    await s.page.click('#oldClr'); await s.page.waitForTimeout(150);
+    const after = await ev(s.page, () => ({ j: localStorage.getItem('gs_journal'), la: localStorage.getItem('gs_liveAcct'), q: localStorage.getItem('gs_qty'), ux: JSON.parse(localStorage.getItem('gs_ux')), hk: JSON.parse(localStorage.getItem('gs_hk')), ak: localStorage.getItem('gs_akey'), as: localStorage.getItem('gs_asec'), my: localStorage.getItem('gs_myScans'), n: oldData().n }));
+    assert(after.j == null && after.la == null && after.q == null && after.n === 0, 'trading data not cleared');
+    assert(after.ux.theme === 'dark' && !('maxLoss' in after.ux), 'ux not cleaned correctly');
+    assert(after.hk.next === 'Shift+n' && !('buy' in after.hk), 'hotkeys not cleaned correctly');
+    assert(after.ak === '"TESTKEYID"' && after.as === '"TESTSECRET"', 'API keys were removed');
+    assert(after.my === OLD.gs_myScans, 'unrelated settings changed');
+    assert(!s.errors.length, s.errors.join('\n'));
+  } finally { await s.browser.close() }
+});
+test('notrading', 'closing the old-data dialog keeps everything', async ({ url }) => {
+  const s = await open(url, { storage: OLD, wait: 1800 });
+  try {
+    await s.page.click('#oldD [data-close]'); await s.page.waitForTimeout(100);
+    assert(await ev(s.page, () => localStorage.getItem('gs_journal')) === OLD.gs_journal, 'data changed after closing');
+    assert(await ev(s.page, () => oldData().n) > 0, 'data gone');
   } finally { await s.browser.close() }
 });
 
