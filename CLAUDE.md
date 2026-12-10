@@ -82,3 +82,14 @@ Ask for review only when the package is complete, and send it in one message:
 - Keep automated mock tests separate from real-provider validation. The tests use a mock Alpaca.
 - Never claim a real API, provider, feed or production environment was verified when only mocks were used.
 - Record unresolved limitations as open. Never treat them as passed.
+
+### 7. Efficient verification and review
+
+Keep the full quality standard while avoiding repeated work. The aim is less duplicated effort and fewer review cycles, never less verification.
+
+- Use risk-based verification. Give the deepest scrutiny to credentials, persistence, migration, data integrity, provenance and asynchronous behaviour.
+- Testing follows section 1 (targeted tests after each change) and section 2 (full suite and regression comparison before handoff). The acceptance matrix in section 3 maps every criterion to implementation files, exact test names and results, and marks each one tested, inspected, partially implemented or unverified.
+- For a correction review, inspect the complete updated diff. Review changed code and its dependencies in detail, and reuse earlier evidence where the implementation under it has not changed.
+- Do not repeat checks for no reason, but rerun any check a change could affect.
+- Run independent work in parallel where it is safe, and coordinate changes to shared files.
+- Never reduce required testing, omit evidence, weaken acceptance criteria or bypass approval gates to save time.
