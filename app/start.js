@@ -12,7 +12,12 @@ new MutationObserver(reTheme).observe(document.documentElement,{attributes:true,
 
 $$('#charts .cw').forEach((el,i)=>charts.push(mkChart(el,i)));
 applyUX(true);applyTz();setInterval(applyTz,36e5);readColors();applySplit();fillLaySel();applyLay();renderHk();
-if(store.get('mode','sim')==='live'&&live.key&&live.secret)startLive();else newDay();
+/* Start in the saved mode. A missing key or a failure keeps that mode and says why; it never falls back to Demo Data. */
+(function(){const m0=store.get('mode','sim'),keys=!!(live.key&&live.secret);
+  if(m0==='live'){if(keys)startLive();else{liveWaiting();setTimeout(openSettings,300)}}
+  else if(m0==='replay'){const d=store.get('rDate',''),syms=String(store.get('rSyms','')).toUpperCase().split(/[\s,]+/).filter(x=>/^[A-Z.]{1,6}$/.test(x)).slice(0,30);
+    if(keys&&d&&syms.length)startReplay({syms,date:d,start:+store.get('rStart',34200)}).catch(()=>{});else{replayWaiting();setTimeout(openSettings,300)}}
+  else newDay()})();
 if(oldData().n&&store.get('oldSeen',null)!==localDate())setTimeout(openOld,800);
 document.fonts&&document.fonts.ready.then(()=>dirty.chart=true);
 requestAnimationFrame(frame);

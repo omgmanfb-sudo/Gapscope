@@ -3,7 +3,7 @@ function syncSetForm(){const m=$('#sMode').value;$('#sKeys').hidden=m==='sim';$(
 function openSettings(){showDlg('set',true);$('#sMode').value=MODE;$('#sKey').value=live.key;$('#sSec').value=live.secret;$('#sFeed').value=live.feed;$('#sAv').value=store.get('avkey','');$('#sFh').value=store.get('fhkey','');
   $('#rDate').value=store.get('rDate',lastWeekday());$('#rSyms').value=store.get('rSyms','TSLA, NVDA, AMD, PLTR, SOFI, MARA, RIOT, GME');$('#rStart').value=String(store.get('rStart',34200));$('#sMsg').textContent='';syncSetForm()}
 $('#sMode').addEventListener('change',syncSetForm);
-$('#dsrc').addEventListener('click',openSettings);
+$('#dsrc').addEventListener('click',openSettings);$('#connOpen').addEventListener('click',openSettings);
 $('#sForm').addEventListener('submit',e=>{e.preventDefault();
   const mode=$('#sMode').value;live.key=$('#sKey').value.trim();live.secret=$('#sSec').value.trim();live.feed=$('#sFeed').value;store.set('avkey',$('#sAv').value.trim());store.set('fhkey',$('#sFh').value.trim());
   if(mode!=='sim'&&(!live.key||!live.secret)){$('#sMsg').textContent='Enter your Alpaca key ID and secret.';return}
@@ -17,6 +17,6 @@ $('#sForm').addEventListener('submit',e=>{e.preventDefault();
     if(!syms.length||!date){$('#sMsg').textContent='Pick a date and at least one ticker.';return}
     store.set('rDate',date);store.set('rSyms',syms.join(', '));store.set('rStart',start);
     $('#sMsg').textContent='Loading '+syms.length+' tickers for '+date+'…';
-    return startReplay({syms,date,start}).then(()=>{$('#sMsg').textContent='';showDlg('set',false)});
+    return startReplay({syms,date,start}).then(ok=>{if(ok){$('#sMsg').textContent='';showDlg('set',false)}});
   }).catch(fail)});
 $('#sForget').addEventListener('click',()=>{store.set('akey','');store.set('asec','');live.key=live.secret='';$('#sKey').value=$('#sSec').value='';toast('Keys removed from this device')});

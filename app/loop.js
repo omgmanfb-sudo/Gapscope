@@ -30,7 +30,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 function newDay(){
-  stopLive();MODE='sim';
+  enterMode('sim');$('#fnote').textContent='Demo Data: tickers, companies, prices and news are made up.';
   S=DEFS.map(mkStock);alerts=[];hodRows=[];t=PRE;booting=true;
   while(t<START){t++;S.forEach(step)}
   p5Rows=[];p5Seen.clear();checkP5();
@@ -39,7 +39,7 @@ function newDay(){
   alerts.push({t:START,sym:'',msg:'Demo Data session loaded at 9:42. Every ticker, price and headline is made up. Press 5x or 20x to speed it up.',kind:''});
   const best=S.filter(s=>s.px>=2&&s.px<=20).sort((a,b)=>chg(b)-chg(a))[0];
   const keep=store.get('sym',null);select(keep&&bySym(keep)&&chg(bySym(keep))>0.05?keep:best.sym);
-  setStatus('Connect live data');speedBtn(5);
+  renderConn();speedBtn(5);
   Object.keys(dirty).forEach(k=>dirty[k]=true);
 }
 function speedBtn(v){speed=v;$$('#spd button').forEach(b=>b.classList.toggle('on',+b.dataset.s===v))}

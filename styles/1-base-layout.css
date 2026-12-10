@@ -105,3 +105,12 @@ main[data-v=scan] #pScan,main[data-v=chart] #pChart,main[data-v=tape] #pTape,mai
 .lay{display:flex;gap:4px}.lay select{min-height:32px;font-size:14px;padding:3px 6px}
 .sbox{display:flex;flex-direction:column;min-height:0;flex:1;border-bottom:1px solid var(--ln)}.sbox[hidden]{display:none}
 .sbox .ph{padding:5px 6px;justify-content:space-between;flex-wrap:nowrap}.sbox .tabs{flex-wrap:wrap}
+/* data mode badge, connection bar, source and freshness tags, N/A */
+.modeB{font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;white-space:nowrap;border:1px solid var(--ln);color:var(--mu)}
+.modeB[data-m=live]{color:var(--up);border-color:var(--up)}.modeB[data-m=replay]{color:var(--ac);border-color:var(--ac)}
+#dsrc{max-width:30em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.connbar{position:fixed;top:52px;left:50%;transform:translateX(-50%);z-index:60;display:flex;gap:10px;align-items:center;max-width:92vw;padding:8px 12px;border-radius:8px;background:var(--pn);border:1px solid var(--dn);box-shadow:0 4px 18px rgba(0,0,0,.18);font-size:13px}
+.connbar[hidden]{display:none}
+.fs{font-style:normal;font-size:10.5px;color:var(--mu);margin-left:5px;white-space:nowrap}.fs-stale,.fs-invalid,.fs-err{color:var(--dn)}.fs-error,.fs-missing,.fs-unsupported{color:var(--mu)}
+.na{color:var(--mu)}
+.sbanner{font-size:11.5px;padding:4px 8px;background:var(--pn2);color:var(--dn);border-bottom:1px solid var(--ln)}

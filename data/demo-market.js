@@ -33,13 +33,19 @@ const DEFS=[
 function mkStock(d){
   const [sym,name,prev,float,avg,head]=d;
   const cat=!!head;
-  const s={sym,name,prev,float,avg,head,cat,px:prev,bars:[],prints:[],vol:0,pv:0,hi:0,lo:1e9,open:null,
-    mu:0,sig:(cat?0.0011:0.00035)*(0.7+rnd()*0.6),act:1,boost:0,boostT:0,newsT:0,newsDone:false,halt:0,hodAt:0,lastAlert:-999,book:null,daily:[]};
+  const s=initFields({sym,name,head,cat,bars:[],prints:[],pv:0,
+    mu:0,sig:(cat?0.0011:0.00035)*(0.7+rnd()*0.6),act:1,boost:0,boostT:0,newsT:0,newsDone:false,hodAt:0,lastAlert:-999,book:null,daily:[]});
+  const g=sessionGen,D={src:'demo'};
+  setF(s,'prev',prev,D,g);setF(s,'float',float,D,g);setF(s,'avg',avg,D,g);setF(s,'vol',0,D,g);setF(s,'halt',0,D,g);
+  setF(s,'open',null,{src:'demo',st:'pending',why:'Opens at 9:30'},g);setF(s,'hi',null,{src:'demo',st:'pending',why:'No trades yet'},g);setF(s,'lo',null,{src:'demo',st:'pending',why:'No trades yet'},g);
+  setF(s,'lq',null,{src:'demo',st:'unsupported',why:'Demo Data makes up bid and ask from the price'},g);
+  let px0=prev;
   if(cat){
     const early=rnd()<0.55;
     s.newsT=early?PRE-3600:PRE+1800+Math.floor(rnd()*(OPEN+5400-PRE-1800));
-    if(early){s.px=rt(prev*(1+0.15+rnd()*0.6));s.act=8+rnd()*8;s.newsDone=true;s.mu=s.sig*0.05}
-  }else s.px=rt(prev*(1+gauss()*0.03));
+    if(early){px0=rt(prev*(1+0.15+rnd()*0.6));s.act=8+rnd()*8;s.newsDone=true;s.mu=s.sig*0.05}
+  }else px0=rt(prev*(1+gauss()*0.03));
+  setF(s,'px',px0,D,g);
   let p=prev*(0.6+rnd()*0.9);const days=[];
   for(let i=0;i<160;i++){const o=p;const c=o*Math.exp(gauss()*0.05+(Math.log(prev)-Math.log(o))*0.03*(i/160));days.push({t:i,o,h:Math.max(o,c)*(1+rnd()*0.04),l:Math.min(o,c)*(1-rnd()*0.04),c,v:avg*1e6*(0.4+rnd()*1.2)});p=c}
   const k=prev/days[days.length-1].c;days.forEach(b=>{b.o*=k;b.h*=k;b.l*=k;b.c*=k});

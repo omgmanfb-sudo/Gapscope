@@ -288,8 +288,10 @@ test('saved', 'every saved setting, API key and old trading record survives two 
     await ev(s.page, () => document.querySelector('#oldD [data-close]').click());
     for (let i = 0; i < 2; i++) { await s.page.reload(); await s.page.waitForTimeout(1500) }
     const now = await ev(s.page, () => { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k) } return o });
-    // keys the app rewrites on purpose: the old-data dialog's "seen" day after closing it
-    const changed = Object.keys(SAVED).filter(k => k !== 'gs_oldSeen' && now[k] !== SAVED[k]);
+    // keys the app rewrites on purpose: the old-data dialog's "seen" day after closing it, and the saved-data
+    // version, which the Stage 3 migration moves from 1 to 2 (checked exactly below)
+    const changed = Object.keys(SAVED).filter(k => k !== 'gs_oldSeen' && k !== 'gs_schema' && now[k] !== SAVED[k]);
+    assert(now.gs_schema === '2', 'saved-data version not migrated to 2: ' + now.gs_schema);
     assert(!changed.length, 'saved values changed or lost: ' + changed.map(k => k + '=' + now[k]).join(' | '));
     // the saved setup is in use
     const r = await ev(s.page, () => ({ n: charts.filter(c => !c.root.hidden).length, theme: document.documentElement.getAttribute('data-theme'), tz: cs.tz, box1: boxes[1].k, hk: hk.next, tf: tfAll().includes('45s') }));
@@ -311,7 +313,8 @@ test('saved', 'backup file holds every saved setting except API keys', async ({ 
     });
     const j = JSON.parse(f);
     const want = Object.keys(SAVED).filter(k => !['gs_akey', 'gs_asec', 'gs_fhkey', 'gs_avkey'].includes(k));
-    const miss = want.filter(k => k !== 'gs_oldSeen' && j.data[k] !== SAVED[k]);
+    const miss = want.filter(k => k !== 'gs_oldSeen' && k !== 'gs_schema' && j.data[k] !== SAVED[k]);
+    assert(j.data.gs_schema === '2' && j.schema === 2, 'backup does not carry saved-data version 2');
     assert(!miss.length, 'backup missing or different: ' + miss);
     assert(!/TESTKEYID|TESTSECRET|TESTFH|TESTAV/.test(f), 'backup contains an API key');
   } finally { await s.browser.close() }

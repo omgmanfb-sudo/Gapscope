@@ -11,3 +11,15 @@ let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add
 const dirty={chart:true,scan:true,alerts:true,tape:true};
 function select(sym){sel=sym;if(MODE==='live'){const ls=liveStock(sym);if(!ls.bars.length)loadLive(sym);if(charts.some(c=>!c.root.hidden&&isSecTf(c.tf)))seedSec(sym);resub()}if(MODE!=='sim'){fetchProfile(sym).then(()=>fetchFloat(sym));fetchNews(sym)}infoAt=0;store.set('sym',sym);charts.forEach(c=>c.view.off=0);dirty.chart=dirty.scan=dirty.tape=true;}
 
+/* Start a data mode (Demo Data, Live or Replay). Clears only temporary state that belongs to the old
+   mode: loaded stocks and their field records, scanner-session results, alert events, news, caches of
+   calculated values. Keeps saved alert rules, alert lines, scanner settings, custom scans, layouts,
+   chart settings and drawings, app settings, API keys, cached company profiles and float, and the
+   old trading-data archive. A new session number makes late replies from the old mode harmless. */
+function enterMode(mode){
+  stopLive();MODE=mode;newSession();
+  S=[];sel=null;hodRows=[];alerts=[];p5Rows=[];p5Seen.clear();scanLog=[];caught.clear();lastLogT=null;booting=true;
+  boxes.forEach(b=>{b.seen=null;b.lastHod=null;b.lastAl={};b.primed=null});
+  for(const k in newsCache)delete newsCache[k];for(const k in MC)delete MC[k];for(const k in prevPx)delete prevPx[k];for(const k in profHold)delete profHold[k];
+  resetConn();Object.keys(dirty).forEach(k=>dirty[k]=true);
+}

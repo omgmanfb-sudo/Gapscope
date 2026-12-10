@@ -21,11 +21,13 @@
   <div class="brand"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="3" y="9" width="5" height="9" rx="1" fill="var(--dn)"/><path d="M5.5 6v3M5.5 18v2" stroke="var(--dn)" stroke-width="1.5"/><rect x="13" y="3" width="5" height="10" rx="1" fill="var(--up)"/><path d="M15.5 1v2M15.5 13v4" stroke="var(--up)" stroke-width="1.5"/><path d="M8.5 9.5 12.5 6" stroke="var(--ac)" stroke-width="1.6" stroke-dasharray="2 1.6"/></svg>Gapscope</div>
   <span class="clock n" id="clock">9:42:00</span>
   <div class="spd" id="spd"><button data-s="0">Pause</button><button data-s="1">1x</button><button data-s="5" class="on">5x</button><button data-s="20">20x</button><button data-s="60" class="hide-s">60x</button></div>
+  <span id="modeB" class="modeB" data-m="sim" title="Data mode: what you picked in Data source">Demo Data</span>
   <button id="dsrc" title="Choose Demo Data, live data or a replay of a past day">Connect live data</button>
   <button id="snd" title="Master switch for alert sounds">Sound off</button><button id="alBtn" title="Alert sounds, volume and custom alerts">Alerts</button><button id="setBtn" title="Settings for every part of the app">Settings</button>
   <button id="newday" class="hide-s">New day</button>
   <div class="lay hide-m"><select id="laySel" aria-label="Layout"></select><button id="laySave" title="Save panel sizes and charts as My layout">Save layout</button><button id="hkBtn">Hotkeys</button></div>
 </header>
+<div id="connBar" class="connbar" role="status" hidden><span id="connMsg"></span><button id="connOpen">Open Data source</button></div>
 <main id="main" data-v="chart">
   <section class="panel" id="pScan">
     <div class="flt">Price <input id="fMin" type="number" step="0.5" value="2" aria-label="Minimum price"> to <input id="fMax" type="number" step="1" value="20" aria-label="Maximum price"> Float under <input id="fFl" type="number" step="5" value="20" aria-label="Maximum float in millions">M <button id="scSet">Filters and columns</button><button class="popB hide-m" title="Open in its own window" aria-label="Open in its own window"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M8 2h4v4M12 2 6.5 7.5M10 8.5V12H2V4h3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><select id="scN" aria-label="Number of scanners" title="How many scanners to show"><option value="1">1 scanner</option><option value="2">2 scanners</option><option value="3">3 scanners</option><option value="4">4 scanners</option></select></div>
@@ -98,7 +100,7 @@
 
 <div class="ov" id="scD" hidden><div class="dlg">
   <h3>Scanner filters and columns</h3>
-  <div class="g3"><label>Min change % <input id="fChg" type="number" step="1" value="0"></label><label>Min RVol <input id="fRv" type="number" step="0.5" value="0"></label><label>Min volume (K) <input id="fVol" type="number" step="50" value="0"></label></div>
+  <div class="g3"><label>Min change % <input id="fChg" type="number" step="1" value="0"></label><label>Min Vol/Yday <input id="fRv" type="number" step="0.5" value="0"></label><label>Min volume (K) <input id="fVol" type="number" step="50" value="0"></label></div>
   <p class="mu">Columns</p>
   <div id="colBox" class="cols"></div>
   <div class="row2"><button type="button" data-close class="on">Done</button></div>
@@ -189,9 +191,11 @@
 <div class="toast" id="toast"></div>
 <script src="components/helpers.js"></script>
 <script src="data/storage.js"></script>
+<script src="data/field-meta.js"></script>
 <script src="components/app-state.js"></script>
 <script src="data/demo-market.js"></script>
 <script src="components/stock-helpers.js"></script>
+<script src="components/freshness.js"></script>
 <script src="data/price-ticks.js"></script>
 <script src="components/alerts.js"></script>
 <script src="components/scanner-fields.js"></script>
@@ -215,12 +219,14 @@
 <script src="pages/layout.js"></script>
 <script src="app/loop.js"></script>
 <script src="data/alpaca-api.js"></script>
+<script src="data/market-calendar.js"></script>
 <script src="data/company-info.js"></script>
 <script src="pages/quote-panel.js"></script>
 <script src="data/alpaca-live.js"></script>
 <script src="data/replay.js"></script>
 <script src="components/dialogs.js"></script>
 <script src="pages/data-source.js"></script>
+<script src="pages/mode-status.js"></script>
 <script src="pages/script-editor.js"></script>
 <script src="pages/scanner-columns.js"></script>
 <script src="components/popouts.js"></script>

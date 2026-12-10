@@ -1,5 +1,5 @@
 // Gapscope offline shell. Market data (alpaca.markets) is never cached.
-const CACHE='gapscope-v13-2';
+const CACHE='gapscope-v13-3';
 // every file the page loads, in load order: keep this list in step with index.html (a test checks it)
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
   './styles/1-base-layout.css',
@@ -8,9 +8,11 @@ const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.
   './styles/4-scanner-settings.css',
   './components/helpers.js',
   './data/storage.js',
+  './data/field-meta.js',
   './components/app-state.js',
   './data/demo-market.js',
   './components/stock-helpers.js',
+  './components/freshness.js',
   './data/price-ticks.js',
   './components/alerts.js',
   './components/scanner-fields.js',
@@ -34,12 +36,14 @@ const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.
   './pages/layout.js',
   './app/loop.js',
   './data/alpaca-api.js',
+  './data/market-calendar.js',
   './data/company-info.js',
   './pages/quote-panel.js',
   './data/alpaca-live.js',
   './data/replay.js',
   './components/dialogs.js',
   './pages/data-source.js',
+  './pages/mode-status.js',
   './pages/script-editor.js',
   './pages/scanner-columns.js',
   './components/popouts.js',

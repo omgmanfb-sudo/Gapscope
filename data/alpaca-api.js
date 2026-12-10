@@ -4,10 +4,22 @@ const live={key:store.get('akey',''),secret:store.get('asec',''),feed:store.get(
 const etFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 function et(ms){const o={};etFmt.formatToParts(new Date(ms)).forEach(p=>o[p.type]=p.value);return{d:o.year+'-'+o.month+'-'+o.day,s:(+o.hour%24)*3600+(+o.minute)*60+(+o.second)}}
 const pms=x=>Date.parse(String(x).replace(/(\.\d{3})\d+/,'$1'));
-function setStatus(m,bad){const b=$('#dsrc');b.textContent=m;b.classList.toggle('bad',!!bad)}
+/* Connection status, kept apart from the mode. state: idle | connecting | connected | partial | error | waiting | loading | ready.
+   parts: movers, actives, quotes, stream, news, calendar (Live) or bars, news, calendar (Replay), each {ok, msg, at}.
+   A failure here never changes MODE and never brings in Demo Data. */
+const conn={state:'idle',msg:'',at:0,parts:{}};
+function resetConn(){conn.state='idle';conn.msg='';conn.parts={};conn.at=Date.now();renderConn()}
+function setConn(state,msg){conn.state=state;conn.msg=msg||'';conn.at=Date.now();renderConn()}
+function setPart(k,ok,msg,g){if(g!=null&&g!==sessionGen)return;conn.parts[k]={ok,msg:msg||'',at:Date.now()};
+  if(MODE==='live'&&conn.state!=='waiting'){const P=conn.parts,bad=Object.keys(P).filter(x=>!P[x].ok);
+    conn.state=P.quotes&&!P.quotes.ok?'error':!P.quotes?'connecting':bad.length?'partial':'connected';
+    conn.msg=conn.state==='error'?P.quotes.msg:bad.map(x=>PART_NAMES[x]+' unavailable'+(P[x].msg?' ('+P[x].msg+')':'')).join(' · ')}
+  conn.at=Date.now();renderConn()}
+const PART_NAMES={movers:'Top movers',actives:'Most active',quotes:'Quotes',stream:'Live stream',news:'News',calendar:'Market calendar',bars:'Replay bars'};
+/* Kept for older callers: a status message that does not change the mode. */
+function setStatus(m,bad){setConn(bad?'error':conn.state==='idle'?'connected':conn.state,m)}
 async function api(path,host){
   const r=await fetch((host||'https://data.alpaca.markets')+path,{headers:{'APCA-API-KEY-ID':live.key,'APCA-API-SECRET-KEY':live.secret}});
   if(!r.ok){let m='';try{m=(await r.json()).message||''}catch(e){}throw new Error('Alpaca '+r.status+(m?': '+m:''))}
   return r.json();
 }
-const fltCache=store.get('flt',{});

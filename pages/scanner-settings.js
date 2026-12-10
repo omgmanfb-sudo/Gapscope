@@ -9,7 +9,7 @@ function renderSX(){const b=sxB,c=b.cfg,k=b.k,isU=k.startsWith('u:');$('#sxT').t
   $('#sxBody').innerHTML=`
   <section><h4>Scanner</h4><div class="sxr"><select data-x="k">${skOptions().replace('<option value="__new">+ New scanner…</option>','')}</select>${isU?'<button type="button" data-a="edit">Edit conditions</button><button type="button" data-a="dup">Copy</button>':'<button type="button" data-a="new">New scanner…</button>'}</div><p class="mu sm">${esc(scInfo(k)[2]||'')}</p></section>
   <section><h4>Filters</h4><label class="ck"><input type="checkbox" data-x="useF" ${c.useF?'checked':''}> Use its own filters instead of the shared ones at the top</label>
-    <div class="sxf">${fi('min','Price from','any')}${fi('max','Price to','any')}${fi('fl','Float under (M)','any')}${fi('chg','Change at least %','any')}${fi('rv','RVol at least','any')}${fi('vol','Volume at least','e.g. 500K')}</div></section>
+    <div class="sxf">${fi('min','Price from','any')}${fi('max','Price to','any')}${fi('fl','Float under (M)','any')}${fi('chg','Change at least %','any')}${fi('rv','Vol/Yday at least','any')}${fi('vol','Volume at least','e.g. 500K')}</div></section>
   <section><h4>Display</h4><div class="sxg">
     <label>Rows<select data-x="rows">${opt([[10,'10'],[20,'20'],[30,'30'],[50,'50'],[100,'100']],c.rows)}</select></label>
     <label>Runs<select data-x="win">${opt(WINS,c.win)}</select></label>

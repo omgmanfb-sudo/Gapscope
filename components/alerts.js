@@ -2,10 +2,10 @@
 /* ---------- alerts ---------- */
 let hodRows=[],booting=true;
 function hodHit(s){
-  if(booting)return;
+  if(booting||!scanUniverse(s))return;
   hodRows.unshift({t,sym:s.sym,px:s.px,vol:s.vol,fl:s.float,rv:rvol(s),ch:chg(s),why:whyOf(s)||'New high of day'});
   if(hodRows.length>60)hodRows.length=60;
-  if(t-s.lastAlert>120){s.lastAlert=t;addAlert(s,'new high of day '+fp(s.px)+' · '+fpc(chg(s))+' · RVol '+rvol(s).toFixed(1)+'x','hod')}
+  if(t-s.lastAlert>120){s.lastAlert=t;addAlert(s,'new high of day '+fp(s.px)+' · '+fpc(chg(s))+' · Vol/Yday '+fx1(rvol(s)),'hod')}
 }
 function addAlert(s,msg,kind){
   if(booting)return;
@@ -43,9 +43,9 @@ function chime(kind,s,msg,force,tov){const k=kind==='hod'?'hod':AL_TYPES.some(x=
   const text=(s&&s.sym?s.sym.split('').join(' ')+', ':'')+(msg||AL_TYPES.find(x=>x[0]===k)[1]);
   if(sound&&actx){try{if(actx.state==='suspended')actx.resume();audioOut();let t0=actx.currentTime+0.02;const tn=tov||T.tone,reps=tn==='voice'?1:alc.rep;for(let r=0;r<reps;r++)t0+=playRing(tn,t0,text)+0.12}catch(e){}}
   if(alc.notify&&T.notify&&document.hidden&&!force&&'Notification' in window&&Notification.permission==='granted'){try{const n=new Notification('Gapscope'+(s&&s.sym?' · '+s.sym:''),{body:msg||AL_TYPES.find(x=>x[0]===k)[1],tag:k+(s?s.sym:''),silent:true});n.onclick=()=>{window.focus();if(s&&s.sym&&bySym(s.sym))select(s.sym);n.close()}}catch(e){}}}
-const CF=[['price','Price'],['chg','Change %'],['m5','5 min change %'],['rvol','Relative volume'],['vol','Volume'],['float','Float (M)']];
-function cfVal(s,f){return f==='price'?s.px:f==='chg'?chg(s)*100:f==='m5'?(s.px/ago(s,5)-1)*100:f==='rvol'?rvol(s):f==='vol'?s.vol:f==='float'?s.float:null}
-function checkCustom(){if(!customAl.length)return;customAl.forEach(r=>{if(!r.on)return;const list=r.sym?[bySym(r.sym)].filter(Boolean):S.filter(s=>s.px>0);list.forEach(s=>{const v=cfVal(s,r.f);if(v==null||isNaN(v))return;const hit=r.op==='>'?v>r.v:v<r.v,key=r.id+'|'+s.sym,was=custState[key];custState[key]=hit;
+const CF=[['price','Price'],['chg','Change %'],['m5','5 min change %'],['rvol','Volume vs yesterday'],['vol','Volume'],['float','Float (M)']];
+function cfVal(s,f){return f==='price'?s.px:f==='chg'?(chg(s)==null?null:chg(s)*100):f==='m5'?(s.px/ago(s,5)-1)*100:f==='rvol'?rvol(s):f==='vol'?s.vol:f==='float'?s.float:null}
+function checkCustom(){if(!customAl.length)return;customAl.forEach(r=>{if(!r.on)return;const list=r.sym?[bySym(r.sym)].filter(Boolean):S.filter(s=>s.px>0);list.forEach(s=>{if(!usableAll(s))return;const v=cfVal(s,r.f);if(v==null||isNaN(v))return;const hit=r.op==='>'?v>r.v:v<r.v,key=r.id+'|'+s.sym,was=custState[key];custState[key]=hit;
   if(hit&&was===false){const lab=CF.find(x=>x[0]===r.f)[1].toLowerCase();addAlert(s,lab+(r.op==='>'?' above ':' below ')+(r.f==='vol'?fv(r.v):r.v),'custom');if(r.once){r.on=false;store.set('customAl',customAl);renderAlD()}}})})}
 
 const MINE=['price','custom','script'];function renderAlerts(){const AL=alerts.filter(x=>ux.alKinds==='all'||(ux.alKinds==='mine')===MINE.includes(x.kind)).slice(0,+ux.alMax||50);$('#alerts').innerHTML=AL.length?AL.map(a=>`<div data-s="${esc(a.sym)}"><span class="mu n">${ft(a.t)}</span> <b>${esc(a.sym)}</b> <span class="${a.kind==='halt'?'dn':a.kind==='news'||a.kind==='price'?'':'up'}">${esc(a.msg)}</span></div>`).join(''):'<div class="mu">Alerts for new highs, news, halts and your price lines appear here.</div>'}

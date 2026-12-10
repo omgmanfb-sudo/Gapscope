@@ -48,11 +48,16 @@ function rowMenu(sym,cx,cy){const M=$('#ctxM'),it=[[pins.has(sym)?'unpin':'pin',
 function applySplit(){boxes.forEach(b=>b.el.hidden=b.i>=scN);$('#scN').value=String(scN)}
 function passes(s){
   const mn=num('#fMin',0),mx=num('#fMax',1e9),fl=num('#fFl',1e9);
-  return s.px>=mn&&s.px<=mx&&(s.float==null||s.float<=fl)&&chg(s)*100>=num('#fChg',-1e9)&&rvol(s)>=num('#fRv',0)&&s.vol>=num('#fVol',0)*1000;
+  const fu=floatU(s),c=chgU(s),rv=rvolU(s);
+  return s.px>=mn&&s.px<=mx&&(fl>=1e9||le(fu,fl))&&ge(c==null?null:c*100,num('#fChg',-1e9))&&(num('#fRv',0)<=0||ge(rv,num('#fRv',0)))&&s.vol>=num('#fVol',0)*1000;
 }
+/* v >= x, and false when v is unknown (null), so unknown values never pass a filter by accident. */
+const ge=(v,x)=>v!=null&&!isNaN(v)&&v>=x,le=(v,x)=>v!=null&&!isNaN(v)&&v<=x;
 function passF(b){if(!b.cfg.useF)return passes;const f=b.cfg.f,mn=pnum(f.min),mx=pnum(f.max),fl=pnum(f.fl),c=pnum(f.chg),rv=pnum(f.rv),vo=pnum(f.vol);
-  return s=>(mn==null||s.px>=mn)&&(mx==null||s.px<=mx)&&(fl==null||s.float==null||s.float<=fl)&&(c==null||chg(s)*100>=c)&&(rv==null||rvol(s)>=rv)&&(vo==null||s.vol>=vo)}
-function pillars(s){return[s.px>=2&&s.px<=20,chg(s)>=0.1,rvol(s)>=5,s.cat&&s.newsDone,s.float!=null&&s.float<10]}
+  return s=>{const fu=floatU(s),cu=chgU(s);return(mn==null||s.px>=mn)&&(mx==null||s.px<=mx)&&(fl==null||le(fu,fl))&&(c==null||ge(cu==null?null:cu*100,c))&&(rv==null||ge(rvolU(s),rv))&&(vo==null||s.vol>=vo)}}
+/* Each pillar is true, false, or null when its input is unknown or not usable (shown as unknown, counted as not met). */
+function pillarsU(s){const c=chgU(s),rv=rvolU(s),fu=floatU(s);return[s.px==null?null:s.px>=2&&s.px<=20,c==null?null:c>=0.1,rv==null?null:rv>=5,!!(s.cat&&s.newsDone),fu==null?null:fu<10]}
+function pillars(s){return pillarsU(s).map(v=>v===true)}
 function rowCls(s){const n=pillars(s).filter(Boolean).length;return n===5?'p5':n===4?'p4':''}
 const prevPx={};
 function badges(s){return(s.cat&&s.newsDone?'<span class="badge bN" title="Has news">N</span>':'')+(s.halt?'<span class="badge bH">H</span>':'')}
@@ -70,23 +75,23 @@ function cell(k,s,r){
   else if(k==='float')cls=s.float!=null&&s.float<10?'hFl':s.float!=null&&s.float<20?'hFl2':'';
   else if(k==='halts'&&v)cls='dn';
   const cr=crOf(k,v);if(cr)cls+=' cr-'+cr;
-  return`<td class="${cls}"${sty?` style="${sty}"`:''}>${v==null?'—':F[3](v)}</td>`
+  return`<td class="${cls}"${sty?` style="${sty}"`:''}>${v==null?naCell(s,k):F[3](v)}</td>`
 }
 function whyOf(s){const m5=s.px/ago(s,5)-1;if(s.halt)return 'Halted';if(m5>=0.1)return 'Squeeze: up 10% in 5 min';if(m5>=0.05)return 'Squeeze: up 5% in 5 min';if(m5<=-0.05)return 'Dropping: down 5% in 5 min';if(s.hi&&s.px>=s.hi)return 'At high of day';if(s.cat&&s.newsDone)return 'News today';return ''}
-function checkP5(){S.forEach(s=>{if(s.px&&pillars(s).every(Boolean)&&!p5Seen.has(s.sym)){p5Seen.add(s.sym);p5Rows.unshift({t,sym:s.sym,px:s.px,ch:chg(s),why:'All 5 pillars met'});if(!booting)addAlert(s,'meets all 5 pillars','p5')}})}
-function condOk(c,s){const F=FLD[c.f];if(!F)return true;const v=nv(F[2](s));if(c.op==='has')return v!=null;if(v==null)return false;const x=pnum(c.v);if(x==null)return true;return c.op==='>'?v>x:v<x}
+function checkP5(){S.forEach(s=>{if(usableAll(s)&&s.px&&pillars(s).every(Boolean)&&!p5Seen.has(s.sym)){p5Seen.add(s.sym);p5Rows.unshift({t,sym:s.sym,px:s.px,ch:chg(s),why:'All 5 pillars met'});if(!booting)addAlert(s,'meets all 5 pillars','p5')}})}
+function condOk(c,s){const F=FLD[c.f];if(!F)return true;const v=scanVal(s,c.f);if(c.op==='has')return v!=null;if(v==null)return false;const x=pnum(c.v);if(x==null)return true;return c.op==='>'?v>x:v<x}
 function sortBy(list,k,d){const f=k==='sym'?(s=>s.sym):FLD[k]?FLD[k][2]:null;if(!f)return list;return list.map(s=>[s,f(s)]).sort((p,q)=>{const x=p[1],y=q[1];if(typeof x==='string')return d*x.localeCompare(y);const nx=nv(x),ny=nv(y);if(nx==null)return ny==null?0:1;if(ny==null)return -1;return d*(nx-ny)}).map(p=>p[0])}
-function userMatch(u,pf){return S.filter(s=>s.px>0&&(u.usef===false||pf(s))&&(!u.conds.length||(u.any?u.conds.some(c=>condOk(c,s)):u.conds.every(c=>condOk(c,s)))))}
+function userMatch(u,pf){return S.filter(s=>usableAll(s)&&s.px>0&&(u.usef===false||pf(s))&&(!u.conds.length||(u.any?u.conds.some(c=>condOk(c,s)):u.conds.every(c=>condOk(c,s)))))}
 function scanList(k,pf){
-  pf=pf||passes;let list=S.filter(pf);
+  pf=pf||passes;const U=S.filter(usableAll);let list=U.filter(pf);
   if(k.startsWith('u:')){const u=myScans.find(x=>'u:'+x.id===k);if(!u)return[];return sortBy(userMatch(u,pf),u.sort||'chg',+u.dir||-1)}
-  if(k==='gain')list=list.filter(s=>chg(s)>0).sort((a,b)=>chg(b)-chg(a));
+  if(k==='gain')list=list.filter(s=>ge(chgU(s),1e-12)).sort((a,b)=>chgU(b)-chgU(a));
   if(k==='run')list=list.map(s=>(s._r=s.px/ago(s,5)-1,s)).filter(s=>s._r>0).sort((a,b)=>b._r-a._r);
-  if(k==='down')list=S.filter(s=>s.px>0).map(s=>(s._r=s.px/ago(s,5)-1,s)).filter(s=>s._r<0).sort((a,b)=>a._r-b._r);
-  if(k==='lowf')list=list.filter(s=>chg(s)>0&&s.float!=null&&s.float<10).sort((a,b)=>chg(b)-chg(a));
-  if(k==='p5')list=S.filter(s=>s.px&&pillars(s).every(Boolean)).sort((a,b)=>chg(b)-chg(a));
-  if(k==='gap')list=list.map(s=>(s._g=(s.open??s.px)/(s.prev||s.px)-1,s)).filter(s=>s._g>0.04).sort((a,b)=>b._g-a._g);
-  if(k==='halt')list=MODE==='live'?[]:S.filter(s=>s.halt||s.wasHalted).sort((a,b)=>(b.halt?1:0)-(a.halt?1:0));
+  if(k==='down')list=U.filter(s=>s.px>0).map(s=>(s._r=s.px/ago(s,5)-1,s)).filter(s=>s._r<0).sort((a,b)=>a._r-b._r);
+  if(k==='lowf')list=list.filter(s=>ge(chgU(s),1e-12)&&floatU(s)!=null&&floatU(s)<10).sort((a,b)=>chgU(b)-chgU(a));
+  if(k==='p5')list=U.filter(s=>s.px&&pillars(s).every(Boolean)).sort((a,b)=>chgU(b)-chgU(a));
+  if(k==='gap')list=list.filter(s=>chgU(s)!=null).map(s=>(s._g=(s.open??s.px)/s.prev-1,s)).filter(s=>s._g>0.04).sort((a,b)=>b._g-a._g);
+  if(k==='halt')list=MODE!=='sim'?[]:S.filter(s=>s.halt||s.wasHalted).sort((a,b)=>(b.halt?1:0)-(a.halt?1:0));
   return list;
 }
 function logCatch(k,s,nm){const id=k+'|'+s.sym;if(caught.has(id))return false;caught.add(id);scanLog.unshift({t,sym:s.sym,px:s.px,ch:chg(s),scan:nm});if(scanLog.length>600)scanLog.length=600;return true}
@@ -98,7 +103,7 @@ function renderScanBox(b){
   const th=(key,lab,cls)=>`<th${cls?` class="${cls}"`:''} data-sort="${key}" title="Sort by ${esc(COL_DESC[key]||lab)}">${lab}${cfg.sort===key?(cfg.sd<0?' ▾':' ▴'):''}</th>`;
   const head=(first)=>'<table><thead><tr>'+first+th('sym','Symbol','l')+cc.map(c=>th(c,COLS[c])).join('')+'</tr></thead><tbody>';
   const n=cc.length+(k==='hod'||k==='p5a'?2:1);
-  const trs=(s,r,first)=>`<tr data-s="${s.sym}" class="${s.sym===bs?'sel':''} ${rowCls(s)} ${pins.has(s.sym)&&!r?'pin':''}">${first||''}<td class="l"><span class="sym">${s.sym}</span>${pins.has(s.sym)&&!r?'<span class="pinI" title="Pinned">📌</span>':''}${badges(s)}</td>${cc.map(c=>cell(c,s,r)).join('')}</tr>`;
+  const trs=(s,r,first)=>`<tr data-s="${s.sym}" class="${s.sym===bs?'sel':''} ${rowCls(s)} ${pins.has(s.sym)&&!r?'pin':''}">${first||''}<td class="l"><span class="sym">${s.sym}</span>${pins.has(s.sym)&&!r?'<span class="pinI" title="Pinned">📌</span>':''}${badges(s)}${!r&&MODE!=='sim'&&!usableAll(s)?staleTag(s):''}</td>${cc.map(c=>cell(c,s,r)).join('')}</tr>`;
   const offMsg=`This scanner runs ${WINS.find(x=>x[0]===cfg.win)[1].toLowerCase()} (${ft(w0).slice(0,-3)} to ${ft(Math.min(w1,86399)).slice(0,-3)}). Change it in its settings.`;
   if(k==='hod'||k==='p5a'){
     let rows=(k==='p5a'?p5Rows:hodRows).filter(r=>{const s=bySym(r.sym);return s&&!hides.has(r.sym)&&r.t>=w0&&r.t<w1&&(k==='p5a'||pf(s))});
@@ -109,7 +114,7 @@ function renderScanBox(b){
     if(cfg.sort)rows=sortBy(rows.map(r=>Object.assign(Object.create(null),{s:bySym(r.sym),r})).map(o=>(o.s._row=o.r,o.s)),cfg.sort,cfg.sd).map(s=>s._row);
     h=head(th('time','Time'))+(rows.length?rows.slice(0,cfg.rows).map(r=>trs(bySym(r.sym),r,`<td class="mu">${ft(r.t)}</td>`)).join(''):`<tr><td colspan="${n}" class="empty">${!inWin&&cfg.win!=='all'?offMsg:k==='p5a'?'No stock has met all five pillars yet':'Waiting for a stock up 10% or more to make a new high of day…'}</td></tr>`)+'</tbody></table>';
   }else if(k==='news'){
-    const ns=S.filter(s=>s.cat&&s.newsDone&&!hides.has(s.sym)&&pf(s)).sort((a,b)=>b.newsT-a.newsT).slice(0,cfg.rows);
+    const ns=S.filter(s=>scanUniverse(s)&&s.cat&&s.newsDone&&!hides.has(s.sym)&&pf(s)).sort((a,b)=>b.newsT-a.newsT).slice(0,cfg.rows);
     h=ns.length?'<table><tbody>'+ns.map(s=>`<tr data-s="${s.sym}" class="${s.sym===bs?'sel':''}"><td class="l" style="white-space:normal"><span class="sym">${s.sym}</span> <span class="${chg(s)>=0?'up':'dn'} n">${fpc(chg(s))}</span> <span class="mu n">${s.newsT<PRE&&MODE==='sim'?'pre-market':ft(s.newsT)}</span><br>${esc(s.head)}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">No headlines yet</div>';
   }else if(k==='log'){
     const L=scanLog.filter(x=>!hides.has(x.sym)&&bySym(x.sym)).slice(0,Math.max(cfg.rows,60));
@@ -125,8 +130,9 @@ function renderScanBox(b){
     b.seen=new Set(top5.map(s=>s.sym));
     const pinned=['halt'].includes(k)?[]:[...pins].map(bySym).filter(s=>s&&s.px>0&&!hides.has(s.sym));
     const rows=pinned.concat(shown);
-    h=head('')+(rows.length?rows.map(s=>trs(s)).join(''):`<tr><td colspan="${n}" class="empty">${MODE==='live'&&k==='halt'?'Halt data is not in Alpaca\'s feed':MODE==='live'&&!live.ok?'Waiting for Alpaca data…':'Nothing matches these filters right now'}</td></tr>`)+'</tbody></table>';
+    h=head('')+(rows.length?rows.map(s=>trs(s)).join(''):`<tr><td colspan="${n}" class="empty">${MODE!=='sim'&&k==='halt'?'N/A: halt data is not in Alpaca\'s feed':MODE!=='sim'&&!S.some(usableAll)?esc(noDataMsg()):'Nothing matches these filters right now'}</td></tr>`)+'</tbody></table>';
   }
+  h=scanBanner(k)+h;
   const st=b.body.scrollTop;b.body.innerHTML=h;b.body.scrollTop=st;
 }
 function renderScan(){if(lastLogT!=null&&t<lastLogT-3600){caught.clear();scanLog=[];boxes.forEach(b=>{b.primed=null;b.lastAl={}})}lastLogT=t;checkP5();boxes.forEach(renderScanBox);S.forEach(s=>prevPx[s.sym]=s.px)}
