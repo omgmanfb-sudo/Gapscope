@@ -71,6 +71,11 @@ module.exports = (test, assert) => {
   test('integrity', 'keys: Demo Data applies the Remember rule to optional keys and leaves Alpaca keys alone', async ({ url }) => {
     const s = await open(url, { storage: OLD });
     try {
+      // the Remember box and the optional key fields are visible in Demo Data, since they apply there too
+      await ev(s.page, () => document.querySelector('#dsrc').click()); await s.page.selectOption('#sMode', 'sim');
+      const vis = await ev(s.page, () => ['#sRem', '#sFh', '#sAv'].map(q => !!$(q).offsetParent));
+      assert(vis.every(Boolean), 'not visible in Demo Data (Remember, Finnhub, Alpha Vantage): ' + vis);
+      await ev(s.page, () => showDlg('set', false));
       await submit(s.page, { mode: 'sim', fh: 'DEMOFH', av: 'DEMOAV', remember: true });
       let k = await saved(s.page), u = await inUse(s.page);
       assert(k.gs_fhkey === '"DEMOFH"' && k.gs_avkey === '"DEMOAV"' && k.gs_akey === OLD.gs_akey && k.gs_asec === OLD.gs_asec, 'Remember on: ' + JSON.stringify(k));
