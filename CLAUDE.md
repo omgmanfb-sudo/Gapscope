@@ -10,6 +10,7 @@ Keep the app organised so a beginner can read it.
 - **One job per file.**
 - **No file over 300 lines.**
 - **Before writing anything new, check if it already exists**, and reuse or extend it.
+- **Reorganise one folder at a time** (for example `data/`, then `components/`, then `pages/`), without changing what the app does. The full test suite must pass after each folder, and each folder is its own commit.
 
 ## Product rules (v13)
 
