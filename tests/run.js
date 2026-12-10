@@ -1,6 +1,6 @@
 // Gapscope regression tests.
 // Usage: node tests/run.js [folder-to-serve] [--only=group,group] [--skip=group]
-// Groups: load, scanner, chart, indicator, alert, replay, live, settings, saved, popout, layout, phone, notrading
+// Groups: load, scanner, chart, indicator, alert, replay, live, settings, saved, popout, files, layout, phone, notrading, integrity
 // "notrading" checks that v12 paper trading is gone and that its old saved data is handled safely.
 const path = require('path');
 const { serve, open, inkOf, ev, waitFor, SYMS } = require('./lib');
@@ -429,6 +429,9 @@ test('notrading', 'closing the old-data dialog keeps everything', async ({ url }
     assert(await ev(s.page, () => oldData().n) > 0, 'data gone');
   } finally { await s.browser.close() }
 });
+
+/* ---------- Stage 3: data integrity, modes, provenance, freshness, failures (tests/integrity.js) ---------- */
+require('./integrity')(test, assert, dir);
 
 (async () => {
   const { srv, url } = await serve(dir);

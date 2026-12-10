@@ -50,15 +50,23 @@ function dailyBars(sym, day) {
   for (let i = 30; i >= 1; i--) { const t = new Date(end - i * 864e5); if (t.getUTCDay() % 6 === 0) continue; const p = BASE[sym] * 0.9; out.push({ t: t.toISOString(), o: p, h: p * 1.03, l: p * 0.97, c: p, v: 3e6 }); }
   return out;
 }
-function snapshot(sym) {
-  const p = BASE[sym] * 1.25;
-  return {
-    latestTrade: { p, s: 100, t: new Date().toISOString() },
-    latestQuote: { bp: p - 0.01, ap: p + 0.01, bs: 3, as: 4 },
-    dailyBar: { o: BASE[sym], h: p * 1.01, l: BASE[sym] * 0.98, c: p, v: 4.2e6 },
-    prevDailyBar: { o: BASE[sym], h: BASE[sym], l: BASE[sym], c: BASE[sym], v: 2.1e6 },
+// ET calendar helpers for the mock: weekdays are trading days unless opts.holiday names one.
+const etDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+const isWeekday = d => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w > 0 && w < 6 };
+const dayShift = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
+function prevTrading(d, opts) { let x = dayShift(d, -1); while (!isWeekday(x) || x === (opts || {}).holiday) x = dayShift(x, -1); return x }
+function refTrading(opts) { const d = etDay(Date.now()); return isWeekday(d) && d !== (opts || {}).holiday ? d : prevTrading(d, opts) }
+function snapshot(sym, opts = {}) {
+  const b = BASE[sym] || 10, p = b * 1.25, now = Date.now();
+  const o = {
+    latestTrade: { p, s: 100, t: new Date(now - (opts.tradeAge || 0)).toISOString() },
+    latestQuote: { bp: p - 0.01, ap: p + 0.01, bs: 3, as: 4, t: new Date(now - (opts.quoteAge || 0)).toISOString() },
+    dailyBar: { o: b, h: p * 1.01, l: b * 0.98, c: p, v: (opts.zeroVol || []).includes(sym) ? 0 : 4.2e6, t: refTrading(opts) + 'T05:00:00Z' },
+    prevDailyBar: { o: b, h: b, l: b, c: b, v: 2.1e6, t: (opts.prevDay || prevTrading(refTrading(opts), opts)) + 'T05:00:00Z' },
     minuteBar: { o: p, h: p, l: p, c: p, v: 5000 }
   };
+  if ((opts.noPrev || []).includes(sym)) delete o.prevDailyBar;
+  return o;
 }
 // Routes every data.alpaca.markets / api.alpaca.markets request to synthetic answers.
 async function mockAlpaca(page, opts = {}) {
@@ -67,11 +75,25 @@ async function mockAlpaca(page, opts = {}) {
   await page.route(/alpaca\.markets/, async route => {
     const u = new URL(route.request().url()); log.push(u.pathname + u.search);
     const json = b => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
-    if (opts.fail) return route.fulfill({ status: 401, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"message":"forbidden"}' });
+    const err = (st, m) => route.fulfill({ status: st, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ message: m || 'test failure' }) });
+    if (opts.fail) return err(401, 'forbidden');
+    // per-endpoint failures and delays, so partial failures and late replies can be tested
+    const F = opts.failOn || {}, path = u.pathname;
+    const which = /movers/.test(path) ? 'movers' : /most-actives/.test(path) ? 'actives' : path === '/v2/stocks/snapshots' ? 'snapshots' : /news/.test(path) ? 'news' : /calendar/.test(path) ? 'calendar' : /clock/.test(path) ? 'clock' : /bars/.test(path) ? (u.searchParams.get('feed') === 'sip' ? 'sipbars' : 'bars') : 'other';
+    if (opts.offline && which !== 'other') return route.abort();
+    if (typeof opts.failOn === 'function' ? opts.failOn(which) : F[which]) return err(typeof opts.failOn === 'function' ? 503 : F[which], 'test ' + which + ' failure');
+    if (opts.delay && opts.delay[which]) await new Promise(r => setTimeout(r, opts.delay[which]));
+    if (which === 'calendar') {
+      const out = []; let d = u.searchParams.get('start'); const end = u.searchParams.get('end');
+      while (d <= end) { if (isWeekday(d) && d !== opts.holiday) out.push({ date: d, open: '09:30', close: d === opts.earlyClose ? '13:00' : '16:00', session_open: '0400', session_close: '2000' }); d = dayShift(d, 1) }
+      return json(out);
+    }
+    if (which === 'clock') return json({ timestamp: new Date().toISOString(), is_open: false, next_open: new Date(Date.now() + 864e5).toISOString(), next_close: new Date(Date.now() + 1.2 * 864e5).toISOString() });
+    if (opts.noBars && which.endsWith('bars')) return json({ bars: {}, next_page_token: null });
     const syms = (u.searchParams.get('symbols') || '').split(',').filter(Boolean);
     if (u.pathname.includes('/screener/stocks/movers')) return json({ gainers: SYMS.map(s => ({ symbol: s, percent_change: 25, price: BASE[s] * 1.25 })), losers: [] });
     if (u.pathname.includes('/screener/stocks/most-actives')) return json({ most_actives: SYMS.map(s => ({ symbol: s, volume: 4e6 })) });
-    if (u.pathname === '/v2/stocks/snapshots') { const o = {}; syms.filter(s => BASE[s]).forEach(s => o[s] = snapshot(s)); return json(o); }
+    if (u.pathname === '/v2/stocks/snapshots') { const o = {}; syms.filter(s => BASE[s] || opts.anySymbol).forEach(s => o[s] = snapshot(s, opts)); return json(o); }
     if (u.pathname === '/v2/stocks/bars') {
       const tf = u.searchParams.get('timeframe'); const o = {};
       syms.filter(s => BASE[s]).forEach(s => o[s] = tf === '1Day' ? dailyBars(s, day) : minuteBars(s, day));
@@ -123,4 +145,4 @@ async function inkOf(page, sel) {
 const wrap = (fn, a) => '(' + fn.toString() + ')(' + (a === undefined ? '' : JSON.stringify(a)) + ')';
 const ev = (page, fn, a) => page.evaluate(src => window.__ev(src), wrap(fn, a));
 const waitFor = (page, fn, opts) => page.waitForFunction(src => window.__ev && window.__ev(src), wrap(fn), opts);
-module.exports = { serve, open, mockAlpaca, inkOf, ev, waitFor, SYMS };
+module.exports = { serve, open, mockAlpaca, inkOf, ev, waitFor, SYMS, etDay, prevTrading, refTrading };

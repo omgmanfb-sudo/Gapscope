@@ -116,6 +116,8 @@ async function pixelDiff(browser, a, b) {
   const [A, B] = process.argv.slice(2).map(d => path.resolve(d));
   const browser = await chromium.launch({ args: ['--disable-gpu', '--disable-lcd-text', '--force-color-profile=srgb', '--font-render-hinting=none', '--disable-partial-raster', '--disable-skia-runtime-opts', '--run-all-compositor-stages-before-draw', '--disable-threaded-animation', '--disable-threaded-scrolling', '--disable-checker-imaging'] });
   const before = await snapshot(A, browser), after = await snapshot(B, browser);
+  // CMP_DUMP=1 writes both sides' text, backup and saved data to /tmp so intended differences can be reviewed
+  if (process.env.CMP_DUMP) for (const [n, o] of [['before', before], ['after', after]]) fs.writeFileSync('/tmp/cmp-' + n + '.json', JSON.stringify({ text: o.text, backup: o.backup, storage: o.storage }, null, 1));
   let bad = 0; const say = (ok, m) => { if (!ok) bad++; console.log((ok ? '  SAME  ' : '  DIFF  ') + m) };
   for (const k of Object.keys(before.shots)) { const n = await pixelDiff(browser, before.shots[k], after.shots[k]); say(n === 0, 'screenshot ' + k + (n ? ' (' + n + ' pixels differ)' : '')); if (n) { fs.writeFileSync('/tmp/cmp-' + k + '-before.png', before.shots[k]); fs.writeFileSync('/tmp/cmp-' + k + '-after.png', after.shots[k]) } }
   say(before.text === after.text, 'visible page text');
