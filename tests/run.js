@@ -273,7 +273,8 @@ const SAVED = {
   gs_myScans: JSON.stringify([{ id: 'u1', name: 'Mine', conds: [{ f: 'price', op: '>', v: '3' }], any: false, sort: 'chg', dir: -1, usef: true }]),
   gs_sk0: '"gain"', gs_sk1: '"u:u1"', gs_scfg1: JSON.stringify({ rows: 7, dense: true }), gs_crules: JSON.stringify([{ f: 'chg', op: '>', v: 50, c: 'g' }]), gs_pins: JSON.stringify(['ZPHR']),
   gs_lay: JSON.stringify({ cS: 360, cT: 310, rA: 240, n: 4, ar: '4g' }), gs_myLay: JSON.stringify({ cS: 300, cT: 300, rA: 200, n: 2 }),
-  'gs_dr_ZPHR:sim': JSON.stringify([{ k: 'hline', a: { t: 0, p: 4.5 }, d: false, last: 4 }]),
+  // an alert line far above any Demo Data price: a line the price crosses is re-saved with its hit count, which is correct behaviour
+  'gs_dr_ZPHR:sim': JSON.stringify([{ k: 'hline', a: { t: 0, p: 999 }, d: false, last: 4 }]),
   gs_scripts: JSON.stringify([{ id: 's1', name: 'Mine', code: 'indicator("M")\nplot(ta.sma(close, 3))', on: true }]),
   gs_cs: JSON.stringify({ tz: 'Asia/Singapore', indNames: true }), gs_ux: JSON.stringify({ theme: 'dark', tsRows: 40 }), gs_ind: JSON.stringify({ rsi: true, bb: true }),
   gs_isx: JSON.stringify({ rsi: { len: 9 } }), gs_customAl: JSON.stringify([{ id: 'c1', sym: '', f: 'chg', op: '>', v: 900, once: false, on: true }]),

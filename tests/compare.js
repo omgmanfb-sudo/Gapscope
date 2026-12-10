@@ -72,7 +72,8 @@ async function snapshot(dir, browser) {
       const cdp = await ctx.newCDPSession(page);
       await cdp.send('DOM.getDocument', { depth: -1 });
       const L = {};
-      const add = async (objectId, key) => { const r = await cdp.send('DOMDebugger.getEventListeners', { objectId }); if (r.listeners.length) L[key] = r.listeners.map(l => l.type).sort().join(',') };
+      // window and document keep listener order (it decides which handler runs first); elements list their listener types
+      const add = async (objectId, key) => { const r = await cdp.send('DOMDebugger.getEventListeners', { objectId }); if (r.listeners.length) L[key] = r.listeners.map(l => l.type + (l.useCapture ? '(capture)' : '')).sort((x, y) => /^(window|document)$/.test(key) ? 0 : x < y ? -1 : x > y ? 1 : 0).join(',') };
       for (const [expr, key] of [['window', 'window'], ['document', 'document']]) { const { result } = await cdp.send('Runtime.evaluate', { expression: expr }); await add(result.objectId, key) }
       const { result: list } = await cdp.send('Runtime.evaluate', { expression: '[...document.querySelectorAll("*")]' });
       const props = await cdp.send('Runtime.getProperties', { objectId: list.objectId, ownProperties: true });
