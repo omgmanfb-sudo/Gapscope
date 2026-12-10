@@ -24,7 +24,7 @@ function step(s){
   if(s.halt){if(t<s.halt)return;setF(s,'halt',0,{src:'demo'},sessionGen);addAlert(s,'resumed trading');s.act*=1.6}
   if(rnd()<1/150)s.mu=gauss()*s.sig*0.12+(s.cat&&chg(s)>0.1?s.sig*0.02:0);
   s.act=1+(s.act-1)*0.9993;
-  if(s.cat&&!s.newsDone&&t>=s.newsT){s.newsDone=true;s.boost=0.12+rnd()*0.45;s.boostT=90;s.act=10+rnd()*12;addAlert(s,'news: '+s.head,'news')}
+  if(s.cat&&!s.newsDone&&t>=s.cat.t){s.newsDone=true;s.boost=0.12+rnd()*0.45;s.boostT=90;s.act=10+rnd()*12;addAlert(s,'news: '+headText(s.cat),'news')}
   let r=s.mu+s.sig*Math.sqrt(s.act)*gauss()*(t<OPEN?0.7:1);
   if(s.boostT>0){r+=Math.log(1+s.boost)/90;s.boostT--}
   if(s.px<0.5)r+=0.0004;
@@ -35,7 +35,7 @@ function step(s){
   book(s,np,v,Math.sign(np-s.px));
 }
 function stepReplay(s){
-  if(s.cat&&!s.newsDone&&t>=s.newsT){s.newsDone=true;addAlert(s,'news: '+s.head,'news')}
+  if(s.cat&&!s.newsDone&&t>=s.cat.t){s.newsDone=true;addAlert(s,'news: '+headText(s.cat),'news')}
   while(s.ri<s.rb.length&&s.rb[s.ri].t+60<=t)s.ri++;
   const M=s.rb[s.ri];if(!M||M.t>t)return;
   const k=t-M.t,pts=M.c>=M.o?[M.o,M.l,M.h,M.c]:[M.o,M.h,M.l,M.c],seg=Math.min(3,k/59*3),i=Math.min(2,Math.floor(seg));

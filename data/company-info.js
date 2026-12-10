@@ -11,7 +11,7 @@ const cacheSrc=src=>!src||src==='unknown'?'cache:unknown':String(src).startsWith
 function profOf(sym){let h=profHold[sym];if(h)return h;h=profHold[sym]={sym,profile:null};const c=profCache[sym],g=sessionGen;
   if(c)setF(h,'profile',c,{src:cacheSrc(c.src),pt:null,rt:c.rt==null?null:c.rt},g);return h}
 async function fetchProfile(sym){const s=bySym(sym);if(!s||MODE==='sim')return;const g=sessionGen,h=profOf(sym),c=profCache[sym];if(c&&c.rt&&Date.now()-c.rt<7*864e5)return;
-  const fh=store.get('fhkey',''),av=store.get('avkey','');let p=c?{...c}:{},from=[],err='';
+  const fh=live.fh,av=live.av;let p=c?{...c}:{},from=[],err='';
   if(!fh&&!av){if(!fieldOk(h,'profile'))setF(h,'profile',null,{st:'missing',why:'Add a free Finnhub or Alpha Vantage key in Data source to see company details',rt:null},g);return}
   try{if(fh){const r=await fetch('https://finnhub.io/api/v1/stock/profile2?symbol='+encodeURIComponent(sym)+'&token='+encodeURIComponent(fh));if(r.ok){const j=await r.json();if(j&&j.name){from.push('finnhub');Object.assign(p,{name:j.name,exchange:j.exchange,industry:j.finnhubIndustry,sector:j.finnhubIndustry,sharesOut:j.shareOutstanding?j.shareOutstanding*1e6:null,mcap:j.marketCapitalization?j.marketCapitalization*1e6:null,web:j.weburl,logo:j.logo,ipo:j.ipo,country:j.country})}}else{err='Finnhub '+r.status;if(r.status===401||r.status===403)toast('Finnhub key was not accepted')}}}catch(e){err='Finnhub could not be reached';toast('Finnhub could not be reached from this page')}
   try{if(av&&!avBusy){avBusy=true;const r=await fetch('https://www.alphavantage.co/query?function=OVERVIEW&symbol='+encodeURIComponent(sym)+'&apikey='+encodeURIComponent(av));const j=await r.json();avBusy=false;
@@ -22,22 +22,32 @@ async function fetchProfile(sym){const s=bySym(sym);if(!s||MODE==='sim')return;c
   if(from.length){const rt=Date.now();p.src=from.join(',');p.rt=rt;p.at=rt;profCache[sym]=p;store.set('prof',profCache);setF(h,'profile',p,{src:p.src,pt:null,rt},g)}
   else failF(h,'profile',err||'No company details from Finnhub or Alpha Vantage',g);
   if(sym===sel)infoAt=0}
-/* Headlines for one stock. Each item keeps its publication time (at) and when it was retrieved (rt). */
+/* Headlines for one stock (Live), as headline records. Each provider's items carry that provider's
+   name, the publisher it names, the publication time and the time that provider's reply arrived. If one
+   provider fails and another answers, the answer is kept and the failure is shown beside it. */
 async function fetchNews(sym){if(MODE!=='live')return;const g=sessionGen;let h=newsCache[sym];if(h&&h.at&&Date.now()-h.at<120000)return;
-  if(!h)h=newsCache[sym]={sym,news:null};h.at=Date.now();let list=[],ok=false,err='';const rt=Date.now();
-  try{if(live.key){const r=await api('/v1beta1/news?limit=20&sort=desc&symbols='+encodeURIComponent(sym));ok=true;list=(r.news||[]).map(n=>({h:n.headline,src:n.source||'',at:Date.parse(n.created_at),rt,url:n.url,sum:n.summary,img:((n.images||[]).find(x=>x.size==='thumb')||(n.images||[])[0]||{}).url||''}))}}catch(e){err=e instanceof TypeError?'Could not reach Alpaca news':e.message}
-  try{const fh=store.get('fhkey','');if(fh&&list.length<5){const to=new Date(),fr=new Date(Date.now()-14*864e5),d=x=>x.toISOString().slice(0,10);const r=await fetch(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(sym)}&from=${d(fr)}&to=${d(to)}&token=${encodeURIComponent(fh)}`);if(r.ok){ok=true;const j=await r.json();(j||[]).slice(0,20).forEach(n=>list.push({h:n.headline,src:n.source,at:n.datetime*1000,rt,url:n.url,sum:n.summary,img:n.image||''}))}else err=err||'Finnhub news '+r.status}}catch(e){err=err||'Could not reach Finnhub news'}
+  if(!h)h=newsCache[sym]={sym,news:null};h.at=Date.now();const list=[],from=[],errs=[];
+  if(live.key)try{const r=await api('/v1beta1/news?limit=20&sort=desc&symbols='+encodeURIComponent(sym));const rt=Date.now();from.push('alpaca');
+    (r.news||[]).forEach(n=>list.push(mkHead({h:n.headline,provider:'alpaca',publisher:n.source,pt:pms(n.created_at),rt,url:n.url,sum:n.summary,img:((n.images||[]).find(x=>x.size==='thumb')||(n.images||[])[0]||{}).url||''})))}
+    catch(e){errs.push(e instanceof TypeError?'Could not reach Alpaca news':'Alpaca news: '+e.message)}
+  const fh=live.fh;
+  if(fh&&list.length<5)try{const to=new Date(),fr=new Date(Date.now()-14*864e5),d=x=>x.toISOString().slice(0,10);
+    const r=await fetch(`https://finnhub.io/api/v1/company-news?symbol=${encodeURIComponent(sym)}&from=${d(fr)}&to=${d(to)}&token=${encodeURIComponent(fh)}`);const rt=Date.now();
+    if(r.ok){from.push('finnhub');const j=await r.json();(Array.isArray(j)?j:[]).slice(0,20).forEach(n=>list.push(mkHead({h:n.headline,provider:'finnhub',publisher:n.source,pt:n.datetime?n.datetime*1000:null,rt,url:n.url,sum:n.summary,img:n.image||''})))}
+    else errs.push('Finnhub news '+r.status)}catch(e){errs.push('Could not reach Finnhub news')}
   if(g!==sessionGen)return;
-  list.sort((x,y)=>y.at-x.at);
-  if(ok)setF(h,'news',list,{src:list.length&&list.every(n=>n.rt)?'alpaca-'+live.feed+(store.get('fhkey','')?',finnhub':''):'alpaca-'+live.feed,pt:null,rt},g);else failF(h,'news',err||'No news source answered',g);
+  list.sort((x,y)=>(y.pt||0)-(x.pt||0));
+  // src names the providers that answered; rt is when the last of them answered
+  if(from.length){setF(h,'news',list,{src:from.join(','),pt:null,rt:Date.now()},g);if(errs.length)failF(h,'news',errs.join(' · '),g)}
+  else failF(h,'news',errs.join(' · ')||'No news source answered',g);
   if(sym===sel)infoAt=0}
 /* Float cache: {v, src, rt}. Older saved entries are moved to this shape by the schema 2 migration. */
 const fltCache=store.get('flt',{});
 const cachedFloat=sym=>{const c=fltCache[sym];return c&&typeof c==='object'&&!Array.isArray(c)&&c.v!=null?c:null};
 function applyCachedFloat(s,g){const c=cachedFloat(s.sym);if(c)setF(s,'float',c.v,{src:cacheSrc(c.src),pt:null,rt:c.rt==null?null:c.rt},g);
-  else setF(s,'float',null,{src:'unknown',st:'missing',why:store.get('avkey','')?'Float not loaded yet':'Float needs a free Alpha Vantage key (Data source)',rt:null},g)}
+  else setF(s,'float',null,{src:'unknown',st:'missing',why:live.av?'Float not loaded yet':'Float needs a free Alpha Vantage key (Data source)',rt:null},g)}
 function saveFloat(s,v,g){const rt=Date.now();if(!setF(s,'float',v,{src:'alphavantage',pt:null,rt},g))return;fltCache[s.sym]={v,src:'alphavantage',rt};store.set('flt',fltCache);dirty.scan=dirty.chart=true}
 let avBusy=false;
-async function fetchFloat(sym){const key=store.get('avkey','');const s=bySym(sym);if(!s||usable(s,'float'))return;if(!key||avBusy)return;const g=sessionGen;
+async function fetchFloat(sym){const key=live.av;const s=bySym(sym);if(!s||usable(s,'float'))return;if(!key||avBusy)return;const g=sessionGen;
   avBusy=true;try{const r=await fetch('https://www.alphavantage.co/query?function=OVERVIEW&symbol='+encodeURIComponent(sym)+'&apikey='+encodeURIComponent(key));const j=await r.json();const f=parseFloat(j.SharesFloat);
     if(f>0)saveFloat(s,f/1e6,g);else if(j.Note||j.Information){toast('Alpha Vantage: daily limit reached or key not valid');failF(s,'float','Alpha Vantage daily limit reached or key not valid',g)}else failF(s,'float','Alpha Vantage has no float for '+sym,g)}catch(e){failF(s,'float','Could not reach Alpha Vantage',g)}avBusy=false}

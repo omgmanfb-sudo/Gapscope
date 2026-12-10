@@ -76,7 +76,6 @@
     <label for="sKey">Alpaca API key ID</label><input id="sKey" autocomplete="off" spellcheck="false">
     <label for="sSec">Alpaca secret key</label><input id="sSec" type="password" autocomplete="off">
     <label for="sFeed">Live feed</label><select id="sFeed"><option value="iex">IEX (free plan, real time)</option><option value="sip">SIP (paid plan, all exchanges)</option></select>
-    <label class="ck"><input type="checkbox" id="sRem" checked> Remember keys on this device</label>
   </div>
   <div id="sRep" class="grp">
     <label for="rDate">Day to replay</label><input id="rDate" type="date">
@@ -86,6 +85,7 @@
   </div>
   <label for="sFh">Finnhub key for company profile and headlines (optional)</label><input id="sFh" autocomplete="off" spellcheck="false" placeholder="Free key from finnhub.io">
   <label for="sAv">Alpha Vantage key for float and company description (optional)</label><input id="sAv" autocomplete="off" spellcheck="false" placeholder="Free key from alphavantage.co">
+  <label class="ck"><input type="checkbox" id="sRem" checked> Remember keys on this device (Alpaca, Finnhub and Alpha Vantage)</label>
   <p class="mu">Make Alpaca keys under your paper trading account. Keys stay in this browser and go straight to Alpaca. Orders here are always paper trades.</p>
   <p id="sMsg" class="dn" role="alert"></p>
   <div class="row2"><button type="submit" class="on">Save and start</button><button type="button" id="sForget">Forget keys</button><button type="button" data-close>Close</button></div>
@@ -196,6 +196,7 @@
 <script src="data/demo-market.js"></script>
 <script src="components/stock-helpers.js"></script>
 <script src="components/freshness.js"></script>
+<script src="components/empty-state.js"></script>
 <script src="data/price-ticks.js"></script>
 <script src="components/alerts.js"></script>
 <script src="components/scanner-fields.js"></script>

@@ -79,3 +79,10 @@ td.why{font-size:11.5px;color:var(--mu);white-space:nowrap}
 .irng i{position:absolute;top:-4px;width:3px;height:13px;margin-left:-1px;background:var(--ink);border-radius:2px}
 .igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px 10px}.igrid div{display:flex;flex-direction:column}.igrid small{font-size:11px}.igrid b{font-size:13px;font-weight:600}
 .ipill{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.ipill span{font-size:11px;border:1px solid var(--ln);border-radius:10px;padding:1px 7px;color:var(--mu)}.ipill span.ok{color:var(--up);border-color:color-mix(in srgb,var(--up) 50%,transparent)}
+/* Empty states (components/empty-state.js): charts and quote panel */
+.cempty{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;pointer-events:none;padding:12px}
+.cempty[hidden]{display:none}
+.cempty.mini{inset:auto 70px 28px 8px;justify-content:flex-start;padding:0}.cempty.mini .empty-st{font-size:12px;padding:6px 10px;gap:4px 10px}
+.empty-st{pointer-events:auto;max-width:440px;background:var(--pn);border:1px solid var(--ln);border-radius:8px;padding:10px 14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;font-size:13px}
+.empty-st p{margin:0}.cempty.mini .empty-st{flex-flow:row wrap;align-items:center;border-color:var(--dn)}
+#info>.empty-st{margin:16px auto}.qwarn .empty-st{max-width:none;border-color:var(--dn);margin-bottom:8px}

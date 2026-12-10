@@ -53,6 +53,12 @@ function dailyBars(sym, day) {
 // ET calendar helpers for the mock: weekdays are trading days unless opts.holiday names one.
 const etDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
 const isWeekday = d => { const w = new Date(d + 'T12:00:00Z').getUTCDay(); return w > 0 && w < 6 };
+const etSecs = ms => { const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms)); const g = t => +p.find(x => x.type === t).value; return g('hour') * 3600 + g('minute') * 60 + g('second') };
+// The default mock clock agrees with the mock calendar: open 9:30 to 16:00 ET (13:00 on opts.earlyClose) on weekdays that are not opts.holiday.
+function clockFromCalendar(opts) { const n = Date.now(), d = etDay(n), s = etSecs(n), close = d === opts.earlyClose ? 46800 : 57600, trading = isWeekday(d) && d !== opts.holiday;
+  if (trading && s >= 34200 && s < close) return { open: true, closeIn: (close - s) * 1000, openIn: 864e5 };
+  let k = 0, x = d; if (!trading || s >= close) { do { x = dayShift(x, 1); k++ } while (!isWeekday(x) || x === opts.holiday) }
+  return { open: false, openIn: (k * 86400 + 34200 - s) * 1000, closeIn: (k * 86400 + 57600 - s) * 1000 } }
 const dayShift = (d, k) => new Date(Date.parse(d + 'T12:00:00Z') + k * 864e5).toISOString().slice(0, 10);
 function prevTrading(d, opts) { let x = dayShift(d, -1); while (!isWeekday(x) || x === (opts || {}).holiday) x = dayShift(x, -1); return x }
 function refTrading(opts) { const d = etDay(Date.now()); return isWeekday(d) && d !== (opts || {}).holiday ? d : prevTrading(d, opts) }
@@ -66,6 +72,7 @@ function snapshot(sym, opts = {}) {
     minuteBar: { o: p, h: p, l: p, c: p, v: 5000 }
   };
   if ((opts.noPrev || []).includes(sym)) delete o.prevDailyBar;
+  if (opts.noBarTime) { delete o.dailyBar.t; delete o.prevDailyBar.t }
   return o;
 }
 // Routes every data.alpaca.markets / api.alpaca.markets request to synthetic answers.
@@ -77,18 +84,21 @@ async function mockAlpaca(page, opts = {}) {
     const json = b => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(b) });
     const err = (st, m) => route.fulfill({ status: st, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ message: m || 'test failure' }) });
     if (opts.fail) return err(401, 'forbidden');
+    // opts.keys: only this key pair is accepted, like the real service; any other pair gets 401
+    if (opts.keys) { const h = route.request().headers(); if (h['apca-api-key-id'] !== opts.keys.key || h['apca-api-secret-key'] !== opts.keys.secret) return err(401, 'forbidden') }
     // per-endpoint failures and delays, so partial failures and late replies can be tested
     const F = opts.failOn || {}, path = u.pathname;
     const which = /movers/.test(path) ? 'movers' : /most-actives/.test(path) ? 'actives' : path === '/v2/stocks/snapshots' ? 'snapshots' : /news/.test(path) ? 'news' : /calendar/.test(path) ? 'calendar' : /clock/.test(path) ? 'clock' : /bars/.test(path) ? (u.searchParams.get('feed') === 'sip' ? 'sipbars' : 'bars') : 'other';
     if (opts.offline && which !== 'other') return route.abort();
-    if (typeof opts.failOn === 'function' ? opts.failOn(which) : F[which]) return err(typeof opts.failOn === 'function' ? 503 : F[which], 'test ' + which + ' failure');
+    if (typeof opts.failOn === 'function' ? opts.failOn(which, u) : F[which]) return err(typeof opts.failOn === 'function' ? 503 : F[which], 'test ' + which + ' failure');
     if (opts.delay && opts.delay[which]) await new Promise(r => setTimeout(r, opts.delay[which]));
     if (which === 'calendar') {
       const out = []; let d = u.searchParams.get('start'); const end = u.searchParams.get('end');
       while (d <= end) { if (isWeekday(d) && d !== opts.holiday) out.push({ date: d, open: '09:30', close: d === opts.earlyClose ? '13:00' : '16:00', session_open: '0400', session_close: '2000' }); d = dayShift(d, 1) }
       return json(out);
     }
-    if (which === 'clock') return json({ timestamp: new Date().toISOString(), is_open: false, next_open: new Date(Date.now() + 864e5).toISOString(), next_close: new Date(Date.now() + 1.2 * 864e5).toISOString() });
+    // opts.clock: { open, openIn, closeIn } in ms from now, so tests can make the clock disagree with the calendar
+    if (which === 'clock') { const c = opts.clock || clockFromCalendar(opts), n = Date.now(); return json({ timestamp: new Date(n).toISOString(), is_open: !!c.open, next_open: new Date(n + (c.openIn != null ? c.openIn : 864e5)).toISOString(), next_close: new Date(n + (c.closeIn != null ? c.closeIn : 1.2 * 864e5)).toISOString() }) }
     if (opts.noBars && which.endsWith('bars')) return json({ bars: {}, next_page_token: null });
     const syms = (u.searchParams.get('symbols') || '').split(',').filter(Boolean);
     if (u.pathname.includes('/screener/stocks/movers')) return json({ gainers: SYMS.map(s => ({ symbol: s, percent_change: 25, price: BASE[s] * 1.25 })), losers: [] });
@@ -102,7 +112,7 @@ async function mockAlpaca(page, opts = {}) {
     const m = u.pathname.match(/^\/v2\/stocks\/([A-Z.]+)\/bars/);
     if (m) return json({ bars: BASE[m[1]] ? (u.searchParams.get('timeframe') === '1Day' ? dailyBars(m[1], day) : minuteBars(m[1], day)) : [], next_page_token: null });
     if (/\/v2\/stocks\/[A-Z.]+\/trades/.test(u.pathname)) return json({ trades: [], next_page_token: null });
-    if (u.pathname.includes('/news')) return json({ news: [{ id: 1, headline: 'Test headline for TSTA', source: 'testwire', created_at: day + 'T13:05:00Z', symbols: ['TSTA'], url: 'https://example.com/a' }], next_page_token: null });
+    if (u.pathname.includes('/news')) return json({ news: [{ id: 1, headline: 'Test headline for TSTA', source: 'testwire', created_at: opts.newsAt || day + 'T13:05:00Z', symbols: ['TSTA'], url: 'https://example.com/a' }], next_page_token: null });
     if (u.pathname.startsWith('/v2/assets')) return json({ symbol: 'TSTA', name: 'Test Company A' });
     return json({});
   });

@@ -21,6 +21,9 @@ function frame(now){
   const has=sel&&bySym(sel);
   if(!has&&!frame.blank){charts.forEach(c=>{c.ctx.setTransform(1,0,0,1,0,0);c.ctx.clearRect(0,0,c.cv.width,c.cv.height);c.lg.innerHTML=''});$('#cSym').textContent='—';$('#cPx').textContent='';$('#cChg').textContent='';$('#cInfo').textContent=MODE==='sim'?'':'Waiting for market data…';$('#pillars').innerHTML='';$('#cNews').textContent='';$('#ts').innerHTML='';frame.blank=true}
   if(has)frame.blank=false;
+  /* Empty states: refreshed when there is no stock, and charts redrawn when the connection changes. */
+  if(!has&&now-infoAt>500){charts.forEach(c=>{if(!c.root.hidden)chartEmpty(c,emptyWhy([],noDataMsg()))});renderInfo();infoAt=now}
+  if(conn.at!==frame.connAt){frame.connAt=conn.at;dirty.chart=true;infoAt=0}
   if(has){charts.forEach(c=>{if(!c.root.hidden&&(dirty.chart||c.dirty)){drawChart(c);c.dirty=false}});if(dirty.chart)renderHead();dirty.chart=false}
   if(has&&(now-lastTape>220||dirty.tape)){renderTape();lastTape=now;dirty.tape=false}
   if(now-lastAl>500){checkAlertLines();lastAl=now}

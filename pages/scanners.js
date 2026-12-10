@@ -46,15 +46,18 @@ function rowMenu(sym,cx,cy){const M=$('#ctxM'),it=[[pins.has(sym)?'unpin':'pin',
     if(k==='hide'){hides.add(sym);pins.delete(sym);store.set('hides',[...hides]);store.set('pins',[...pins]);toast(sym+' hidden. Unhide it in any scanner\'s settings.')}
     if(k==='main')select(sym);if(k[0]==='l'&&LNK[k.slice(1)])linkPick(k.slice(1),sym);dirty.scan=true;renderScan()}}
 function applySplit(){boxes.forEach(b=>b.el.hidden=b.i>=scN);$('#scN').value=String(scN)}
+/* Float under: a known float must be below the threshold. An unknown float cannot be checked, so it
+   passes only the untouched default box; once the user has typed a value (saved as fFl), it fails. */
+const floatPass=(fu,fl,userSet)=>fu==null?!userSet:!isNaN(fu)&&fu<fl;
 function passes(s){
   const mn=num('#fMin',0),mx=num('#fMax',1e9),fl=num('#fFl',1e9);
   const fu=floatU(s),c=chgU(s),rv=rvolU(s);
-  return s.px>=mn&&s.px<=mx&&(fl>=1e9||le(fu,fl))&&ge(c==null?null:c*100,num('#fChg',-1e9))&&(num('#fRv',0)<=0||ge(rv,num('#fRv',0)))&&s.vol>=num('#fVol',0)*1000;
+  return s.px>=mn&&s.px<=mx&&(fl>=1e9||floatPass(fu,fl,store.get('fFl',null)!=null))&&ge(c==null?null:c*100,num('#fChg',-1e9))&&(num('#fRv',0)<=0||ge(rv,num('#fRv',0)))&&s.vol>=num('#fVol',0)*1000;
 }
 /* v >= x, and false when v is unknown (null), so unknown values never pass a filter by accident. */
 const ge=(v,x)=>v!=null&&!isNaN(v)&&v>=x,le=(v,x)=>v!=null&&!isNaN(v)&&v<=x;
 function passF(b){if(!b.cfg.useF)return passes;const f=b.cfg.f,mn=pnum(f.min),mx=pnum(f.max),fl=pnum(f.fl),c=pnum(f.chg),rv=pnum(f.rv),vo=pnum(f.vol);
-  return s=>{const fu=floatU(s),cu=chgU(s);return(mn==null||s.px>=mn)&&(mx==null||s.px<=mx)&&(fl==null||le(fu,fl))&&(c==null||ge(cu==null?null:cu*100,c))&&(rv==null||ge(rvolU(s),rv))&&(vo==null||s.vol>=vo)}}
+  return s=>{const fu=floatU(s),cu=chgU(s);return(mn==null||s.px>=mn)&&(mx==null||s.px<=mx)&&(fl==null||floatPass(fu,fl,true))&&(c==null||ge(cu==null?null:cu*100,c))&&(rv==null||ge(rvolU(s),rv))&&(vo==null||s.vol>=vo)}}
 /* Each pillar is true, false, or null when its input is unknown or not usable (shown as unknown, counted as not met). */
 function pillarsU(s){const c=chgU(s),rv=rvolU(s),fu=floatU(s);return[s.px==null?null:s.px>=2&&s.px<=20,c==null?null:c>=0.1,rv==null?null:rv>=5,!!(s.cat&&s.newsDone),fu==null?null:fu<10]}
 function pillars(s){return pillarsU(s).map(v=>v===true)}
@@ -114,8 +117,8 @@ function renderScanBox(b){
     if(cfg.sort)rows=sortBy(rows.map(r=>Object.assign(Object.create(null),{s:bySym(r.sym),r})).map(o=>(o.s._row=o.r,o.s)),cfg.sort,cfg.sd).map(s=>s._row);
     h=head(th('time','Time'))+(rows.length?rows.slice(0,cfg.rows).map(r=>trs(bySym(r.sym),r,`<td class="mu">${ft(r.t)}</td>`)).join(''):`<tr><td colspan="${n}" class="empty">${!inWin&&cfg.win!=='all'?offMsg:k==='p5a'?'No stock has met all five pillars yet':'Waiting for a stock up 10% or more to make a new high of day…'}</td></tr>`)+'</tbody></table>';
   }else if(k==='news'){
-    const ns=S.filter(s=>scanUniverse(s)&&s.cat&&s.newsDone&&!hides.has(s.sym)&&pf(s)).sort((a,b)=>b.newsT-a.newsT).slice(0,cfg.rows);
-    h=ns.length?'<table><tbody>'+ns.map(s=>`<tr data-s="${s.sym}" class="${s.sym===bs?'sel':''}"><td class="l" style="white-space:normal"><span class="sym">${s.sym}</span> <span class="${chg(s)>=0?'up':'dn'} n">${fpc(chg(s))}</span> <span class="mu n">${s.newsT<PRE&&MODE==='sim'?'pre-market':ft(s.newsT)}</span><br>${esc(s.head)}</td></tr>`).join('')+'</tbody></table>':'<div class="empty">No headlines yet</div>';
+    const ns=S.filter(s=>scanUniverse(s)&&s.cat&&s.newsDone&&!hides.has(s.sym)&&pf(s)).sort((a,b)=>b.cat.t-a.cat.t).slice(0,cfg.rows);
+    h=ns.length?'<table><tbody>'+ns.map(s=>`<tr data-s="${s.sym}" class="${s.sym===bs?'sel':''}"><td class="l" style="white-space:normal"><span class="sym">${s.sym}</span> <span class="${chg(s)>=0?'up':'dn'} n">${fpc(chg(s))}</span> <span class="mu n">${s.cat.t<PRE&&MODE==='sim'?'pre-market':ft(s.cat.t)}</span><br><span title="${esc(headBy(s.cat))}">${esc(headText(s.cat))}</span></td></tr>`).join('')+'</tbody></table>':'<div class="empty">No headlines yet</div>';
   }else if(k==='log'){
     const L=scanLog.filter(x=>!hides.has(x.sym)&&bySym(x.sym)).slice(0,Math.max(cfg.rows,60));
     h=L.length?'<table><thead><tr><th>Time</th><th class="l">Symbol</th><th class="l">Scanner</th><th>In at</th><th>Now</th><th>Since</th></tr></thead><tbody>'+L.map(x=>{const s=bySym(x.sym),dv=s.px/x.px-1;return`<tr data-s="${x.sym}" class="${x.sym===bs?'sel':''}"><td class="mu">${ft(x.t)}</td><td class="l"><span class="sym">${x.sym}</span>${badges(s)}</td><td class="l mu">${esc(x.scan)}</td><td>${fp(x.px)}</td><td>${fp(s.px)}</td><td class="${dv>=0?'up':'dn'}">${fpc(dv)}</td></tr>`}).join('')+'</tbody></table>':'<div class="empty">Stocks your scanners catch today are listed here, with the price they came in at.</div>';

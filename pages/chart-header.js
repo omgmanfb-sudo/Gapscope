@@ -8,5 +8,5 @@ function renderHead(){
   const ce=$('#cChg');ce.textContent=c==null?NA+' change':fpc(c)+'  '+(c>=0?'+':'−')+fp(Math.abs(s.px-s.prev));ce.className='n '+(c==null?'mu':c>=0?'up':'dn');
   $('#cInfo').textContent=`Vol ${fv(s.vol)} · Vol/Yday ${fx1(rvol(s))} · Float ${ffl(s.float)} · HOD ${fp(s.hi)}`;
   $('#pillars').innerHTML=pillarsHtml(s);
-  $('#cNews').textContent=s.cat&&s.newsDone?(s.newsT<PRE&&MODE==='sim'?'Pre-market: ':ft(s.newsT)+'  ')+s.head:s.name+(MODE==='sim'?' · no news today':'');
+  $('#cNews').textContent=s.cat&&s.newsDone?(s.cat.t<PRE&&MODE==='sim'?'Pre-market: ':ft(s.cat.t)+'  ')+headText(s.cat):s.name+(MODE==='sim'?' · no news today':'');
 }

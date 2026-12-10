@@ -1,5 +1,5 @@
 // Gapscope regression tests.
-// Usage: node tests/run.js [folder-to-serve] [--only=group,group] [--skip=group]
+// Usage: node tests/run.js [folder-to-serve] [--only=group,group] [--skip=group] [--grep=text]
 // Groups: load, scanner, chart, indicator, alert, replay, live, settings, saved, popout, files, layout, phone, notrading, integrity
 // "notrading" checks that v12 paper trading is gone and that its old saved data is handled safely.
 const path = require('path');
@@ -7,7 +7,7 @@ const { serve, open, inkOf, ev, waitFor, SYMS } = require('./lib');
 
 const dir = path.resolve(process.argv.find((a, i) => i > 1 && !a.startsWith('--')) || path.join(__dirname, '..'));
 const arg = k => (process.argv.find(a => a.startsWith('--' + k + '=')) || '').split('=')[1];
-const only = arg('only') ? arg('only').split(',') : null, skip = arg('skip') ? arg('skip').split(',') : [];
+const only = arg('only') ? arg('only').split(',') : null, skip = arg('skip') ? arg('skip').split(',') : [], grep = arg('grep');
 
 const T = [];
 const test = (group, name, fn) => T.push({ group, name, fn });
@@ -435,7 +435,7 @@ require('./integrity')(test, assert, dir);
 
 (async () => {
   const { srv, url } = await serve(dir);
-  const list = T.filter(t => (!only || only.includes(t.group)) && !skip.includes(t.group));
+  const list = T.filter(t => (!only || only.includes(t.group)) && !skip.includes(t.group) && (!grep || t.name.includes(grep)));
   let pass = 0, fail = 0; const t0 = Date.now();
   console.log('Testing ' + dir + ' (' + list.length + ' tests)');
   for (const t of list) {
