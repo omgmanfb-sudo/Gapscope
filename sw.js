@@ -1,5 +1,5 @@
 // Gapscope offline shell. Market data (alpaca.markets) is never cached.
-const CACHE='gapscope-v13-3';
+const CACHE='gapscope-v13-3r';
 // every file the page loads, in load order: keep this list in step with index.html (a test checks it)
 const SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png',
   './styles/1-base-layout.css',
