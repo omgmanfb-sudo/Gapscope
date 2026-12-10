@@ -492,7 +492,6 @@ body.ffmono .n,body.ffmono td,body.ffmono .ts{font-family:ui-monospace,Menlo,Con
 <div id="ctxM" class="ctxm" hidden role="menu"></div>
 <div class="toast" id="toast"></div>
 <script>
-{
 const pops=new Map();
 const popDocs=()=>{const o=[];pops.forEach(p=>{try{if(!p.w.closed)o.push(p.w.document)}catch(e){}});return o};
 const $=s=>{const r=document.querySelector(s);if(r||!pops.size)return r;for(const d of popDocs()){const x=d.querySelector(s);if(x)return x}return null}, $$=s=>{const r=[...document.querySelectorAll(s)];if(pops.size)popDocs().forEach(d=>r.push(...d.querySelectorAll(s)));return r};
@@ -2029,7 +2028,6 @@ document.fonts&&document.fonts.ready.then(()=>dirty.chart=true);
 requestAnimationFrame(frame);
 try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 window.__gs={get t(){return t},S:()=>S,charts,act,select};
-}
 </script>
 </body>
 </html>

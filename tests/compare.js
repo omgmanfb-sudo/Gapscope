@@ -25,7 +25,9 @@ const SAVED = {
   gs_myScans: JSON.stringify([{ id: 'u1', name: 'Mine', conds: [{ f: 'price', op: '>', v: '3' }], any: false, sort: 'chg', dir: -1, usef: true }]),
   gs_sk2: '"u:u1"', gs_scN: '3', gs_ind: JSON.stringify({ rsi: true, bb: true }), gs_lay: JSON.stringify({ cS: 360, cT: 300, rA: 260, n: 4, ar: '4g', scN: 3 }),
   'gs_dr_SKYQ:sim': JSON.stringify([{ k: 'hline', a: { t: 0, p: 3.5 }, d: false, last: 3 }]),
-  gs_journal: JSON.stringify([{ id: 'j1', sym: 'XYZ', pnl: 5 }])
+  gs_journal: JSON.stringify([{ id: 'j1', sym: 'XYZ', pnl: 5 }]),
+  // smooth chart animations depend on frame timing, so they are off here to keep screenshots repeatable
+  gs_cs: JSON.stringify({ animZoom: false, animScale: false, animPrice: false, momentum: false })
 };
 
 async function snapshot(dir, browser) {
@@ -49,7 +51,7 @@ async function snapshot(dir, browser) {
     out.shots[view] = await page.screenshot();
     if (view === 'desktop') {
       out.text = await page.evaluate(() => document.body.innerText);
-      out.html = await page.evaluate(() => document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g, ''));
+      out.html = await page.evaluate(() => document.body.innerHTML.replace(/<script[\s\S]*?<\/script>/g, '').replace(/>\s+</g, '><').trim());
       const dialogs = [['settings', () => openUX(0)], ['backup', () => openUX(UX_UI.length - 1)], ['chartset', () => openCS()], ['indset', () => openIS('rsi')], ['indlist', () => openInd()],
         ['scanset', () => openSX(boxes[0])], ['builder', () => openUB(null, boxes[0])], ['alerts', () => openAlD()], ['source', () => openSettings()], ['hotkeys', () => document.getElementById('hkBtn').click()],
         ['old', () => openOld()], ['ctx', () => openCtx(charts[0], 600, 400, 5)]];
@@ -109,6 +111,7 @@ async function pixelDiff(browser, a, b) {
   let bad = 0; const say = (ok, m) => { if (!ok) bad++; console.log((ok ? '  SAME  ' : '  DIFF  ') + m) };
   for (const k of Object.keys(before.shots)) { const n = await pixelDiff(browser, before.shots[k], after.shots[k]); say(n === 0, 'screenshot ' + k + (n ? ' (' + n + ' pixels differ)' : '')); if (n) { fs.writeFileSync('/tmp/cmp-' + k + '-before.png', before.shots[k]); fs.writeFileSync('/tmp/cmp-' + k + '-after.png', after.shots[k]) } }
   say(before.text === after.text, 'visible page text');
+  if (before.html !== after.html) { let i = 0; while (before.html[i] === after.html[i]) i++; console.log('  first markup difference: before …' + JSON.stringify(before.html.slice(i - 80, i + 80)) + '\n  after  …' + JSON.stringify(after.html.slice(i - 80, i + 80))) }
   say(before.html === after.html, 'page markup (scripts excluded)');
   say(before.backup === after.backup, 'backup file');
   say(JSON.stringify(before.storage) === JSON.stringify(after.storage), 'saved data after load');
