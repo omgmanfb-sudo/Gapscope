@@ -13,4 +13,4 @@ function emptyWhy(parts,extra){if(MODE==='sim')return null;const L=modeLabel();
 function emptyHtml(msg,note){return `<div class="empty-st" role="status"><p class="empty-why">${esc(msg)}</p>${note?`<p class="mu sm">${esc(note)}</p>`:''}${isLoadingState()?'':'<button type="button" data-open-ds>Open Data source</button>'}</div>`}
 /* A chart's overlay: full = nothing to draw; mini = bars are drawn but the connection has failed since. */
 function chartEmpty(c,msg,mini){if(!c.em)return;const k=msg?(mini?'m':'f')+msg+isLoadingState():'';if(c.emK===k)return;c.emK=k;
-  c.em.hidden=!msg;c.em.className='cempty'+(mini?' mini':'');c.em.innerHTML=msg?emptyHtml(msg,mini?'The chart shows the last bars received.':''):''}
+  c.em.hidden=!msg;c.em.className='cempty'+(msg&&mini?' mini':'');c.em.innerHTML=msg?emptyHtml(msg,mini?'The chart shows the last bars received.':''):''}
